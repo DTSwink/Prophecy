@@ -1,5 +1,25 @@
 # Prophecy â€” current handoff
 
+**November 20 — SHOWTIME menu scene relit in MainMenuSceneLab (scene only).**
+New look `Labs/MainMenuSceneLab/Resources/showtime.json`: overhead show light with
+volumetric cone and rays, red pool with rings, near-mirror liquid, floor smoke,
+gunmetal mannequin. All new keys default to the original look; `scene.json` is
+untouched and a before/after capture of it matched. Lab only, branch
+`menu/showtime-scene`, nothing committed. Title, menu UI and horizon lights are
+still to do. Later the same day, after user review: painted pool/floor glow and
+strand smoke were rejected as fake and replaced (real pool light, full-circle
+ring crests, churning lit floor smoke, drifting beam haze), and a **Show** tab
+of live sliders was added to the studio drawer. Second version (user's call):
+Codex's last floor and Niagara water exactly as in `scene.json` (values and
+material code), kept off the show light and old rig. A hidden ripple driver and
+bed caustics were tried, then removed on November 21 as fake.
+The painted first version is kept at `Saved/Showtime/showtime-v1-painted.json`.
+Then the title and menu: a Showtime menu style drawn in Slate (gold rules and
+shells, glowing stepped frame on the selected row) and the logo isolated from
+the target as a keyed image; the old panel menu stays at `menu_style` 0.
+Keys, launch command and known gaps:
+[lab README](Labs/MainMenuSceneLab/README.md#showtime-look-november-20).
+
 **November4 — accepted Foot IK pushed and ported to Unreal:** lab-only commit
 8fe5a2c5 pushed; no models/captures/unrelated uploads. Current user setup phase0.9,
 Leg blend0.8s, floor deletionF50 retained. Canonical wall-approach/ankle/slide-entry

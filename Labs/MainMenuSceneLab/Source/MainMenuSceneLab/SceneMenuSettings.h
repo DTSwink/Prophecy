@@ -21,5 +21,12 @@ inline const FSceneMenuParameter SceneMenuParameters[]={
 {TEXT("menu_red"),0.6500f,0.0000f,1.0000f},
 {TEXT("menu_text_brightness"),1.0000f,0.4000f,1.3000f},
 {TEXT("menu_motion"),0.3500f,0.0000f,1.0000f},
-{TEXT("menu_selected"),0.0000f,0.0000f,4.0000f}
+{TEXT("menu_selected"),0.0000f,0.0000f,4.0000f},
+{TEXT("menu_style"),0.0000f,0.0000f,1.0000f},
+{TEXT("menu_frame_width"),146.0000f,80.0000f,200.0000f},
+{TEXT("title_enabled"),0.0000f,0.0000f,1.0000f},
+{TEXT("title_x"),337.0000f,0.0000f,1280.0000f},
+{TEXT("title_y"),4.0000f,0.0000f,600.0000f},
+{TEXT("title_width"),551.0000f,100.0000f,1280.0000f},
+{TEXT("build_tag"),0.0000f,0.0000f,1.0000f}
 };

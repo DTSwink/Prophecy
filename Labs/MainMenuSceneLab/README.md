@@ -5,6 +5,149 @@ animated mannequin, physical rain streaks, volumetric cold smoke and wet-body
 pearling, with a native Slate main-menu overlay matching the supplied reference.
 The main project and engine assets are unchanged.
 
+**Design handoff, November5:** SHOWTIME BABY menu artwork is still being refined;
+I01–I03 are awaiting user feedback and are not integrated into this native baseline.
+Read the [current UI art direction](../../Docs/WeaponWheelUI.md) before continuing.
+
+## Showtime look (November 20)
+
+A second look, **`Resources/showtime.json`**, relights this scene to match the
+approved SHOWTIME BABY target (`Resources/Showtime/target.png`): black void, one
+overhead show light with a visible cone and faint rays, a red pool with rings at
+the feet, near-mirror liquid, thin floor smoke, dry gunmetal mannequin. The
+original look in `Resources/scene.json` is unchanged; every new key defaults to it.
+
+```powershell
+./Open.ps1 -Visible -NoMenu -Show -Settings Resources/showtime.json
+./Open.ps1 -Capture -Offscreen -NoMenu -HideControls -Settings <copy under Saved> -PoseTime 12 -Name <name>
+```
+
+The studio panel starts closed: **Tab** opens and hides it (`-Controls` opens
+it at launch). Drag it by its title bar. Its tabs:
+
+| Tab | Controls |
+| --- | --- |
+| Camera | distance, height, left/right, tilt, turn, field of view |
+| Lights | spotlight (brightness, cone, position, tilt, reach, falloff, bulb size, tint), hot spot, hot spot glow, mannequin-only lights, background lights |
+| Smoke | light cone haze and shafts, drifting smoke in the cone, floor smoke |
+| Floor | Codex's ground and water controls, reflection cards |
+| Body | wet look, metal finish |
+| Menu | menu, title and build tag |
+| Image | brightness (exposure), glow (bloom), vignette, lens stars |
+| Weather | rain, upper smoke bank and mist of the original rain look |
+
+`-Show` opens the panel on Lights. **Save look** writes to the settings file the lab was launched
+with, so with the command above it saves `showtime.json`.
+
+Tune by editing a copy of the JSON and re-capturing; no rebuild is needed. The
+keys are applied live by `ApplyShowtimeSettings()` in `MainMenuSceneLab.cpp`:
+
+| Area | Keys |
+| --- | --- |
+| Old rig | `legs_gain` (low leg and shoe fill; show look only), `studio_gain`, `bounce_gain`, `backlight_gain`, `fill_gain`, `reflection_cards` (0 hides the white card streaks) |
+| Show light | `spot_intensity` (cd; 0 = off), `spot_x/y/z` (cm from the body), `spot_tilt`, `spot_lean`, `spot_outer`, `spot_inner`, `spot_radius`, `spot_falloff` (0 = inverse square, else exponent), `spot_range`, `spot_g`, `spot_b` |
+| Cone | `beam_haze` (fog density; 0 = original atmosphere), `beam_scatter`, `beam_rays`, `beam_ray_base` (light left in the gaps), `beam_ray_width`, `beam_ray_spread`, `beam_ray_offset`, `beam_ray_flip`, `beam_ray_irregular`, `beam_ray_comb` (1 = calibration comb), `beam_wisp`, `beam_wisp_scale`, `beam_wisp_contrast`, `beam_wisp_speed` (uneven, drifting haze), `beam_anisotropy`, `beam_reflect`, `beam_grid`, `beam_grid_z` |
+| Pool painting (no effect: the restored Codex water material has no such inputs) | `pool_glow`, `pool_core`, `pool_chop`, `pool_chaos`, `glitter_*`, `ring_glint`, `floor_glow`, `floor_ripple`, `wave_speed`, `water_specular`, `water_opacity_*`, `water_tint`, `bed_lit` |
+| Open floor | `backdrop_glow`, `backdrop_x`, `backdrop_z`, `backdrop_height`, `backdrop_width` (reflection-only red strip, off); `floor_light*` (low directional light, off) |
+| Liquid | Codex's keys from `scene.json`: `bed_glow`, `ground_*`, `water_roughness`, `wind_strength`, `interaction_strength`, `reflection_distortion`, `collision_*`, `water_damping` |
+| Lighting split | `spot_floor`, `rig_floor` (0 keeps the show light and the old rig off the liquid and bed), `pool_scatter` (pool light in the fog and smoke) |
+| Analytic rings (no effect) | `ring_strength`, `ring_caustic`, `ring_split`, `ring_wavelength`, `ring_speed`, `ring_reach`; `ring_light*` (a low point light at the pool, off) |
+| Body | `body_metallic`, `body_tint`, plus `body_roughness` (now live) |
+| Floor smoke | `floor_smoke_amount`, `floor_smoke_glow`, `floor_smoke_height`, `floor_smoke_radius` (width, up to 30 m), `floor_smoke_fade` (0 dense to the edge, 1 thins out from the centre), `floor_smoke_depth`, `floor_smoke_scale`, `floor_smoke_sharp`, `floor_smoke_softness`, `floor_smoke_speed`, `floor_smoke_x/y` |
+| Grade | `bloom_intensity`, `vignette`, `exposure_bias` (now live) |
+| Pool light | `pool_intensity`, `pool_outer`, `pool_x/y/z`: the real light that makes the hot spot |
+| Floor glow | `bed_glow`: light the red floor gives off evenly everywhere (Codex: .85). The Showtime look keeps it low (.06) so the floor falls off from the hot spot to near black at the edges; slider "Even floor glow" under Lights |
+| Hot spot glow | `glow_light` (0 = off), `glow_radius` (reach), `glow_falloff` (exponent; higher keeps it near the hot spot), `glow_z`, `glow_g`, `glow_b` (tint), `glow_body` (1 also lights the mannequin), `glow_specular` (0 = no highlight on the mirror), `glow_scatter` (in smoke and haze): a point light above the hot spot that fades to nothing at its reach |
+| Background lights | `horizon_lights` (brightness, 0 = off), `horizon_count`, `horizon_width`, `horizon_y`, `horizon_distance`, `horizon_height`, `horizon_size`, `horizon_size_var`, `horizon_spacing_var`, `horizon_gaps`, `horizon_depth_var`, `horizon_height_var`, `horizon_bright_var`, `horizon_stars` (share of much brighter lamps), `horizon_star_boost`, `horizon_twinkle`, `horizon_twinkle_speed`, `horizon_g/b` (tint), `horizon_reflect` (mirrored in the liquid), `horizon_seed` (arrangement): tiny real emissive spheres far behind the scene (`M_HorizonLamp`, one instanced mesh), lit by nothing and lighting nothing; bloom and the planar reflection treat them like any bright object |
+| Lens stars | `lens_star` (1 switches bloom to convolution with the lens pattern `T_StarKernel`, built from `Tools/make_star_kernel.py`), `lens_star_intensity`, `lens_star_size`, `lens_star_threshold`, `lens_star_boost`. Like a real star filter it spikes every very bright point, so a strong setting also streaks chrome highlights |
+| Camera | `camera_x` (distance, negative), `camera_y`, `camera_z`, `camera_pitch`, `camera_yaw`, `camera_fov`; all live |
+
+How it works:
+
+- **Cone and shafts.** The spotlight scatters in thin volumetric fog whose own
+  colour is black, so nothing shows outside the light. Inverse-square falloff
+  matches the target's fade from top to floor. `M_BeamGobo` is its light
+  function: seven broad, soft shafts at angles measured on the target. They
+  differ from the shadow bands between them by only 10 to 20 percent, as the
+  target's do; an earlier high-contrast version read as a comb and was rejected.
+  Each shaft has its own slowly changing strength and width, and the lamp's
+  light is uneven by angle (`beam_ray_irregular`). `M_BeamHaze` (a Volume
+  material on a large sphere, voxelized into the fog) adds drifting wisps of
+  denser air, so shafts also vary along their length. The cone edge is feathered
+  (`spot_inner` 6, `spot_outer` 70) so the light melts into the dark with no
+  outline. Each shaft is a plane through the lamp and the camera (laid out by
+  angle around the lamp-to-camera line, from true vertical), so shafts do not
+  blur together. The engine maps light-function UV.x to the lamp's local Z and
+  UV.y to local Y.
+- **Body.** The show light sits slightly behind the mannequin (`spot_x`), so the
+  lit haze is behind the body and does not wash it out. The body itself is lit
+  by the original studio rect lights (`studio_gain`), which do not scatter.
+- **Floor and liquid.** Exactly Codex's last floor and water: every floor and
+  water value (`bed_glow` .85, `ground_*`, `water_roughness`, `wind_strength`,
+  `interaction_strength`, `reflection_distortion`, `collision_*`,
+  `water_damping`) is copied from `scene.json`, and `M_Ground`/`M_Water` are
+  built by Codex's committed material code, unchanged. Three things differ
+  from the rain look, on purpose: the old studio rig no longer lights the floor
+  (`rig_floor` 0), the white reflection cards are off (`reflection_cards` 0;
+  they mirror those old lights), and rain is off (`rain_amount` 0). Ripples
+  come only from the simulation itself, where the feet move in the water.
+- **Pool.** Nothing is painted. The hot spot is a real spotlight, the pool
+  light, aimed straight down slightly behind and left of the feet (`pool_x/y`);
+  it lights the red bed only (channel 0; the mannequin and its lights are on
+  channel 2). Its aim is set explicitly: a spawn rotation stacks on the
+  spot-light actor's built-in downward default.
+- **Removed (November 21).** A hidden ring of pulsing colliders that drove
+  rings into the water, bed caustics with a hand-set gain, and a raised foot
+  contact threshold were all taken out at the user's request: they made rings
+  with no visible cause.
+- **Floor smoke.** `M_VolumetricSmoke` on the heterogeneous volume in
+  `SceneVolume.h`: billows from Perlin-Worley noise with an uneven, feathered
+  top, lying just behind the pool. It churns in place (`floor_smoke_speed`).
+  It is lit by the show light and the pool light (`pool_scatter`), so it is
+  brightest near the beam and the mannequin shadows it.
+  Rejected versions: thin ridged strands, a pattern drifting sideways, and a
+  self-lit band. `gas_floor` runs Epic's real gas simulation low on the floor
+  instead (`FSceneGasSmoke::ApplyFloor`); it fills its grid into a flat block
+  because the template exposes no dissipation, so it is left at 0.
+- **Camera.** `camera_z` 46 and `camera_pitch` 3.3 match the target's lower,
+  more upward view. With the beam on, fog is left out of the planar reflection.
+
+Known gaps against the target: it has bright concentric rings around the
+feet, which this honest floor does not make by itself.
+`Saved/Showtime/` holds local tuning helpers: `cap.ps1` (offscreen capture),
+`set.py` (edit `work.json`), `regions.py` (mean colour of key regions against
+the target), `zoom.py` (2x crops), `grid.py` (whole-frame comparison),
+`fine.py` (shaft profile), `field.py` (simulated water field), `motion.py`
+(difference of two captures at different `-PoseTime`, to prove an effect
+moves). The first, painted version of the look is kept at
+`Saved/Showtime/showtime-v1-painted.json`.
+
+### Showtime title and menu
+
+`showtime.json` also turns on the Showtime menu (`menu_style` 1) and title
+(`title_enabled` 1, `build_tag` 1); the Menu tab's last section, SHOWTIME STYLE,
+holds their sliders. The old framed panel is unchanged at `menu_style` 0.
+
+- **Menu** (`PaintShowtime` in `SceneMenu.h`, all Slate, no images except the
+  shell): a faint dark column with gold side hairlines, gold rules with a
+  shell and two beads above and below the list, Cormorant SC labels, and a
+  glowing copper frame with stepped Art Deco ends, an inner line, warm light
+  spilling below it and a diamond on its bottom edge around the selected row.
+  The frame cross-fades between rows as the selection moves and breathes
+  slightly (`menu_motion`). Row layout: `menu_x` 88, `menu_y` 200,
+  `menu_width` 380, `menu_height` 430, `menu_top` 102.5, `menu_row_spacing`
+  77.8, `menu_font_size` 35.5, `menu_frame_width` (half width) 146.
+- **Title** (`STitleArt`): `Resources/Showtime/ui/title.png`, drawn at
+  `title_x/y/width` (337, 4, 551 reference pixels). It and the shell
+  (`ui/shell.png`) were isolated from the approved target by Codex on pure
+  black (`ui/*-source.png`, briefs in the repo's `scripts/logo_briefs.json`)
+  and keyed to straight alpha by `Tools/key_ui_art.py` (alpha from the
+  brightest channel, colour unpremultiplied, stored at 2x display size).
+- Slate gradients: `Orient_Vertical` varies colour left to right (stops on
+  X), `Orient_Horizontal` top to bottom (stops on Y).
+
+Evidence: `Resources/Showtime/unreal-2026-11-21.png`.
+
 ## First checkout and launch
 
 The repository includes the curated mannequin dependencies, prepared materials

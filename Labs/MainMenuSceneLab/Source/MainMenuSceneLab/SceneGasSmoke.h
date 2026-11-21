@@ -17,6 +17,7 @@ struct FSceneGasSmoke
  int32 PendingResolution=224;float ResizeDelay=-1;
  FVector4 CutoffPlane=FVector4(0,0,1,-300);
  float CutoffFeather=65.f;
+ bool bFloor=false;
 
  bool Has(const TCHAR* Name,const FNiagaraTypeDefinition& Type) const
  {
@@ -108,6 +109,41 @@ struct FSceneGasSmoke
   Component->SetPaused(bPaused||bStopped||!bVisible);
  }
 
+ // Cold floor smoke: the same real gas simulation, run low and wide. The source
+ // releases dense smoke that sinks (positive density buoyancy) and spreads along
+ // the bottom of the grid, which rests on the liquid. Nothing is cropped.
+ void ApplyFloor(float Amount,FVector Center,FVector Size,FVector SourceOffset,float Radius,FVector SourceScale,FVector Velocity,float Buoyancy,float Vorticity)
+ {
+  if(!Component)return;
+  bFloor=true;bVisible=Amount>.0001f;bStopped=false;
+  const int32 Resolution=FMath::Clamp(FMath::CeilToInt(Size.GetMax()/4.f),128,384);
+  Component->SetWorldLocation(Center);
+  if(GridDimensions.IsNearlyZero()){
+   GridDimensions=Size;Component->SetSystemFixedBounds(FBox(-Size*.5,Size*.5));
+   Component->SetVariableVec3(TEXT("User.WorldSpaceSize"),Size);
+   Component->SetVariableInt(TEXT("User.ResolutionMaxAxis"),Resolution);
+   if(!Size.Equals(FVector(1000,1800,650),.1)){PendingDimensions=Size;PendingResolution=Resolution;ResizeDelay=.05f;}
+  }else if(!Size.Equals(PendingDimensions,.1)){
+   PendingDimensions=Size;PendingResolution=Resolution;
+   ResizeDelay=Size.Equals(GridDimensions,.1)?-1.f:.3f;
+  }
+  const FVector Source=Center+SourceOffset;
+  if(System->GetExposedParameters().IndexOf(FNiagaraVariable(FNiagaraTypeDefinition::GetPositionDef(),TEXT("User.Emit Position")))!=INDEX_NONE)
+   Component->SetVariablePosition(TEXT("User.Emit Position"),Source);
+  else Component->SetVariableVec3(TEXT("User.Emit Position"),Source);
+  Component->SetVariableFloat(TEXT("User.SmokeSourceDensity"),1.f);
+  Component->SetVariableFloat(TEXT("User.SmokeSourceRadius"),Radius);
+  Component->SetVariableVec3(TEXT("User.SmokeSourceScale"),SourceScale);
+  Component->SetVariableVec3(TEXT("User.SmokeVelocity"),Velocity);
+  Component->SetVariableFloat(TEXT("User.SmokeDensityBuoyancy"),Buoyancy);
+  Component->SetVariableFloat(TEXT("User.SmokeVorticity"),Vorticity);
+  Component->SetVariableFloat(TEXT("User.SmokeRenderDensity"),FMath::Max(0.f,Amount));
+  Component->SetVariableVec4(TEXT("User.SmokeCropPlane"),FVector4(0,0,1,100000));
+  Component->SetVariableFloat(TEXT("User.SmokeCropFeather"),1.f);
+  Component->SetVisibility(bVisible);
+  Component->SetPaused(bPaused||!bVisible);
+ }
+
  // Resize only after a brief pause in dragging, not on every slider event.
  void Tick(float Delta){
   if(!Component||ResizeDelay<0)return;
@@ -122,7 +158,7 @@ struct FSceneGasSmoke
  void SetCutoffPlane(const FVector4& Plane,float Feather)
  {
   CutoffPlane=Plane;CutoffFeather=FMath::Max(1.f,Feather);
-  if(Component)
+  if(Component&&!bFloor)
   {
    Component->SetVariableVec4(TEXT("User.SmokeCropPlane"),CutoffPlane);
    Component->SetVariableFloat(TEXT("User.SmokeCropFeather"),CutoffFeather);

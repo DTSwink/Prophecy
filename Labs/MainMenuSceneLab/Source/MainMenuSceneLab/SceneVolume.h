@@ -26,8 +26,8 @@ struct FSceneVolume
   if (Material)
   {
    Actor = World->SpawnActor<AActor>();
-   Actor->SetActorLabel(TEXT("Upper smoke - native heterogeneous volume"));
-   Volume = NewObject<UHeterogeneousVolumeComponent>(Actor, TEXT("UpperSmokeVolume"));
+   Actor->SetActorLabel(TEXT("Floor smoke - native heterogeneous volume"));
+   Volume = NewObject<UHeterogeneousVolumeComponent>(Actor, TEXT("FloorSmokeVolume"));
    Actor->AddInstanceComponent(Volume);
    Actor->SetRootComponent(Volume);
    Volume->SetMobility(EComponentMobility::Movable);
@@ -44,7 +44,7 @@ struct FSceneVolume
    static_cast<UMeshComponent*>(Volume)->SetMaterial(0, MID);
    Volume->RegisterComponent();
    Volume->SetComponentTickEnabled(false); // No SVT animation/streaming to advance.
-   Apply(.25f,500.f,1.4f,.6f);
+   ApplyFloor(0.f,FVector(0,140,20),FVector(260,260,18),.6f);
   }
 
   AtmosphereActor = World->SpawnActor<AExponentialHeightFog>(FVector(0,0,100),FRotator::ZeroRotator);
@@ -65,6 +65,25 @@ struct FSceneVolume
   ApplyAtmosphere(.25f);
  }
 
+ // Cold smoke lying on the water around the body. Extent.Z is the half height.
+ void ApplyFloor(float Amount, FVector Center, FVector Extent, float Softness, float Glow = 0.f, float Scale = 160.f, float Sharp = 3.f, float Fade = .47f)
+ {
+  bSmokeVisible = MID && Volume && Amount > .0001f;
+  if (!Volume || !MID) return;
+  Volume->SetVisibility(bSmokeVisible);
+  if (!bSmokeVisible) return;
+  Volume->SetWorldLocation(Center);
+  Volume->SetWorldScale3D(FVector(2*Extent.X/96.f,2*Extent.Y/192.f,2*Extent.Z/64.f));
+  MID->SetVectorParameterValue(TEXT("VolumeCenter"),FLinearColor(Center.X,Center.Y,Center.Z,0));
+  MID->SetVectorParameterValue(TEXT("VolumeExtent"),FLinearColor(Extent.X,Extent.Y,Extent.Z,0));
+  MID->SetScalarParameterValue(TEXT("SmokeDensity"),.03f*FMath::Max(0.f,Amount));
+  MID->SetScalarParameterValue(TEXT("SmokeGlow"),FMath::Max(0.f,Glow));
+  MID->SetScalarParameterValue(TEXT("SmokeScale"),FMath::Clamp(Scale,10.f,2000.f));
+  MID->SetScalarParameterValue(TEXT("SmokeSharp"),FMath::Clamp(Sharp,.5f,16.f));
+  MID->SetScalarParameterValue(TEXT("SmokeSoftness"),FMath::Clamp(Softness,0.f,1.f));
+  MID->SetScalarParameterValue(TEXT("SmokeFade"),FMath::Clamp(Fade,0.f,1.f));
+ }
+
  void Apply(float Amount, float Height, float Spread, float Softness)
  {
   bSmokeVisible = MID && Volume && Amount > .0001f;
@@ -83,9 +102,30 @@ struct FSceneVolume
   MID->SetScalarParameterValue(TEXT("SmokeSoftness"),FMath::Clamp(Softness,0.f,1.f));
  }
 
- void ApplyAtmosphere(float Amount)
+ // Beam > 0 selects the show-light haze: a thin, near-uniform medium that only
+ // scatters local lights, so the void stays black outside the cone. Beam == 0
+ // restores the original rain atmosphere driven by Amount.
+ void ApplyAtmosphere(float Amount, float Beam = 0.f, float Anisotropy = .2f)
  {
   if (!Atmosphere) return;
+  const bool bBeam = Beam > 1.e-6f;
+  Atmosphere->SetFogHeightFalloff(bBeam ? .001f : .035f);
+  Atmosphere->SetFogInscatteringColor(bBeam ? FLinearColor::Black : FLinearColor(.045f,.052f,.066f));
+  // Zero would unregister the fog entirely; a trace keeps the analytic far fog invisible.
+  Atmosphere->SetFogMaxOpacity(bBeam ? .02f : .6f);
+  Atmosphere->SetStartDistance(bBeam ? 0.f : 80.f);
+  Atmosphere->SetVolumetricFogScatteringDistribution(bBeam ? FMath::Clamp(Anisotropy,-.9f,.9f) : .25f);
+  Atmosphere->SetVolumetricFogAlbedo(bBeam ? FColor(255,255,255) : FColor(205,215,230));
+  Atmosphere->SetVolumetricFogDistance(bBeam ? 1800.f : 5000.f);
+  Atmosphere->SetVolumetricFogStartDistance(bBeam ? 0.f : 80.f);
+  Atmosphere->SetVolumetricFogNearFadeInDistance(bBeam ? 0.f : 160.f);
+  if (bBeam)
+  {
+   Atmosphere->SetVisibility(true);
+   Atmosphere->SetVolumetricFog(true);
+   Atmosphere->SetFogDensity(FMath::Clamp(Beam,0.f,1.f));
+   return;
+  }
   const float Strength = FMath::Clamp(Amount,0.f,1.f);
   Atmosphere->SetVisibility(Strength>.0001f);
   Atmosphere->SetVolumetricFog(Strength>.0001f);

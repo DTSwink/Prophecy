@@ -1,5 +1,12 @@
 # Weapon wheel UI — isolated workstream
 
+## November 20: scene relit in Unreal
+
+The scene, title and menu now have a native look matching the approved target
+image: see [Showtime look](../Labs/MainMenuSceneLab/README.md#showtime-look-november-20)
+and its "Showtime title and menu" section (`menu_style` 1). The concept notes below
+are the history that led there.
+
 ## Main-menu scene — October30: native reference menu
 
 Native Slate menu added to the isolated MainMenuSceneLab, over the approved live

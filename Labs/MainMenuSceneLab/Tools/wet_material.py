@@ -34,9 +34,9 @@ prop(normal,unreal.MaterialProperty.MP_NORMAL)
 # The original surface retains its own normal beneath the water layer.
 bottom=node(m,unreal.MaterialExpressionClearCoatNormalCustomOutput)
 assert LIB.connect_material_expressions(base_normal,'RGB',bottom,'')
-color=custom(m,'return float3(.12,.112,.105)*lerp(1,.93,saturate(Wet));',{'Wet':wet})
+color=custom(m,'return float3(.12,.112,.105)*Tint*lerp(1,.93,saturate(Wet));',{'Wet':wet,'Tint':scalar(m,1,'BodyTint')})
 prop(color,unreal.MaterialProperty.MP_BASE_COLOR)
-prop(scalar(m,.48),unreal.MaterialProperty.MP_METALLIC)
+prop(scalar(m,.48,'BodyMetallic'),unreal.MaterialProperty.MP_METALLIC)
 prop(scalar(m,.5),unreal.MaterialProperty.MP_SPECULAR)
 prop(scalar(m,.28,'BodyRoughness'),unreal.MaterialProperty.MP_ROUGHNESS)
 coat=custom(m,'return saturate(Wet)*(.16+.84*saturate(Field.w));',

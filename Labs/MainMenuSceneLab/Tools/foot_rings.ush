@@ -1,0 +1,68 @@
+// Analytic ring train: concentric waves leaving a point between the feet.
+// P and the centres are world XY in centimetres. Strength zero returns exactly
+// zero, so looks that do not use rings are unchanged.
+struct SceneFootRings
+{
+ float h1(float n){return frac(sin(n*127.1)*43758.5453);}
+ // Smooth value noise in one dimension.
+ float vn(float x){float i=floor(x),f=frac(x);f=f*f*(3-2*f);return lerp(h1(i),h1(i+1),f);}
+
+ // One train. Returns the outward direction, the wave phase and the local
+ // amplitude. Every ring is a complete circle: its height is keyed on the
+ // ring's own phase, which travels outward with it, so a ring keeps one random
+ // height all the way round (some barely there, some tall) and the gaps between
+ // rings are uneven. Only a slight wobble keeps the circles from being perfect.
+ void train(float2 P, float2 Center, float T, float Wavelength, float Speed, float Reach, out float2 dir, out float phase, out float amp)
+ {
+  float2 d=P-Center;
+  float r=length(d);
+  float angle=atan2(d.y,d.x);
+  float k=6.2831853/max(Wavelength,1);
+  float wobble=.9*sin(angle*2.0+r*.017+T*.09)+.5*sin(angle*3.0-r*.031+1.7-T*.06);
+  phase=k*(r+wobble-Speed*T);
+  float ring=phase/6.2831853+Center.x*.37;
+  phase+=2.2*(vn(ring*.55+11.0)-.5);
+  float height=.12+1.25*pow(vn(ring*.9+3.0),1.6);
+  // The disturbance dies out quickly: rings exist only near the feet.
+  amp=height*smoothstep(3,12,r)*exp(-2.0*r*r/max(Reach*Reach,1));
+  dir=d/max(r,.1);
+ }
+ float2 one(float2 P, float2 Center, float T, float Wavelength, float Speed, float Reach)
+ {
+  float2 dir;float phase,amp;train(P,Center,T,Wavelength,Speed,Reach,dir,phase,amp);
+  return dir*cos(phase)*amp;
+ }
+ // Light focused by the crest of each ring onto the shallow liquid: a thin
+ // bright line along the whole crest, darker in the troughs. Zero-mean, so it
+ // redistributes the light that is really there without changing exposure.
+ // The slope above is cos(phase), so the crest of the surface is at sin = 1.
+ float crest(float2 P, float2 Center, float T, float Wavelength, float Speed, float Reach)
+ {
+  float2 dir;float phase,amp;train(P,Center,T,Wavelength,Speed,Reach,dir,phase,amp);
+  return (pow(saturate(.5+.5*sin(phase)),8.0)-.196)*amp;
+ }
+ float caustic(float2 P, float2 FootA, float2 FootB, float T, float Wavelength, float Speed, float Reach)
+ {
+  float c=crest(P,FootA,T,Wavelength,Speed,Reach);
+  // A second train only when the two centres are really apart (ring_split).
+  if(dot(FootA-FootB,FootA-FootB)>1.0)c+=crest(P,FootB,T+.37*Wavelength/max(Speed,.1),Wavelength*1.07,Speed,Reach);
+  return c;
+ }
+ // Thin bright crest lines drawn into the colour (ring_glint; left at 0).
+ float glint(float2 P, float2 Center, float T, float Wavelength, float Speed, float Reach, float Sharp)
+ {
+  float2 dir;float phase,amp;train(P,Center,T,Wavelength,Speed,Reach,dir,phase,amp);
+  return pow(saturate(.5+.5*sin(phase)),max(Sharp,1))*amp;
+ }
+ float2 slope(float2 P, float2 FootA, float2 FootB, float T, float Strength, float Wavelength, float Speed, float Reach)
+ {
+  float2 s=0;
+  [branch] if(Strength>.0001)
+  {
+   s=one(P,FootA,T,Wavelength,Speed,Reach);
+   if(dot(FootA-FootB,FootA-FootB)>1.0)s+=one(P,FootB,T+.37*Wavelength/max(Speed,.1),Wavelength*1.07,Speed,Reach);
+   s*=.06*Strength;
+  }
+  return s;
+ }
+};

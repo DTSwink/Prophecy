@@ -38,7 +38,7 @@ public:
   SLATE_ARGUMENT(FSceneControlsCallbacks, Callbacks)
  SLATE_END_ARGS()
 
- void SetActiveTab(int32 Index){ActiveTab=FMath::Clamp(Index,0,5);Invalidate(EInvalidateWidgetReason::Layout);}
+ void SetActiveTab(int32 Index){ActiveTab=FMath::Clamp(Index,0,7);Invalidate(EInvalidateWidgetReason::Layout);}
  int32 GetActiveTab() const{return ActiveTab;}
 
  void Construct(const FArguments& Args)
@@ -65,15 +65,19 @@ public:
    .SetPressed(FSlateRoundedBoxBrush(FLinearColor(.18f, .023f, .03f, 1.f), 4.f));
 
   auto Rows = SNew(SVerticalBox);
-  auto Ground = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==0?EVisibility::Visible:EVisibility::Collapsed;});
-  auto Rain = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==1?EVisibility::Visible:EVisibility::Collapsed;});
-  auto Air = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==2?EVisibility::Visible:EVisibility::Collapsed;});
-  auto Wet = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==3?EVisibility::Visible:EVisibility::Collapsed;});
-  Rows->AddSlot().AutoHeight()[Ground];Rows->AddSlot().AutoHeight()[Rain];Rows->AddSlot().AutoHeight()[Air];Rows->AddSlot().AutoHeight()[Wet];
-  auto Water = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==4?EVisibility::Visible:EVisibility::Collapsed;});
-  Rows->AddSlot().AutoHeight()[Water];
+  // Tabs: 0 Camera, 1 Lights, 2 Smoke, 3 Floor, 4 Body, 5 Menu, 6 Image, 7 Weather.
+  auto Camera = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==0?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Lights = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==1?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Smoke = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==2?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Ground = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==3?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Water = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==3?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Wet = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==4?EVisibility::Visible:EVisibility::Collapsed;});
+  auto BodyLook = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==4?EVisibility::Visible:EVisibility::Collapsed;});
   auto Menu = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==5?EVisibility::Visible:EVisibility::Collapsed;});
-  Rows->AddSlot().AutoHeight()[Menu];
+  auto Image = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==6?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Rain = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==7?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Air = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==7?EVisibility::Visible:EVisibility::Collapsed;});
+  for(const auto& Box:{Camera,Lights,Smoke,Ground,Water,Wet,BodyLook,Menu,Image,Rain,Air})Rows->AddSlot().AutoHeight()[Box];
   auto AllRows=Rows;Rows=Ground;
   AddSection(Rows, TEXT("GROUND"), TEXT("Scale, shape and dark areas"));
   AddSlider(Rows, TEXT("ground_scale"), TEXT("Pattern size"), .4f, 3.f, 1.f, EValueFormat::Multiplier,
@@ -153,7 +157,7 @@ public:
    TEXT("Change the size of the small rings made by rain."));
 
   Rows=Air;
-  AddSection(Rows, TEXT("COLD SMOKE"), TEXT("Rolling upper bank with a clear center"));
+  AddSection(Rows, TEXT("UPPER SMOKE BANK"), TEXT("Rolling bank with a clear center (rain look)"));
   Rows->AddSlot().AutoHeight().Padding(0.f,3.f,0.f,8.f)
   [SNew(SButton).ButtonStyle(&ButtonStyle).IsFocusable(false).HAlign(HAlign_Center)
    .ToolTipText(FText::FromString(TEXT("Gather the smoke above the scene and turn off middle mist. Save look keeps these settings.")))
@@ -194,7 +198,7 @@ public:
   AddSlider(Rows, TEXT("fog_amount"), TEXT("Middle mist"), 0.f, 1.f, 0.f, EValueFormat::Percent,
    TEXT("Optional mist around the rain and mannequin. It fills the middle of the scene; keep it at zero for a black center."));
   Rows=Wet;
-  AddSection(Rows, TEXT("MANNEQUIN"), TEXT("Water beads and flowing trails"));
+  AddSection(Rows, TEXT("WET LOOK"), TEXT("Water beads and flowing trails"));
   Rows->AddSlot().AutoHeight().Padding(0.f,4.f,0.f,12.f)
   [SNew(SButton).ButtonStyle(&ButtonStyle).IsFocusable(false).HAlign(HAlign_Center)
    .OnClicked_Lambda([this](){if(Callbacks.ToggleBodyView)Callbacks.ToggleBodyView();RestoreViewportFocus();return FReply::Handled();})
@@ -213,7 +217,7 @@ public:
   AddSlider(Rows, TEXT("runoff_speed"), TEXT("Runoff speed"), 0.f, 2.f, .3f, EValueFormat::Multiplier,
    TEXT("Movement of runoff; zero holds the droplets still."));
   Rows=Water;
-  AddSection(Rows,TEXT("COLLISION"),TEXT("Mannequin pushes the puddle"));
+  AddSection(Rows,TEXT("WATER"),TEXT("How the feet push the liquid"));
   AddSlider(Rows,TEXT("collision_strength"),TEXT("Push strength"),0.f,3.f,1.f,EValueFormat::Multiplier,
    TEXT("Velocity transferred from the mannequin to water. Zero stops new collision forcing; old waves remain until they settle or are cleared."));
   AddSlider(Rows,TEXT("collision_min_speed"),TEXT("Motion threshold"),0.f,20.f,1.f,EValueFormat::Speed,
@@ -238,6 +242,201 @@ public:
    .OnClicked_Lambda([this](){if(Callbacks.ClearWaves)Callbacks.ClearWaves();RestoreViewportFocus();return FReply::Handled();})
    [SNew(STextBlock).Text(FText::FromString(TEXT("Clear existing waves"))).Font(FCoreStyle::GetDefaultFontStyle("Regular",10)).ColorAndOpacity(Ivory)]];
   Rows->AddSlot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(TEXT("Start with Motion threshold to filter idle motion.\nUse Damping to shorten the wake. Clear waves\nto compare settings from a calm surface."))).Font(FCoreStyle::GetDefaultFontStyle("Regular",9)).ColorAndOpacity(Muted)];
+  Rows=Camera;
+  AddSection(Rows,TEXT("CAMERA"),TEXT("Point of view"));
+  AddSlider(Rows,TEXT("camera_x"),TEXT("Distance"),-1500.f,-100.f,-465.f,EValueFormat::Centimetres,
+   TEXT("Camera position along the view. More negative is farther back."));
+  AddSlider(Rows,TEXT("camera_z"),TEXT("Height"),5.f,400.f,64.f,EValueFormat::Centimetres,
+   TEXT("Camera height above the liquid."));
+  AddSlider(Rows,TEXT("camera_y"),TEXT("Left / right"),-400.f,400.f,35.f,EValueFormat::Centimetres,
+   TEXT("Moves the camera sideways."));
+  AddSlider(Rows,TEXT("camera_pitch"),TEXT("Tilt up / down"),-30.f,30.f,1.3f,EValueFormat::Degrees,
+   TEXT("Positive looks up."));
+  AddSlider(Rows,TEXT("camera_yaw"),TEXT("Turn left / right"),-40.f,40.f,0.f,EValueFormat::Degrees,
+   TEXT("Turns the camera sideways."));
+  AddSlider(Rows,TEXT("camera_fov"),TEXT("Field of view"),15.f,100.f,51.f,EValueFormat::Degrees,
+   TEXT("Wider shows more of the scene; narrower zooms in."));
+  Rows=Lights;
+  AddSection(Rows,TEXT("SPOTLIGHT"),TEXT("The overhead light and its cone"));
+  AddSlider(Rows,TEXT("spot_intensity"),TEXT("Brightness"),0.f,80.f,0.f,EValueFormat::Number,
+   TEXT("Brightness of the spotlight. It also lights the mannequin from above."));
+  AddSlider(Rows,TEXT("spot_outer"),TEXT("Cone width"),20.f,80.f,23.f,EValueFormat::Degrees,
+   TEXT("Outer edge of the light cone."));
+  AddSlider(Rows,TEXT("spot_inner"),TEXT("Soft edge"),0.f,60.f,9.f,EValueFormat::Degrees,
+   TEXT("Where the cone edge starts to fade. Lower is softer."));
+  AddSlider(Rows,TEXT("spot_z"),TEXT("Height"),150.f,500.f,258.f,EValueFormat::Centimetres,
+   TEXT("Height of the lamp above the floor."));
+  AddSlider(Rows,TEXT("spot_x"),TEXT("Back / forward"),-200.f,200.f,0.f,EValueFormat::Centimetres,
+   TEXT("Positive moves the lamp away from the camera, behind the mannequin."));
+  AddSlider(Rows,TEXT("spot_y"),TEXT("Left / right"),-200.f,200.f,0.f,EValueFormat::Centimetres,
+   TEXT("Moves the lamp sideways."));
+  AddSlider(Rows,TEXT("spot_lean"),TEXT("Lean left / right"),-20.f,20.f,0.f,EValueFormat::Degrees,
+   TEXT("Tilts the whole cone sideways."));
+  AddSlider(Rows,TEXT("spot_tilt"),TEXT("Tilt toward / away"),-40.f,40.f,0.f,EValueFormat::Degrees,
+   TEXT("Tilts the cone toward or away from the camera."));
+  AddSlider(Rows,TEXT("spot_range"),TEXT("Reach"),100.f,2000.f,900.f,EValueFormat::Centimetres,
+   TEXT("Distance at which the lamp light ends."));
+  AddSlider(Rows,TEXT("spot_falloff"),TEXT("Falloff"),0.f,8.f,0.f,EValueFormat::Number,
+   TEXT("Zero is natural inverse-square falloff; higher values fade more evenly to the reach."));
+  AddSlider(Rows,TEXT("spot_radius"),TEXT("Bulb size"),0.f,60.f,4.f,EValueFormat::Centimetres,
+   TEXT("Size of the bulb. Larger gives softer shadows."));
+  AddSlider(Rows,TEXT("spot_g"),TEXT("Tint green"),.5f,1.f,.97f,EValueFormat::Number,
+   TEXT("With blue, sets the lamp colour. Both at 1 is pure white."));
+  AddSlider(Rows,TEXT("spot_b"),TEXT("Tint blue"),.5f,1.f,.94f,EValueFormat::Number,
+   TEXT("With green, sets the lamp colour. Lower blue is warmer."));
+  AddSection(Rows,TEXT("HOT SPOT"),TEXT("The red light pool at the feet"));
+  AddSlider(Rows,TEXT("pool_intensity"),TEXT("Brightness"),0.f,1000.f,0.f,EValueFormat::Number,
+   TEXT("Power of the light that makes the red hot spot."));
+  AddSlider(Rows,TEXT("pool_outer"),TEXT("Size"),8.f,45.f,35.f,EValueFormat::Degrees,
+   TEXT("Width of the hot spot."));
+  AddSlider(Rows,TEXT("pool_x"),TEXT("Back / forward"),-100.f,150.f,0.f,EValueFormat::Centimetres,
+   TEXT("Positive moves the hot spot away from the camera."));
+  AddSlider(Rows,TEXT("pool_y"),TEXT("Left / right"),-100.f,100.f,0.f,EValueFormat::Centimetres,
+   TEXT("Moves the hot spot sideways."));
+  AddSlider(Rows,TEXT("pool_z"),TEXT("Height"),80.f,800.f,300.f,EValueFormat::Centimetres,
+   TEXT("Height of the hot-spot light. Higher makes its edge sharper."));
+  AddSlider(Rows,TEXT("pool_scatter"),TEXT("Light in smoke"),0.f,10.f,0.f,EValueFormat::Number,
+   TEXT("How much the hot-spot light shows in the floor smoke and haze."));
+  AddSection(Rows,TEXT("HOT SPOT GLOW"),TEXT("Light spreading from the hot spot to the frame edges"));
+  AddSlider(Rows,TEXT("glow_light"),TEXT("Brightness"),0.f,300.f,0.f,EValueFormat::Number,
+   TEXT("Power of the glow light above the hot spot. Zero switches it off."));
+  AddSlider(Rows,TEXT("glow_radius"),TEXT("Reach"),100.f,3000.f,900.f,EValueFormat::Centimetres,
+   TEXT("Distance at which the glow has faded completely."));
+  AddSlider(Rows,TEXT("glow_falloff"),TEXT("Falloff"),.25f,12.f,2.f,EValueFormat::Number,
+   TEXT("Low values spread the light evenly; high values keep it close to the hot spot."));
+  AddSlider(Rows,TEXT("glow_z"),TEXT("Height"),5.f,600.f,120.f,EValueFormat::Centimetres,
+   TEXT("Height of the glow light above the liquid."));
+  AddSlider(Rows,TEXT("glow_g"),TEXT("Tint green"),0.f,1.f,.35f,EValueFormat::Number,
+   TEXT("Glow colour with blue. Low values make it red like the pool."));
+  AddSlider(Rows,TEXT("glow_b"),TEXT("Tint blue"),0.f,1.f,.3f,EValueFormat::Number,
+   TEXT("Glow colour with green."));
+  AddSlider(Rows,TEXT("glow_body"),TEXT("Lights the mannequin"),0.f,1.f,0.f,EValueFormat::Number,
+   TEXT("One lets the glow light the mannequin too (red underglow)."));
+  AddSlider(Rows,TEXT("glow_specular"),TEXT("Highlights"),0.f,1.f,0.f,EValueFormat::Percent,
+   TEXT("Shine of the glow on the liquid and metal. Zero leaves no highlight blob."));
+  AddSlider(Rows,TEXT("glow_scatter"),TEXT("Glow in smoke"),0.f,10.f,0.f,EValueFormat::Number,
+   TEXT("How much the glow lights the floor smoke and haze."));
+  AddSlider(Rows,TEXT("bed_glow"),TEXT("Even floor glow"),0.f,1.5f,.32f,EValueFormat::Number,
+   TEXT("Light the red floor gives off everywhere, the same at the edges as at the hot spot. Lower it to let the floor fall off to black."));
+  AddSection(Rows,TEXT("MANNEQUIN LIGHTS"),TEXT("Lights that only touch the mannequin"));
+  AddSlider(Rows,TEXT("studio_gain"),TEXT("Body lights"),0.f,5.f,1.f,EValueFormat::Multiplier,
+   TEXT("The soft lights that shape the mannequin."));
+  AddSlider(Rows,TEXT("legs_gain"),TEXT("Leg and shoe light"),0.f,2.f,0.f,EValueFormat::Multiplier,
+   TEXT("A low light that keeps the legs and shoes visible."));
+  AddSection(Rows,TEXT("BACKGROUND LIGHTS"),TEXT("The row of distant lamps on the horizon"));
+  AddSlider(Rows,TEXT("horizon_lights"),TEXT("Brightness"),0.f,500.f,0.f,EValueFormat::Number,
+   TEXT("Glow of the lamps. Zero switches them off."));
+  AddSlider(Rows,TEXT("horizon_count"),TEXT("Number of lamps"),1.f,200.f,48.f,EValueFormat::Number,
+   TEXT("How many lamps in the row (before gaps)."));
+  AddSlider(Rows,TEXT("horizon_width"),TEXT("Row width"),500.f,20000.f,4000.f,EValueFormat::Centimetres,
+   TEXT("Length of the row, left to right."));
+  AddSlider(Rows,TEXT("horizon_y"),TEXT("Row left / right"),-3000.f,3000.f,0.f,EValueFormat::Centimetres,
+   TEXT("Slides the whole row sideways."));
+  AddSlider(Rows,TEXT("horizon_distance"),TEXT("Distance"),500.f,10000.f,3000.f,EValueFormat::Centimetres,
+   TEXT("How far behind the mannequin the row stands."));
+  AddSlider(Rows,TEXT("horizon_height"),TEXT("Height"),-50.f,500.f,15.f,EValueFormat::Centimetres,
+   TEXT("Height of the lamps above the liquid."));
+  AddSlider(Rows,TEXT("horizon_size"),TEXT("Lamp size"),.2f,30.f,4.f,EValueFormat::Centimetres,
+   TEXT("Diameter of each lamp."));
+  AddSlider(Rows,TEXT("horizon_size_var"),TEXT("Size variation"),0.f,1.f,.5f,EValueFormat::Percent,
+   TEXT("How much lamp sizes differ."));
+  AddSlider(Rows,TEXT("horizon_spacing_var"),TEXT("Spacing irregularity"),0.f,1.f,.6f,EValueFormat::Percent,
+   TEXT("Zero spaces the lamps evenly; higher makes the gaps uneven."));
+  AddSlider(Rows,TEXT("horizon_gaps"),TEXT("Missing lamps"),0.f,.9f,.15f,EValueFormat::Percent,
+   TEXT("Share of lamps left out, for breaks in the row."));
+  AddSlider(Rows,TEXT("horizon_depth_var"),TEXT("Depth scatter"),0.f,3000.f,300.f,EValueFormat::Centimetres,
+   TEXT("Spreads the lamps nearer and farther, so the row is not one flat line."));
+  AddSlider(Rows,TEXT("horizon_height_var"),TEXT("Height scatter"),0.f,200.f,0.f,EValueFormat::Centimetres,
+   TEXT("Spreads the lamps up and down."));
+  AddSlider(Rows,TEXT("horizon_bright_var"),TEXT("Brightness variation"),0.f,1.f,.7f,EValueFormat::Percent,
+   TEXT("How much dimmer some lamps are than others."));
+  AddSlider(Rows,TEXT("horizon_stars"),TEXT("Bright lamps"),0.f,1.f,.25f,EValueFormat::Percent,
+   TEXT("Share of lamps that are much brighter (these get lens stars)."));
+  AddSlider(Rows,TEXT("horizon_star_boost"),TEXT("Bright lamp boost"),1.f,20.f,4.f,EValueFormat::Multiplier,
+   TEXT("How much brighter the bright lamps are."));
+  AddSlider(Rows,TEXT("horizon_twinkle"),TEXT("Twinkle"),0.f,1.f,.3f,EValueFormat::Percent,
+   TEXT("Slow flicker of each lamp, as through warm air."));
+  AddSlider(Rows,TEXT("horizon_twinkle_speed"),TEXT("Twinkle speed"),0.f,10.f,1.5f,EValueFormat::Multiplier,
+   TEXT("Speed of the flicker."));
+  AddSlider(Rows,TEXT("horizon_g"),TEXT("Tint green"),0.f,1.f,.92f,EValueFormat::Number,
+   TEXT("Lamp colour with blue. Both at 1 is pure white; lower is warmer."));
+  AddSlider(Rows,TEXT("horizon_b"),TEXT("Tint blue"),0.f,1.f,.85f,EValueFormat::Number,
+   TEXT("Lamp colour with green."));
+  AddSlider(Rows,TEXT("horizon_reflect"),TEXT("Reflected in the liquid"),0.f,1.f,1.f,EValueFormat::Number,
+   TEXT("One mirrors the lamps in the liquid; zero hides them from the reflection."));
+  AddSlider(Rows,TEXT("horizon_seed"),TEXT("Pattern"),1.f,100.f,7.f,EValueFormat::Number,
+   TEXT("Picks another random arrangement of the lamps."));
+  Rows=Smoke;
+  AddSection(Rows,TEXT("LIGHT CONE"),TEXT("The haze that makes the cone visible"));
+  AddSlider(Rows,TEXT("beam_scatter"),TEXT("Cone brightness"),0.f,80.f,1.f,EValueFormat::Number,
+   TEXT("How strongly the haze glows in the light."));
+  AddSlider(Rows,TEXT("beam_haze"),TEXT("Even haze"),0.f,.08f,0.f,EValueFormat::Number3,
+   TEXT("Uniform haze under the moving smoke. Zero switches the cone off."));
+  AddSlider(Rows,TEXT("beam_rays"),TEXT("Shaft strength"),0.f,1.f,0.f,EValueFormat::Percent,
+   TEXT("Zero gives one even cone; full shows the separate shafts."));
+  AddSlider(Rows,TEXT("beam_ray_base"),TEXT("Light between shafts"),0.f,1.2f,.55f,EValueFormat::Number,
+   TEXT("Higher values fill the shadow bands between shafts."));
+  AddSlider(Rows,TEXT("beam_ray_width"),TEXT("Shaft width"),.4f,2.f,1.f,EValueFormat::Multiplier,
+   TEXT("Width of every shaft."));
+  AddSlider(Rows,TEXT("beam_ray_irregular"),TEXT("Shaft irregularity"),0.f,1.5f,.5f,EValueFormat::Number,
+   TEXT("How much the shafts differ from each other and over time."));
+  AddSection(Rows,TEXT("DRIFTING SMOKE"),TEXT("Moving clouds inside the cone"));
+  AddSlider(Rows,TEXT("beam_wisp"),TEXT("Amount"),0.f,30.f,0.f,EValueFormat::Number,
+   TEXT("Amount of uneven, moving smoke in the cone."));
+  AddSlider(Rows,TEXT("beam_wisp_speed"),TEXT("Drift speed"),0.f,8.f,1.f,EValueFormat::Multiplier,
+   TEXT("How fast the haze drifts and sinks through the beam."));
+  AddSlider(Rows,TEXT("beam_wisp_scale"),TEXT("Cloud size"),60.f,500.f,140.f,EValueFormat::Centimetres,
+   TEXT("Size of the drifting clouds."));
+  AddSlider(Rows,TEXT("beam_wisp_contrast"),TEXT("Cloud contrast"),0.f,1.f,.6f,EValueFormat::Percent,
+   TEXT("Soft even smoke at zero, distinct clouds at full."));
+  AddSection(Rows,TEXT("FLOOR SMOKE"),TEXT("Cold smoke lying on the liquid"));
+  AddSlider(Rows,TEXT("floor_smoke_amount"),TEXT("Amount"),0.f,1.f,0.f,EValueFormat::Number,
+   TEXT("Density of the floor smoke. Zero removes it."));
+  AddSlider(Rows,TEXT("floor_smoke_speed"),TEXT("Churn speed"),0.f,6.f,1.f,EValueFormat::Multiplier,
+   TEXT("How fast the smoke rolls and folds over itself."));
+  AddSlider(Rows,TEXT("floor_smoke_height"),TEXT("Height"),5.f,120.f,36.f,EValueFormat::Centimetres,
+   TEXT("Thickness of the layer."));
+  AddSlider(Rows,TEXT("floor_smoke_radius"),TEXT("Width"),80.f,3000.f,260.f,EValueFormat::Centimetres,
+   TEXT("How far it spreads left and right."));
+  AddSlider(Rows,TEXT("floor_smoke_fade"),TEXT("Edge fade"),0.f,1.f,.47f,EValueFormat::Percent,
+   TEXT("How gradually the smoke thins out toward its edges. Higher fades from closer to the centre."));
+  AddSlider(Rows,TEXT("floor_smoke_depth"),TEXT("Depth"),40.f,2000.f,0.f,EValueFormat::Centimetres,
+   TEXT("How far it spreads toward and away from the camera."));
+  AddSlider(Rows,TEXT("floor_smoke_x"),TEXT("Back / forward"),0.f,500.f,0.f,EValueFormat::Centimetres,
+   TEXT("Positive moves the smoke away from the camera."));
+  AddSlider(Rows,TEXT("floor_smoke_scale"),TEXT("Billow size"),30.f,400.f,160.f,EValueFormat::Centimetres,
+   TEXT("Size of the billows."));
+  AddSlider(Rows,TEXT("floor_smoke_sharp"),TEXT("Wispiness"),.5f,10.f,3.f,EValueFormat::Number,
+   TEXT("Higher values break the smoke into separate wisps."));
+  AddSlider(Rows,TEXT("floor_smoke_softness"),TEXT("Softness"),0.f,1.f,.6f,EValueFormat::Percent,
+   TEXT("Higher values merge the wisps into a veil."));
+  Rows=BodyLook;
+  AddSection(Rows,TEXT("MATERIAL"),TEXT("Metal finish of the mannequin"));
+  AddSlider(Rows,TEXT("body_tint"),TEXT("Body tone"),.3f,4.f,1.f,EValueFormat::Multiplier,
+   TEXT("Lighter or darker metal."));
+  AddSlider(Rows,TEXT("body_metallic"),TEXT("Metal"),0.f,1.f,.48f,EValueFormat::Percent,
+   TEXT("How metallic the body is."));
+  AddSlider(Rows,TEXT("body_roughness"),TEXT("Roughness"),.05f,.8f,.3f,EValueFormat::Number,
+   TEXT("Lower is a sharper, glossier highlight."));
+  Rows=Image;
+  AddSection(Rows,TEXT("IMAGE"),TEXT("The final picture"));
+  AddSlider(Rows,TEXT("exposure_bias"),TEXT("Brightness"),-3.f,3.f,0.f,EValueFormat::Number,
+   TEXT("Overall brightness in stops."));
+  AddSlider(Rows,TEXT("bloom_intensity"),TEXT("Glow"),0.f,2.f,.3f,EValueFormat::Number,
+   TEXT("Bloom around bright areas."));
+  AddSlider(Rows,TEXT("vignette"),TEXT("Vignette"),0.f,1.f,.24f,EValueFormat::Number,
+   TEXT("Darkening toward the corners."));
+  AddSection(Rows,TEXT("LENS STARS"),TEXT("Star spikes on the brightest points, like a star filter"));
+  AddSlider(Rows,TEXT("lens_star"),TEXT("Lens stars"),0.f,1.f,0.f,EValueFormat::Number,
+   TEXT("One switches the bloom to the star lens pattern; zero is the standard soft bloom."));
+  AddSlider(Rows,TEXT("lens_star_intensity"),TEXT("Star strength"),0.f,5.f,1.f,EValueFormat::Number,
+   TEXT("Overall strength of the lens bloom when stars are on."));
+  AddSlider(Rows,TEXT("lens_star_size"),TEXT("Star length"),.02f,1.f,.25f,EValueFormat::Number,
+   TEXT("Size of the lens pattern relative to the picture height."));
+  AddSlider(Rows,TEXT("lens_star_threshold"),TEXT("Star threshold"),0.f,100.f,7.f,EValueFormat::Number,
+   TEXT("Only pixels brighter than this are boosted into stars."));
+  AddSlider(Rows,TEXT("lens_star_boost"),TEXT("Star boost"),0.f,100.f,15.f,EValueFormat::Number,
+   TEXT("How much those brightest pixels are boosted before spreading."));
   Rows=Menu;
   Rows->AddSlot().AutoHeight().Padding(0,3,0,6)
   [SNew(SCheckBox).IsChecked_Lambda([this](){return Read(TEXT("menu_enabled"),1)>.5f?ECheckBoxState::Checked:ECheckBoxState::Unchecked;})
@@ -272,11 +471,22 @@ public:
   AddMenuNumber(Rows,TEXT("menu_selected_scale"),TEXT("Selected label size"),1,1.5f,1.25f,TEXT("Size multiplier for the selected label."));
   AddMenuNumber(Rows,TEXT("menu_text_brightness"),TEXT("Text brightness"),.4f,1.3f,1,TEXT("Brightness of the warm ivory lettering."));
   AddMenuNumber(Rows,TEXT("menu_motion"),TEXT("Glow motion"),0,1,.35f,TEXT("Strength of the slow breathing light. Zero gives a still menu treatment."));
+  AddSection(Rows,TEXT("SHOWTIME STYLE"),TEXT("Gold rules, framed selection and title"));
+  AddMenuNumber(Rows,TEXT("menu_style"),TEXT("Showtime style"),0,1,0,TEXT("One draws the Showtime menu: gold rules with shells and a glowing framed selection, no panel frame."));
+  AddMenuNumber(Rows,TEXT("menu_frame_width"),TEXT("Selection frame width"),80,200,146,TEXT("Half width of the glowing frame around the selected row."));
+  AddMenuNumber(Rows,TEXT("title_enabled"),TEXT("Title"),0,1,0,TEXT("Shows the SHOWTIME BABY title."));
+  AddMenuNumber(Rows,TEXT("title_x"),TEXT("Title left / right"),0,1280,337,TEXT("Left edge of the title in reference pixels."));
+  AddMenuNumber(Rows,TEXT("title_y"),TEXT("Title up / down"),0,600,4,TEXT("Top edge of the title in reference pixels."));
+  AddMenuNumber(Rows,TEXT("title_width"),TEXT("Title width"),100,1280,551,TEXT("Width of the title in reference pixels."));
+  AddMenuNumber(Rows,TEXT("build_tag"),TEXT("Build tag"),0,1,0,TEXT("Shows the small C17 tag in the bottom right corner."));
   Rows=AllRows;
 
   SetVisibility(EVisibility::SelfHitTestInvisible);
-  ChildSlot.HAlign(HAlign_Right).VAlign(VAlign_Top)
+  // The panel can be dragged by its title bar; its position is kept for the session.
+  ChildSlot.HAlign(HAlign_Left).VAlign(VAlign_Top)
   [
+   SNew(SBox).Padding_Lambda([this](){return FMargin(PanelPos.X,PanelPos.Y,0.f,0.f);})
+   [
    SNew(SBox).WidthOverride(310.f).HeightOverride(668.f)
    [
     SNew(SBorder).BorderImage(&PanelBrush).Padding(FMargin(14.f, 12.f))
@@ -284,13 +494,29 @@ public:
      SNew(SVerticalBox)
      + SVerticalBox::Slot().AutoHeight()
      [
+      SAssignNew(Header,SBorder).BorderImage(FCoreStyle::Get().GetBrush("NoBorder")).Padding(0.f).Cursor(EMouseCursor::GrabHand)
+      .ToolTipText(FText::FromString(TEXT("Drag to move the panel.")))
+      .OnMouseButtonDown_Lambda([this](const FGeometry&,const FPointerEvent& E){
+       if(E.GetEffectingButton()!=EKeys::LeftMouseButton||!Header)return FReply::Unhandled();
+       bDragging=true;return FReply::Handled().CaptureMouse(Header.ToSharedRef());})
+      .OnMouseMove_Lambda([this](const FGeometry& G,const FPointerEvent& E){
+       if(!bDragging)return FReply::Unhandled();
+       const float Scale=FMath::Max(.001f,G.GetAccumulatedLayoutTransform().GetScale());
+       PanelPos+=FVector2D(E.GetCursorDelta())/Scale;
+       PanelPos.X=FMath::Clamp(PanelPos.X,0.,938.);PanelPos.Y=FMath::Clamp(PanelPos.Y,0.,628.);
+       return FReply::Handled();})
+      .OnMouseButtonUp_Lambda([this](const FGeometry&,const FPointerEvent&){
+       if(!bDragging)return FReply::Unhandled();
+       bDragging=false;RestoreViewportFocus();return FReply::Handled().ReleaseMouseCapture();})
+      [
       SNew(SHorizontalBox)
       + SHorizontalBox::Slot().FillWidth(1.f)
       [SNew(STextBlock).Text(FText::FromString(TEXT("Scene studio")))
        .Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ColorAndOpacity(Ivory)]
       + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-      [SNew(STextBlock).Text(FText::FromString(TEXT("TAB  hide")))
+      [SNew(STextBlock).Text(FText::FromString(TEXT("drag   TAB hide")))
        .Font(FCoreStyle::GetDefaultFontStyle("Regular", 9)).ColorAndOpacity(Muted)]
+      ]
      ]
      + SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 9.f)
      [SNew(STextBlock).Text(FText::FromString(TEXT("Scene & menu / live preview")))
@@ -298,16 +524,18 @@ public:
      + SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
      [
       SNew(SHorizontalBox)
-      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Ground"),0)]
-      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Water"),4)]
-      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Rain"),1)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Camera"),0)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Lights"),1)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Smoke"),2)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Floor"),3)]
      ]
      + SVerticalBox::Slot().AutoHeight().Padding(0.f, -8.f, 0.f, 10.f)
      [
       SNew(SHorizontalBox)
-      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Air"),2)]
-      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Body"),3)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Body"),4)]
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Menu"),5)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Image"),6)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Weather"),7)]
      ]
      + SVerticalBox::Slot().FillHeight(1.f)
      [
@@ -349,12 +577,14 @@ public:
       .Font(FCoreStyle::GetDefaultFontStyle("Regular", 9)).ColorAndOpacity(Muted)]
     ]
    ]
+   ]
   ];
  }
 
 private:
- enum class EValueFormat { Percent, RainPercent, Multiplier, Centimetres, Millimetres, Speed };
+ enum class EValueFormat { Percent, RainPercent, Multiplier, Centimetres, Millimetres, Speed, Number, Number3, Degrees, Seconds };
  int32 ActiveTab=1;
+ FVector2D PanelPos{938.f,0.f};bool bDragging=false;TSharedPtr<SBorder> Header;
  FSceneControlsCallbacks Callbacks;
  FSlateRoundedBoxBrush PanelBrush{FLinearColor::Black, 9.f};
  FSliderStyle SliderStyle;
@@ -446,6 +676,10 @@ private:
     + SHorizontalBox::Slot().AutoWidth()
     [SNew(STextBlock).Text_Lambda([this, Key, Default, Format]() {
       const float V = Read(Key, Default);
+      if (Format == EValueFormat::Number) return FText::FromString(FString::Printf(TEXT("%.2f"), V));
+      if (Format == EValueFormat::Number3) return FText::FromString(FString::Printf(TEXT("%.3f"), V));
+      if (Format == EValueFormat::Seconds) return FText::FromString(FString::Printf(TEXT("%.2f s"), V));
+      if (Format == EValueFormat::Degrees) return FText::FromString(FString::Printf(TEXT("%.1f deg"), V));
       if (Format == EValueFormat::Speed) return FText::FromString(FString::Printf(TEXT("%.1f cm/s"), V));
       if (Format == EValueFormat::Centimetres) return FText::FromString(FString::Printf(TEXT("%.0f cm"), V));
       if (Format == EValueFormat::Millimetres) return FText::FromString(FString::Printf(TEXT("%.2f mm"), V*10.f));
