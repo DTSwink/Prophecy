@@ -107,6 +107,10 @@ def restore(agent,archive,add_height_records=False):
         state=torch.load(io.BytesIO(z.read('resume_state.pt')),map_location='cpu',weights_only=False)
     if add_height_records:
         append_height_records(model,state)
+    critic_columns = 0
+    if getattr(agent, '_privileged_context', False):
+        from progress_policy import migrate_critic
+        critic_columns = migrate_critic(model, state)
     agent.load_state_dict(model)
     adaptive = getattr(agent._env, '_adaptive_rows', None)
     if adaptive is not None and 'adaptive_rows' in state:
@@ -135,6 +139,7 @@ def restore(agent,archive,add_height_records=False):
     original_init=agent._init_train
     original_count=agent._update_sample_count
     prior_samples=int(state['samples'])
+    agent._resume_sample_offset=prior_samples
     def initialize():
         original_init()
         agent._sample_count=prior_samples
@@ -145,7 +150,7 @@ def restore(agent,archive,add_height_records=False):
     agent._update_sample_count=lambda:prior_samples+original_count()
     # Keep upstream's per-run iteration zero and first evaluation. Its loop's
     # test_info is initialized at that first output; global numbering is metadata.
-    return dict(prior_samples=prior_samples,iteration_offset=int(state['completed_iteration'])+1,
+    return dict(critic_context_columns_added=critic_columns,prior_samples=prior_samples,iteration_offset=int(state['completed_iteration'])+1,
                 optimizer_restored=all(restored.values()),optimizer_restored_by_part=restored,
                 normalizer_restored=True,fresh_physical_episodes=True,
                 discriminator_optimizer_restored=hasattr(agent,'_disc_optimizer'),

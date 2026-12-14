@@ -1,0 +1,169 @@
+{
+ "open.light": false,
+ "light": {
+  "exposure": 1.25,
+  "key": 2.6,
+  "keyAz": -2,
+  "keyEl": 35,
+  "keyWarm": 0.5,
+  "fill": 0.45,
+  "rim": 1.2,
+  "ambient": 0.55
+ },
+ "emo": 1.1,
+ "open.camera": false,
+ "bodyLayer": {
+  "alive": false,
+  "gestures": false,
+  "selfTouch": false,
+  "amount": 0.95,
+  "size": 0.5
+ },
+ "open.emotion": false,
+ "open.motion": true,
+ "motionEdit": {
+  "pose": 1,
+  "blendIn": 0.45,
+  "inEaseIn": 0.4,
+  "inEaseOut": 0.6,
+  "hold": -0.4,
+  "blendOut": 0.7,
+  "outEaseIn": 0.5,
+  "outEaseOut": 0.5,
+  "sway": 1,
+  "strength": 1
+ },
+ "open.layers": false,
+ "motionRanges": {
+  "pose": 16,
+  "r": {
+   "blendIn": [
+    0.440609348914858,
+    0.538772954924875
+   ],
+   "inEaseIn": [
+    0.179465776293823,
+    0.410953506698188
+   ],
+   "inEaseOut": [
+    0.707011686143573,
+    0.707011686143573
+   ],
+   "hold": [
+    -0.213159968479117,
+    -0.0342237061769617
+   ],
+   "blendOut": [
+    0.784090909090909,
+    1.03863636363636
+   ],
+   "outEaseIn": [
+    0.402927580893683,
+    0.402927580893683
+   ],
+   "outEaseOut": [
+    0.526194144838213,
+    0.526194144838213
+   ],
+   "sway": [
+    1,
+    1
+   ],
+   "strength": [
+    0.712788906009245,
+    1.08998459167951
+   ]
+  },
+  "loaded": "mw9wg2pk"
+ },
+ "panelW": 326,
+ "motionLast": {
+  "1": "mw4ksfv7",
+  "2": "mw4ksvtz",
+  "3": "mw4llojl",
+  "4": "mw4lnsln",
+  "5": "mw4lqccw",
+  "6": "mw4lr6b1",
+  "7": "mw4ltqyr",
+  "8": "mw4luv1g",
+  "9": "mw9u4ed2",
+  "10": "mw9u7d1v",
+  "11": "mw9u8yua",
+  "12": "mw9u2w27",
+  "13": "mw8ae7l2",
+  "14": "mw8aea0x",
+  "15": "mw9uv4jx",
+  "16": "mw9wg2pk"
+ },
+ "open.playback": false,
+ "motionWho": "S1",
+ "nodGain": 4,
+ "idleSway": 0.776923076923077,
+ "idleSwaySpk": 0.551282051282051,
+ "scen": "stand",
+ "scDist": 0.875423728813559,
+ "neckBreaks": true,
+ "scSitAng2": 0,
+ "scSitDist": 1.37699115044248,
+ "scOpen": 0,
+ "prevWho": "S1",
+ "rollCut": 0.813856427378965,
+ "napeSoft": 0.2,
+ "speechGestures": true,
+ "motionClip": {
+  "r": {
+   "blendIn": [
+    0.467042657916325,
+    1.54431911402789
+   ],
+   "inEaseIn": [
+    0.179465776293823,
+    0.410953506698188
+   ],
+   "inEaseOut": [
+    0.707011686143573,
+    0.707011686143573
+   ],
+   "hold": [
+    -0.28024453024453,
+    0.0157657657657657
+   ],
+   "blendOut": [
+    0.629593929450369,
+    0.949036095159967
+   ],
+   "outEaseIn": [
+    0.212854757929883,
+    0.353088480801336
+   ],
+   "outEaseOut": [
+    0.581166272655634,
+    0.673622704507513
+   ],
+   "sway": [
+    1,
+    1
+   ],
+   "strength": [
+    0.34208367514356,
+    1.2
+   ]
+  },
+  "from": "Angry 4 #1 (edited)"
+ },
+ "motionClip2": {
+  "b": "max",
+  "v": {
+   "blendIn": 0.410767022149303,
+   "inEaseIn": 0.179465776293823,
+   "inEaseOut": 0.707011686143573,
+   "hold": -0.0988515176374075,
+   "blendOut": 0.484392945036916,
+   "outEaseIn": 0.212854757929883,
+   "outEaseOut": 0.581166272655634,
+   "sway": 1,
+   "strength": 0.515340442986054
+  },
+  "from": "Angry 4 #1"
+ }
+}

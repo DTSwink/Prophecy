@@ -133,6 +133,12 @@ bool UProphecyPhysicsBenchmarkSubsystem::PrepareManualAgent(int32 Index, bool bF
             { Error = TEXT("Movement-only fixture will not detach a player's active view target."); return false; }
         SpringArm->SetComponentTickEnabled(false);
         Camera->SetComponentTickEnabled(false);
+        // Headless startup may leave the unused camera subtree unregistered.
+        // This fixture explicitly retains registered, non-ticking components.
+        if (!SpringArm->IsRegistered()) SpringArm->RegisterComponent();
+        if (!Camera->IsRegistered()) Camera->RegisterComponent();
+        SpringArm->SetComponentTickEnabled(false);
+        Camera->SetComponentTickEnabled(false);
         auto CameraRecord = MakeShared<FJsonObject>();
         CameraRecord->SetNumberField(TEXT("agent_index"), Index);
         CameraRecord->SetStringField(TEXT("agent"), Agent->GetPathName());
@@ -148,6 +154,9 @@ bool UProphecyPhysicsBenchmarkSubsystem::PrepareManualAgent(int32 Index, bool bF
         CameraRecord->SetObjectField(TEXT("spring_arm_world_before"), ProphecySterileBench::RigAudit::Transform(SpringWorld));
         CameraRecord->SetObjectField(TEXT("camera_world_before"), ProphecySterileBench::RigAudit::Transform(CameraWorld));
         SpringArm->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+        // Detaching refreshes the spring-arm socket. Preserve the unused camera
+        // explicitly as well, rather than relying on its cached socket transform.
+        Camera->SetWorldTransform(CameraWorld);
         CameraRecord->SetStringField(TEXT("spring_arm_parent_after"), GetPathNameSafe(SpringArm->GetAttachParent()));
         CameraRecord->SetStringField(TEXT("camera_parent_after"), GetPathNameSafe(Camera->GetAttachParent()));
         CameraRecord->SetObjectField(TEXT("spring_arm_world_after"), ProphecySterileBench::RigAudit::Transform(SpringArm->GetComponentTransform()));
@@ -164,7 +173,8 @@ bool UProphecyPhysicsBenchmarkSubsystem::PrepareManualAgent(int32 Index, bool bF
         CameraRecord->SetBoolField(TEXT("registered_subtree_detached"), bDetached);
         MovementCameraDetachments.Add(MakeShared<FJsonValueObject>(CameraRecord));
         if (!bPreservedWorld || !bPreservedMovement || !bDetached)
-        { Error = TEXT("Movement-only camera detachment did not preserve the native hierarchy's world state."); return false; }
+        { Error = FString::Printf(TEXT("Movement-only camera detachment failed: camera=%d movement=%d detached=%d spring_delta=%g camera_delta=%g"), bPreservedWorld, bPreservedMovement, bDetached,
+            FVector::Distance(SpringWorld.GetLocation(), SpringArm->GetComponentLocation()), FVector::Distance(CameraWorld.GetLocation(), Camera->GetComponentLocation())); return false; }
     }
     Agent->ConfigureNNPoseDataSource(ProphecyManualFixture::PoseId + Index, 1.f / 30.f, true);
     ProphecyManualFixture::Publish(*MeshAsset, Index, 0.0, GetWorld()->GetTimeSeconds());

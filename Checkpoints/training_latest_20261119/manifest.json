@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "loco240",
+    "run": "20261111_142005_loco240_current_objectives_2048",
+    "key": "mimickit/pipeline_20261014/runs/20261111_142005_loco240_current_objectives_2048/checkpoint_0342640.zip",
+    "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\training_latest_20261119\\loco240_checkpoint_0342640.zip",
+    "bytes": 50523101,
+    "sha256": "78c94bc5abab3c1b60be363be9e5d73e327cd3a99d33ef42f27f80344e6ca636",
+    "sha_matches_volume_record": "latest_verified names checkpoint_0342540.zip",
+    "zip_members": 12
+  },
+  {
+    "kind": "runLR60",
+    "run": "20261109_045327_runLR60_footcontact_2048",
+    "key": "mimickit/pipeline_20261014/runs/20261109_045327_runLR60_footcontact_2048/checkpoint_0334564_final.zip",
+    "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\training_latest_20261119\\runLR60_checkpoint_0334564_final.zip",
+    "bytes": 45604219,
+    "sha256": "a5a8dd13483d474f62e35e4b8869a721bc21bbbcd532bb5bff95d16508b041c1",
+    "sha_matches_volume_record": true,
+    "zip_members": 14
+  },
+  {
+    "kind": "loco60",
+    "run": "20261109_232901_loco60_full_footcontact_2048",
+    "key": "mimickit/pipeline_20261014/runs/20261109_232901_loco60_full_footcontact_2048/checkpoint_0361166.zip",
+    "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\training_latest_20261119\\loco60_checkpoint_0361166.zip",
+    "bytes": 51501153,
+    "sha256": "469e6735da460866cc63520c03fa72a5ee592ec0a3cca8fa430efb237ab33981",
+    "sha_matches_volume_record": true,
+    "zip_members": 12
+  },
+  {
+    "kind": "getup60",
+    "run": "20261110_015714_getup60_standing_pose_x5_1024",
+    "key": "mimickit/pipeline_20261014/runs/20261110_015714_getup60_standing_pose_x5_1024/checkpoint_0184130.zip",
+    "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\training_latest_20261119\\getup60_checkpoint_0184130.zip",
+    "bytes": 43616924,
+    "sha256": "b83b52910253eb11da13cc66b2d93ef1f89f18b7742538d344f6ee2f1c522116",
+    "sha_matches_volume_record": true,
+    "zip_members": 12
+  }
+]

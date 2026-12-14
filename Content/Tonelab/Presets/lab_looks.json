@@ -1,0 +1,2120 @@
+{
+ "app": "Tonelab",
+ "version": 1,
+ "profiles": [
+  {
+   "name": "Look · Gouache",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 0,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 4,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 1,
+      "sharp": 8,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 1,
+      "count": 7,
+      "strength": 0.55,
+      "soft": 0.5,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 0,
+      "intensity": 0.4,
+      "spread": 4,
+      "threshold": 0.7,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 1,
+      "mode": 0,
+      "strength": 0.4,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 0,
+      "strength": 0.3,
+      "relief": 0.12,
+      "scale": 1.5,
+      "tint": "#fdfaf3",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.22,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Impasto",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 0,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 16,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 2,
+      "sharp": 26,
+      "flat": 0.45,
+      "res": 1,
+      "stretch": 2.4,
+      "flow": 3,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 1,
+      "amount": 0.6,
+      "scale": 26,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.22,
+      "spread": 4,
+      "threshold": 0.7,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 2,
+      "strength": 0.16,
+      "relief": 0.22,
+      "scale": 1.2,
+      "tint": "#fbf3e4",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.32,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Oil",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 0,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 5,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 2,
+      "sharp": 10,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1.4,
+      "flow": 2.2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 1,
+      "amount": 1,
+      "scale": 18,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.25,
+      "spread": 4,
+      "threshold": 0.72,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 2,
+      "strength": 0.15,
+      "relief": 0.3,
+      "scale": 1.3,
+      "tint": "#fbf7ef",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.3,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Watercolour",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 0,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 4,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 1,
+      "sharp": 4,
+      "flat": 0,
+      "res": 2,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.7,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 1,
+      "amount": 1.8,
+      "scale": 30,
+      "source": 1,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 0,
+      "intensity": 0.4,
+      "spread": 4,
+      "threshold": 0.7,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 1,
+      "mode": 0,
+      "strength": 0.6,
+      "width": 1.5,
+      "detail": 0.5,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 0,
+      "strength": 0.5,
+      "relief": 0.2,
+      "scale": 1.5,
+      "tint": "#fbf6ea",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.3,
+      "color": "#1a1009",
+      "size": 0.5,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Ink & wash",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 0,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 3,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 1,
+      "sharp": 8,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 1,
+      "count": 4,
+      "strength": 0.75,
+      "soft": 0.3,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 1,
+      "strength": 0.85,
+      "shadow": "#1b1713",
+      "mid": "#7f6b55",
+      "high": "#f2e9d6",
+      "blend": 1,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 0,
+      "intensity": 0.4,
+      "spread": 4,
+      "threshold": 0.7,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 1,
+      "mode": 1,
+      "strength": 0.9,
+      "width": 1,
+      "detail": 0.65,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 3,
+      "strength": 0.3,
+      "relief": 0.1,
+      "scale": 1.5,
+      "tint": "#f8f1e3",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.2,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Cel",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 0,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 0,
+      "radius": 4,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 1,
+      "sharp": 8,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 1,
+      "count": 3,
+      "strength": 1,
+      "soft": 0.08,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.3,
+      "spread": 3,
+      "threshold": 0.75,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 1,
+      "mode": 1,
+      "strength": 1,
+      "width": 0.9,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 0,
+      "type": 0,
+      "strength": 0.35,
+      "relief": 0.15,
+      "scale": 1.5,
+      "tint": "#ffffff",
+      "light": 135
+     },
+     "vignette": {
+      "on": 0,
+      "amount": 0.25,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Distance paint",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 1,
+      "near": 0.05,
+      "far": 0.95,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 16,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 2,
+      "sharp": 26,
+      "flat": 0.45,
+      "res": 1,
+      "stretch": 2.4,
+      "flow": 3,
+      "overlap": 0.58,
+      "dWhat": 1,
+      "dMax": 1000,
+      "dStart": 0.35,
+      "dEnd": 0.55,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 0,
+      "intensity": 0.4,
+      "spread": 4,
+      "threshold": 0.7,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 0,
+      "strength": 0.1,
+      "relief": 0.05,
+      "scale": 1.5,
+      "tint": "#fdfaf3",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.2,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Dreamland",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 3,
+      "strength": 1,
+      "farSize": 2.6,
+      "variant": 1,
+      "sharp": 8,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 1,
+      "amount": 0.45,
+      "dist": 0.25,
+      "range": 0.35,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 1,
+      "strength": 0.3,
+      "shadow": "#3b2f6b",
+      "mid": "#c48aa8",
+      "high": "#fff0dc",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.65,
+      "spread": 6,
+      "threshold": 0.5,
+      "tint": "#ffd0e6",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 1,
+      "amount": 0.6,
+      "color": "#c3a9f0",
+      "start": 0.45,
+      "scatter": 1.4,
+      "desat": 0.3,
+      "falloff": 0.8,
+      "warm": 0.45,
+      "nearColor": "#ffcf9c"
+     },
+     "sky": {
+      "on": 1,
+      "amount": 0.9,
+      "top": "#9a86ea",
+      "horizon": "#ffc2c8",
+      "height": 0.45,
+      "detail": 0.75,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 1,
+      "amount": 1.1,
+      "width": 10,
+      "color": "#ffe6c4",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 0,
+      "strength": 0.12,
+      "relief": 0.06,
+      "scale": 1.5,
+      "tint": "#fffaf3",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.25,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Golden myth",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 4,
+      "strength": 1,
+      "farSize": 2.2,
+      "variant": 2,
+      "sharp": 10,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1.4,
+      "flow": 2.2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 1,
+      "strength": 0.4,
+      "shadow": "#3a1f2e",
+      "mid": "#c27a3a",
+      "high": "#ffe9b8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.5,
+      "spread": 5,
+      "threshold": 0.58,
+      "tint": "#ffbf73",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 1,
+      "amount": 0.5,
+      "color": "#f2c27e",
+      "start": 0.5,
+      "scatter": 1.5,
+      "desat": 0.25,
+      "falloff": 0.8,
+      "warm": 0.35,
+      "nearColor": "#ffad66"
+     },
+     "sky": {
+      "on": 1,
+      "amount": 0.6,
+      "top": "#f0b06c",
+      "horizon": "#fff0cc",
+      "height": 0.4,
+      "detail": 0.85,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 1,
+      "amount": 1.1,
+      "x": 0.82,
+      "y": 1.05,
+      "length": 0.75,
+      "threshold": 0.5,
+      "color": "#ffd28f"
+     },
+     "rim": {
+      "on": 1,
+      "amount": 1.3,
+      "width": 10,
+      "color": "#ffcf80",
+      "bgLight": 0.8,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 2,
+      "strength": 0.12,
+      "relief": 0.25,
+      "scale": 1.3,
+      "tint": "#fbf3e4",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.4,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Moonlit ink",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 3,
+      "strength": 1,
+      "farSize": 2,
+      "variant": 1,
+      "sharp": 8,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 1,
+      "strength": 0.9,
+      "shadow": "#060a17",
+      "mid": "#3a4d78",
+      "high": "#dfe8f7",
+      "blend": 1,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.6,
+      "spread": 5,
+      "threshold": 0.7,
+      "tint": "#ffcf8a",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 1,
+      "mode": 1,
+      "strength": 0.7,
+      "width": 1,
+      "detail": 0.6,
+      "farFade": 0.9,
+      "outline": 0.8,
+      "ink": "#04070f",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 1,
+      "amount": 0.6,
+      "color": "#5d7098",
+      "start": 0.5,
+      "scatter": 0.6,
+      "desat": 0.7,
+      "falloff": 0.8,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 1,
+      "amount": 0.8,
+      "top": "#0c1430",
+      "horizon": "#41557f",
+      "height": 0.35,
+      "detail": 0.9,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 1,
+      "amount": 0.9,
+      "x": 0.22,
+      "y": 1.1,
+      "length": 0.8,
+      "threshold": 0.25,
+      "color": "#9db6ff"
+     },
+     "rim": {
+      "on": 1,
+      "amount": 1.4,
+      "width": 7,
+      "color": "#cfe2ff",
+      "bgLight": 0.4,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 3,
+      "strength": 0.25,
+      "relief": 0.08,
+      "scale": 1.5,
+      "tint": "#eef2f8",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.45,
+      "color": "#02040a",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Alien dusk",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 3.5,
+      "strength": 1,
+      "farSize": 2.8,
+      "variant": 1,
+      "sharp": 9,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 1,
+      "strength": 0.35,
+      "shadow": "#1b0c3c",
+      "mid": "#a9507f",
+      "high": "#ffe0b0",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.45,
+      "spread": 5,
+      "threshold": 0.55,
+      "tint": "#ff9bd8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 1,
+      "amount": 0.6,
+      "color": "#d878bd",
+      "start": 0.5,
+      "scatter": 1.4,
+      "desat": 0.35,
+      "falloff": 0.8,
+      "warm": 0.4,
+      "nearColor": "#ffb48a"
+     },
+     "sky": {
+      "on": 1,
+      "amount": 0.9,
+      "top": "#1c6f86",
+      "horizon": "#ff8fae",
+      "height": 0.4,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 1,
+      "amount": 1.4,
+      "width": 9,
+      "color": "#7ff4ff",
+      "bgLight": 0.5,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 0,
+      "strength": 0.15,
+      "relief": 0.06,
+      "scale": 1.5,
+      "tint": "#ffffff",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.35,
+      "color": "#14061f",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Bright summer",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 2.5,
+      "strength": 1,
+      "farSize": 2.2,
+      "variant": 1,
+      "sharp": 12,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 1,
+      "count": 5,
+      "strength": 0.55,
+      "soft": 0.25,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.35,
+      "spread": 5,
+      "threshold": 0.7,
+      "tint": "#fff4d6",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 1,
+      "mode": 1,
+      "strength": 0.6,
+      "width": 1,
+      "detail": 0.45,
+      "farFade": 1,
+      "outline": 1,
+      "ink": "#1d1a24",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 1,
+      "amount": 0.55,
+      "color": "#9cc4ef",
+      "start": 0.5,
+      "scatter": 0.8,
+      "desat": 0.25,
+      "falloff": 0.8,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 1,
+      "amount": 0.8,
+      "top": "#1f5fcf",
+      "horizon": "#bfe6ff",
+      "height": 0.45,
+      "detail": 0.9,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 1,
+      "amount": 0.7,
+      "width": 6,
+      "color": "#ffffff",
+      "bgLight": 0.8,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 0,
+      "type": 0,
+      "strength": 0.35,
+      "relief": 0.15,
+      "scale": 1.5,
+      "tint": "#ffffff",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.15,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Diorama",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 2.5,
+      "strength": 1,
+      "farSize": 1.6,
+      "variant": 1,
+      "sharp": 9,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 1,
+      "amount": 0.75,
+      "dist": 0.4,
+      "range": 0.18,
+      "nearBlur": 0.8
+     },
+     "bands": {
+      "on": 1,
+      "count": 9,
+      "strength": 0.35,
+      "soft": 0.5,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 1,
+      "intensity": 0.3,
+      "spread": 4,
+      "threshold": 0.65,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 1,
+      "amount": 0.3,
+      "color": "#cfe0f2",
+      "start": 0.6,
+      "scatter": 1,
+      "desat": 0.2,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 1,
+      "amount": 0.6,
+      "width": 6,
+      "color": "#fff1d6",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 3,
+      "strength": 0.12,
+      "relief": 0.05,
+      "scale": 1.5,
+      "tint": "#ffffff",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.3,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Look · Storybook",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "saturation": 1,
+    "temperature": 6500,
+    "tint": 0,
+    "vibrance": 0,
+    "op": "ue_filmic",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 1,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 3,
+      "strength": 1,
+      "farSize": 3,
+      "variant": 1,
+      "sharp": 5,
+      "flat": 0,
+      "res": 1,
+      "stretch": 1,
+      "flow": 2,
+      "overlap": 0.7,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 1,
+      "amount": 1.4,
+      "scale": 30,
+      "source": 1,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 0,
+      "intensity": 0.4,
+      "spread": 4,
+      "threshold": 0.7,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 1,
+      "mode": 0,
+      "strength": 0.65,
+      "width": 1.3,
+      "detail": 0.5,
+      "farFade": 0.9,
+      "outline": 0.7,
+      "ink": "#2b2118",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 1,
+      "amount": 0.85,
+      "color": "#f7efdf",
+      "start": 0.45,
+      "scatter": 0.3,
+      "desat": 0.6,
+      "falloff": 0.7,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 1,
+      "type": 1,
+      "strength": 0.3,
+      "relief": 0.15,
+      "scale": 1.5,
+      "tint": "#fdf8ee",
+      "light": 135
+     },
+     "vignette": {
+      "on": 1,
+      "amount": 0.2,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 1
+     }
+    }
+   }
+  }
+ ]
+}

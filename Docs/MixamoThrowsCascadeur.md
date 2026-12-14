@@ -59,3 +59,27 @@ are preserved under the audit folder's `SupersededMeshExports`, with hashes chec
 before moving. `VerifyMixamoThrows.py` is historical initial verification only.
 Owned Unreal processes exited. No C++ changes, project build, gameplay wiring,
 training changes, or interruption of the user's running labs were required.
+
+## Any Mixamo clip → UEFN (generic, added November 9, 2026)
+
+Reuses the source rig and `RTG_MixamoThrows_to_UEFN` above (same `mixamorig:` skeleton).
+
+1. Prepare (strips the empty `Take 001`; download untouched), Stepper Python 3.10:
+   `python -I Tools/Animation/PrepareMixamoClip.py "<Downloads/Clip.fbx>" "Saved/Diagnostics/<Job>/PreparedSources"`
+2. Write a job JSON `{"fbx", "name", "out_dir", "report"}` and set env `MIXAMO_UEFN_JOB` to its path.
+3. `UnrealEditor-Cmd GameAnimationSample3.uproject /Engine/Maps/Entry -nullrhi -nocef -unattended -NoSplash -NoSound -DisablePlugins=Fab -ExecutePythonScript="<abs>/Tools/Animation/RetargetMixamoClipToUEFN.py"`
+   - `-DisablePlugins=Fab` is required: the Fab tab otherwise asserts at editor startup
+     headless. The `-run=pythonscript` commandlet cannot be used: `duplicate_and_retarget` crashes there.
+4. Output: `/Game/_mygame/animations/Mixamo/UEFN_<name>` and
+   `Documents/UEFN_Mixamo_Cascadeur/UEFN_<name>_AnimationOnly.fbx` (88 bones, no mesh, 30 fps).
+
+First use: `Hard Landing.fbx` → `UEFN_Hard_Landing` (2.5 s, 76 frames). Bone names/order match
+`Documents/cascadeur/Sitting_Idle_Anim1.FBX`.
+
+Verify: `python -I Tools/Animation/VerifyMixamoClipExport.py "<export.fbx>"` (bones/mesh/frames vs
+the reference, plus sampled joint positions). November 22: `Prone Forward.fbx` → `UEFN_Prone_Forward`
+(2.33 s, 71 frames).
+November 23: `Zombie Crawl (1).fbx` → `UEFN_Zombie_Crawl` (5.13 s, 155 frames).
+November 29: `Mma Kick.fbx` → `UEFN_Mma_Kick` (2.03 s, 62 frames); `Mma Kick (1).fbx` → `UEFN_Mma_Kick_2` (1.67 s, 51 frames).
+  The first Unreal run for Mma_Kick_2 hung inside `duplicate_and_retarget` with nothing saved; a plain rerun worked.
+  Launch with a watchdog (`$proc.WaitForExit(480000)`, kill on timeout); a normal run takes 1–2 minutes.

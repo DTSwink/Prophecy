@@ -1,0 +1,338 @@
+[
+ {
+  "title": "Grading",
+  "grading": true,
+  "knobs": [
+   {
+    "path": "gradeAmount",
+    "label": "Overall amount",
+    "type": "range",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "def": 1,
+    "hint": "Blend Tonelab grading, vignette and glow with the map's own post-process settings."
+   },
+   {
+    "path": "exposure",
+    "label": "Exposure (EV)",
+    "type": "range",
+    "min": -6,
+    "max": 6,
+    "step": 0.05,
+    "def": 0
+   },
+   {
+    "path": "temperature",
+    "label": "Temperature (K)",
+    "type": "range",
+    "min": 2000,
+    "max": 12000,
+    "step": 50,
+    "def": 6500
+   },
+   {
+    "path": "tint",
+    "label": "Tint",
+    "type": "range",
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "def": 0
+   },
+   {
+    "path": "contrast",
+    "label": "Contrast",
+    "type": "range",
+    "min": 0,
+    "max": 2,
+    "step": 0.01,
+    "def": 1
+   },
+   {
+    "path": "saturation",
+    "label": "Saturation",
+    "type": "range",
+    "min": 0,
+    "max": 2,
+    "step": 0.01,
+    "def": 1
+   }
+  ]
+ },
+ {
+  "title": "Brushwork",
+  "knobs": [
+   {
+    "path": "pp.brush.on",
+    "label": "Enabled",
+    "type": "seg",
+    "options": [
+     "Off",
+     "On"
+    ],
+    "values": [
+     0,
+     1
+    ],
+    "def": 1
+   },
+   {
+    "path": "pp.brush.radius",
+    "label": "Dab size",
+    "type": "range",
+    "min": 1,
+    "max": 32,
+    "step": 0.5,
+    "def": 4,
+    "hint": "Radius of one paint dab, in screenshot pixels. Bigger is flatter and more abstract, and costs more."
+   },
+   {
+    "path": "pp.brush.strength",
+    "label": "Strength",
+    "type": "range",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "def": 1,
+    "hint": "Mix with the unfiltered image."
+   },
+   {
+    "path": "pp.brush.farSize",
+    "label": "Far dab size",
+    "type": "range",
+    "min": 0.25,
+    "max": 4,
+    "step": 0.05,
+    "def": 1,
+    "hint": "By distance: the dab size far away, as a multiple of Dab size. Above 1 paints the distance in big loose strokes; below 1 keeps it detailed. Dabs also stop bleeding across depth edges."
+   },
+   {
+    "path": "pp.brush.variant",
+    "label": "Filter",
+    "type": "seg",
+    "def": 1,
+    "options": [
+     "Classic",
+     "Generalized",
+     "Anisotropic"
+    ],
+    "values": [
+     0,
+     1,
+     2
+    ],
+    "hint": "Classic: 4 square regions, blocky and twitchy on foliage. Generalized: 8 soft round sectors, smooth dabs. Anisotropic: sectors stretch along edges into strokes; the costliest."
+   },
+   {
+    "path": "pp.brush.sharp",
+    "label": "Dab edges",
+    "type": "range",
+    "min": 0,
+    "max": 40,
+    "step": 0.5,
+    "def": 8,
+    "hint": "How strongly the calmest sector wins. Low blends neighbouring dabs softly; high gives flat, crisp patches."
+   },
+   {
+    "path": "pp.brush.flat",
+    "label": "Flat colour",
+    "type": "range",
+    "min": 0,
+    "max": 1,
+    "step": 0.02,
+    "def": 0,
+    "hint": "Squashes each dab into a few flat tones so it reads as one colour laid down in one stroke, not a smooth copy of the photo. 0 keeps the photo’s gradients."
+   },
+   {
+    "path": "pp.brush.stretch",
+    "label": "Stroke stretch",
+    "type": "range",
+    "min": 0,
+    "max": 4,
+    "step": 0.05,
+    "def": 1,
+    "hint": "How far strokes stretch along edges. 0 gives round dabs."
+   },
+   {
+    "path": "pp.brush.flow",
+    "label": "Stroke smoothing",
+    "type": "range",
+    "min": 0.5,
+    "max": 4,
+    "step": 0.1,
+    "def": 2,
+    "hint": "Blur of the stroke directions. Higher gives longer, calmer flow lines."
+   },
+   {
+    "path": "pp.brush.overlap",
+    "label": "Sector overlap",
+    "type": "range",
+    "min": 0.05,
+    "max": 2,
+    "step": 0.01,
+    "def": 0.58,
+    "hint": "How far neighbouring sectors overlap (the polynomial weights’ zero crossing). Lower gives harder sector borders."
+   },
+   {
+    "path": "pp.brush.dWhat",
+    "label": "By distance",
+    "type": "seg",
+    "def": 0,
+    "options": [
+     "Off",
+     "Strength",
+     "Dab size",
+     "Both"
+    ],
+    "values": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "hint": "Ramps the filter with distance: off before From, full after To, a curve in between. Strength fades the paint, Dab size grows the strokes, Both does each."
+   },
+   {
+    "path": "pp.brush.dMax",
+    "label": "Max distance",
+    "type": "range",
+    "min": 10,
+    "max": 5000,
+    "step": 10,
+    "def": 1000,
+    "hint": "How far away the far end of the depth map is, in metres. From and To are measured on this scale (the map is read as linear distance, 0 at the camera)."
+   },
+   {
+    "path": "pp.brush.dStart",
+    "label": "From",
+    "type": "range",
+    "min": 0,
+    "max": 1,
+    "step": 0.001,
+    "def": 0.3,
+    "metres": "pp.brush.dMax",
+    "le": "pp.brush.dEnd",
+    "hint": "Distance where the ramp starts. Can’t go past To."
+   },
+   {
+    "path": "pp.brush.dEnd",
+    "label": "To",
+    "type": "range",
+    "min": 0,
+    "max": 1,
+    "step": 0.001,
+    "def": 0.7,
+    "metres": "pp.brush.dMax",
+    "ge": "pp.brush.dStart",
+    "hint": "Distance where it reaches full. Can’t go below From; set it equal to From for a hard cut."
+   },
+   {
+    "path": "pp.brush.dCurve",
+    "label": "Profile",
+    "type": "seg",
+    "def": 1,
+    "options": [
+     "Linear",
+     "Smooth",
+     "Smoother",
+     "Ease in",
+     "Ease out",
+     "Step"
+    ],
+    "values": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "hint": "Shape of the ramp between From and To. Step cuts hard at From, for a clean near/far split."
+   },
+   {
+    "path": "pp.brush.dDir",
+    "label": "Ramps up",
+    "type": "seg",
+    "def": 0,
+    "options": [
+     "With distance",
+     "Toward camera"
+    ],
+    "values": [
+     0,
+     1
+    ],
+    "hint": "With distance: paint the distance, leave the foreground clean. Toward camera: the other way round."
+   }
+  ]
+ },
+ {
+  "title": "Vignette",
+  "grading": true,
+  "knobs": [
+   {
+    "path": "pp.vignette.on",
+    "label": "Enabled",
+    "type": "seg",
+    "options": [
+     "Off",
+     "On"
+    ],
+    "values": [
+     0,
+     1
+    ],
+    "def": 0
+   },
+   {
+    "path": "pp.vignette.amount",
+    "label": "Amount",
+    "type": "range",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "def": 0.25
+   }
+  ]
+ },
+ {
+  "title": "Glow",
+  "grading": true,
+  "knobs": [
+   {
+    "path": "pp.glow.on",
+    "label": "Enabled",
+    "type": "seg",
+    "options": [
+     "Off",
+     "On"
+    ],
+    "values": [
+     0,
+     1
+    ],
+    "def": 0
+   },
+   {
+    "path": "pp.glow.intensity",
+    "label": "Intensity",
+    "type": "range",
+    "min": 0,
+    "max": 2,
+    "step": 0.01,
+    "def": 0.4
+   },
+   {
+    "path": "pp.glow.threshold",
+    "label": "Threshold",
+    "type": "range",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "def": 0.7,
+    "hint": "Only pixels brighter than this glow."
+   }
+  ]
+ }
+]

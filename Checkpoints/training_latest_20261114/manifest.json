@@ -1,0 +1,29 @@
+[
+  {
+    "kind": "loco",
+    "run": "20261111_142005_loco240_current_objectives_2048",
+    "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\training_latest_20261114\\loco_checkpoint_0342540.zip",
+    "key": "mimickit/pipeline_20261014/runs/20261111_142005_loco240_current_objectives_2048/checkpoint_0342540.zip",
+    "bytes": 51313142,
+    "sha256": "9f26054f0cab4d89b615f599223e507b1fac39d8d56cb223789d706c4c7b77f5",
+    "verified_unix": 1794426177.0362794
+  },
+  {
+    "kind": "getup",
+    "run": "20261111_151829_getup240_bounded_cost_init_1024",
+    "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\training_latest_20261114\\getup_checkpoint_0170713.zip",
+    "key": "mimickit/pipeline_20261014/runs/20261111_151829_getup240_bounded_cost_init_1024/checkpoint_0170713.zip",
+    "bytes": 43896428,
+    "sha256": "7b4f38f990c9d4559e2a720c4cf83e71a8976efbe0e3b34c9075dd58183aba46",
+    "verified_unix": 1794426166.3051639
+  },
+  {
+    "kind": "slowloco",
+    "run": "20261111_000725_uefn_slowloco_physics60gamecap_posecost_2048",
+    "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\training_latest_20261114\\slowloco_checkpoint_0080843_final.zip",
+    "key": "mimickit/pipeline_20261014/runs/20261111_000725_uefn_slowloco_physics60gamecap_posecost_2048/checkpoint_0080843_final.zip",
+    "bytes": 41720151,
+    "sha256": "14ce4862fb79664afb24d44c5f4429433629bebb862a652bdd2e0d0c43ebbf56",
+    "verified_unix": 1794359577.2667427
+  }
+]

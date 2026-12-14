@@ -24,6 +24,8 @@ from scipy.fft import rfft, irfft, rfftfreq, next_fast_len
 from pedalboard import Pedalboard, Reverb, Compressor, LowShelfFilter, HighShelfFilter, PeakFilter, time_stretch
 from creative_audio import (trim_samples,validate_curve,volume_envelope,pitch_envelope,granular_synthesis)
 from clean_audio import clean_source
+from noise_cleanup import clean_noise
+from beautify_audio import beautify
 
 HERE = Path(__file__).resolve().parent
 APP_ID = 'Prophecy.SoundStudio.Desktop.1'
@@ -32,6 +34,7 @@ DEFAULT_TARGET = Path.home() / 'Documents' / 'Sounds Mixed'
 DATA_DIR = Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'ProphecySoundStudio'
 EQ_FREQUENCIES = (80, 250, 1000, 4000, 12000)
 EQ_CUT = -61.0  # finite UI/recipe sentinel for zero linear gain (−infinity dB)
+REVERB_END_BLEND_MS = 20.0  # Smooth the ending over an audible window, not just its final sample.
 
 
 class RenderCache:
@@ -206,10 +209,16 @@ class Settings:
     room: float = 0.35
     polish: float = 0.0
     compression: float = 0.0
+    beautify: float = 0.0
     clean: bool = False
     clean_amount: float = 1.0
+    clean_mode: str = 'hiss'
+    clean_profile: tuple | None = None
+    clean_gate_db: float = 0.0
     volume_curve: tuple = ((0.,1.),(.25,1.),(.5,1.),(.75,1.),(1.,1.))
     pitch_curve: tuple = ((0.,0.),(.25,0.),(.5,0.),(.75,0.),(1.,0.))
+    volume_bend: tuple = (0.,0.,0.,0.,0.)
+    pitch_bend: tuple = (0.,0.,0.,0.,0.)
     granular: bool = False
     grain_ms: float = 80.0
     grain_density: float = 4.0
@@ -348,13 +357,16 @@ def statistics(samples, rate):
 def validate(settings, audio):
     s = settings
     scalars = [s.start, audio.duration if s.end is None else s.end, s.fade_in_ms, s.fade_out_ms, s.pitch, s.speed, *s.eq, *s.eq_frequencies, *s.eq_q,
-               s.highpass, s.reverb, s.room, s.polish, s.compression, s.clean_amount, s.denoise, s.noise_floor, s.gain_db, s.normalize_db]
+               s.highpass, s.reverb, s.room, s.polish, s.compression, s.beautify, s.clean_amount, s.denoise, s.noise_floor, s.gain_db, s.normalize_db]
     if not all(math.isfinite(float(x)) for x in scalars):
         raise ValueError('All audio controls must be finite numbers.')
     if not (0<=s.start<=audio.duration+1e-6 and (s.end is None or 0<=s.end<=audio.duration+1e-6)):
         raise ValueError('Trim handles must stay inside the source.')
     validate_curve(s.volume_curve,0,2)
     validate_curve(s.pitch_curve,-24,24)
+    for bend in (s.volume_bend,s.pitch_bend):
+        if len(bend)!=5 or any(not math.isfinite(v) or not -4<=v<=4 for v in bend):
+            raise ValueError('Envelope curvature must be between -4 and 4.')
     grain_ranges=((s.grain_ms,10,250),(s.grain_density,1,12),(s.grain_position,0,1),
                   (s.grain_scatter,0,1),(s.grain_pitch,0,12),(s.grain_width,0,1),
                   (s.grain_reverse,0,1),(s.grain_length,.25,4))
@@ -374,8 +386,17 @@ def validate(settings, audio):
         raise ValueError('Invalid reverb or polish amount.')
     if not 0 <= s.compression <= 1:
         raise ValueError('Compression must be between 0 and 100%.')
+    if not 0 <= s.beautify <= 1:
+        raise ValueError('Beautify must be between 0 and 100%.')
     if not 0 <= s.clean_amount <= 1:
         raise ValueError('Clean amount must be between 0 and 100%.')
+    if not math.isfinite(s.clean_gate_db) or not -24<=s.clean_gate_db<=24:
+        raise ValueError('Clean gate threshold adjustment must be between -24 and +24 dB.')
+    if s.clean_mode not in ('hiss','spectral','voice'):
+        raise ValueError('Unknown Clean mode.')
+    if s.clean_profile is not None and (len(s.clean_profile)!=2 or
+            any(not math.isfinite(v) or not 0<=v<=audio.duration+1e-6 for v in s.clean_profile)):
+        raise ValueError('Noise profile bounds must stay inside the source.')
     if not (0 <= s.denoise <= 12 and -80 <= s.noise_floor <= -20):
         raise ValueError('Invalid noise reduction setting.')
     if not (0 <= s.fade_in_ms <= 10000 and 0 <= s.fade_out_ms <= 10000 and 0 <= s.highpass <= 500):
@@ -393,11 +414,12 @@ def render(audio, settings, cancel=None, progress=lambda text: None, allow_clipp
     s = settings
     check_cancel(cancel)
     progress('Trimming and preparing audio…')
-    prefix_key = ('prepared',s.start,s.end,s.reverse,s.channels,s.pitch,s.speed,s.formants,s.denoise,s.noise_floor,
-                  s.clean,s.clean_amount if s.clean else 0,
+    prefix_key = ('prepared-clean-v5',s.start,s.end,s.reverse,s.channels,s.pitch,s.speed,s.formants,s.denoise,s.noise_floor,
+                  s.clean,s.clean_amount if s.clean else 0,s.clean_mode,tuple(s.clean_profile) if s.clean_profile is not None else None,
+                  s.clean_gate_db,
                   s.granular,s.grain_ms,s.grain_density,s.grain_position,s.grain_scatter,s.grain_pitch,
                   s.grain_width,s.grain_reverse,s.grain_length,s.grain_freeze,s.grain_seed)
-    wet_key = ('wet',prefix_key,s.highpass,tuple(s.eq),tuple(s.eq_frequencies),tuple(s.eq_q),
+    wet_key = ('wet-reverb-edge-v3',prefix_key,s.highpass,tuple(s.eq),tuple(s.eq_frequencies),tuple(s.eq_q),
                s.polish,s.fade_in_ms,s.fade_out_ms,s.reverb,s.room)
     if cache is not None:
         cache.bind(audio)
@@ -414,11 +436,17 @@ def render(audio, settings, cancel=None, progress=lambda text: None, allow_clipp
             rate = audio.rate
             notes = []
             if s.clean and s.clean_amount:
-                clean_key=('clear-strong-v1',)
+                profile_key=tuple(s.clean_profile) if s.clean_profile is not None else None
+                clean_key=('clean-v5',s.clean_mode,profile_key,s.clean_gate_db if s.clean_mode=='hiss' else 0)
                 cleaned=cache.get(clean_key) if cache is not None else None
                 if cleaned is None:
-                    progress('Cleaning with Clear strong…')
-                    cleaned=clean_source(audio.samples,audio.rate,cancel)
+                    if s.clean_mode=='voice':
+                        progress('Cleaning with Clear strong…')
+                        cleaned=clean_source(audio.samples,audio.rate,cancel,progress=progress)
+                    else:
+                        profile=trim_samples(audio,Settings(start=s.clean_profile[0],end=s.clean_profile[1])) if s.clean_profile is not None else None
+                        cleaned=clean_noise(audio.samples,audio.rate,cancel,progress,profile=profile,gaps=s.clean_mode=='hiss',
+                                            gate_db=s.clean_gate_db,cache=cache,cache_key=profile_key)
                     if cache is not None:cache.put(clean_key,*cleaned)
                 wet=trim_samples(replace(audio,samples=cleaned[0]),s)
                 x=wet if s.clean_amount==1 else x+np.float32(s.clean_amount)*(wet-x)
@@ -473,7 +501,11 @@ def render(audio, settings, cancel=None, progress=lambda text: None, allow_clipp
             notes.append('Polish: gentle low-mid cut, air shelf and slow-attack compression; no AI or automatic loudness boost.')
         check_cancel(cancel)
         # Times are in output milliseconds, independent of speed. Overlap is allowed.
-        for fade_ms, at_end in ((s.fade_in_ms, False), (s.fade_out_ms, True)):
+        # Appending silence for reverb exposes a non-zero dry cut as a step,
+        # even if the Volume envelope fades the much later end of the wet tail.
+        # Smooth that cut before feeding the reverb; retain longer user fades.
+        fade_out_ms=max(s.fade_out_ms,REVERB_END_BLEND_MS) if s.reverb else s.fade_out_ms
+        for fade_ms, at_end in ((s.fade_in_ms, False), (fade_out_ms, True)):
             n = min(len(x), round(fade_ms * rate / 1000))
             if n:
                 ramp = np.sin(np.linspace(0, math.pi/2, n, dtype=np.float32)) ** 2
@@ -483,6 +515,8 @@ def render(audio, settings, cancel=None, progress=lambda text: None, allow_clipp
                     x[:n] *= ramp[:, None]
         if s.reverb:
             progress('Rendering reverb and its tail…')
+            if s.fade_out_ms<REVERB_END_BLEND_MS:
+                notes.append('Reverb: 20 ms dry-end blend smooths the transition into the tail.')
             # Freeverb is offline, stereo-linked; append silence to flush internal delay lines.
             tail = int(rate * (2 + 8*s.room))
             padded = np.pad(x, ((0, tail), (0, 0)))
@@ -499,12 +533,12 @@ def render(audio, settings, cancel=None, progress=lambda text: None, allow_clipp
             cache.put(wet_key,x,notes)
     check_cancel(cancel)
     if any(point[1]!=0 for point in s.pitch_curve):
-        key=('pitch-envelope',wet_key,tuple(tuple(p) for p in s.pitch_curve),s.formants)
+        key=('pitch-envelope',wet_key,tuple(tuple(p) for p in s.pitch_curve),tuple(s.pitch_bend),s.formants)
         automated=cache.get(key) if cache is not None else None
         if automated is not None:x,notes=automated
         else:
             progress('Rendering the pitch envelope…')
-            x=pitch_envelope(x,rate,s.pitch_curve,s.formants,cancel)
+            x=pitch_envelope(x,rate,s.pitch_curve,s.formants,cancel,bend=s.pitch_bend)
             notes.append('Pitch envelope: continuous linked-channel Rubber Band R3, fixed duration.')
             if cache is not None:cache.put(key,x,notes)
     # Outside the wet cache: compression drags reuse pitch, EQ, polish and reverb.
@@ -515,7 +549,16 @@ def render(audio, settings, cancel=None, progress=lambda text: None, allow_clipp
                      f'{1+7*s.compression:.2f}:1 ratio, threshold {30*s.compression:.1f} dB below clip peak, '
                      '10 ms attack / 120 ms release; no makeup gain.')
     check_cancel(cancel)
-    x=volume_envelope(x,s.volume_curve)
+    if s.beautify:
+        key=('beautify-v1',wet_key,tuple(tuple(p) for p in s.pitch_curve),tuple(s.pitch_bend),s.formants,s.compression)
+        polished=cache.get(key) if cache is not None else None
+        if polished is None:
+            progress('Applying local Beautify…')
+            polished=beautify(x,rate,cancel)
+            if cache is not None:cache.put(key,*polished)
+        x=x+np.float32(s.beautify)*(polished[0]-x)
+        notes.extend(polished[1]);notes.append(f'Beautify blend: {s.beautify:.0%}.')
+    x=volume_envelope(x,s.volume_curve,s.volume_bend)
     x *= np.float32(10 ** (s.gain_db / 20))
     final_rate = s.sample_rate or rate
     if final_rate != rate:
@@ -552,10 +595,12 @@ def render(audio, settings, cancel=None, progress=lambda text: None, allow_clipp
         else:
             # Reproducible TPDF dither: preview and export have exactly the same samples.
             rng = np.random.default_rng(0x50524F50)
+            silent=np.all(x==0,axis=1) if s.clean and s.clean_mode=='hiss' and s.clean_amount==1 else None
             out = x.astype(np.float64)
             out += (rng.random(x.shape) - rng.random(x.shape)) / scale
             out = np.rint(out * scale)
             x = (np.clip(out, -scale, scale-1) / scale).astype(np.float32)
+            if silent is not None:x[silent]=0  # Do not refill deliberately muted gaps with dither.
     metrics = statistics(x, rate)
     metrics['protection_gain_db'] = reduction
     metrics['automatic_protection'] = bool(reduction and s.auto_protect and not s.protect)
@@ -583,16 +628,23 @@ def output_stem(name):
     return name
 
 
-def save_render(audio, settings, result, target, name, cancel=None):
+def generation_stem(name):
+    stem=output_stem(name)
+    return stem if re.search(r'[0-9]+$',stem) else output_stem(stem+' 1')
+
+
+def save_render(audio, settings, result, target, name, cancel=None, source_versions=None):
     """Unique filenames, atomic WAV publication, and a recipe beside each output."""
     stem = output_stem(name)
+    numbered = re.fullmatch(r'(.*?)([0-9]+)',stem)
     target = Path(target).resolve()
     if not target.is_dir():
         raise ValueError('The target folder is unavailable. Choose an existing folder.')
     check_cancel(cancel)
     sources=audio.sources or ((str(audio.path),audio.sha256),)
     for path,digest in sources:
-        if not Path(path).exists() or file_hash(path)!=digest:
+        expected=(source_versions or {}).get(str(Path(path).resolve()),digest)
+        if not Path(path).exists() or file_hash(path)!=expected:
             raise ValueError('The source file changed or moved after loading. Select it again before generating.')
     x, rate, metrics = result
     if metrics.get('export_blocked'):
@@ -603,8 +655,16 @@ def save_render(audio, settings, result, target, name, cancel=None):
         sf.write(temp, x, rate, subtype=output_subtype(audio, settings), format='WAV')
         check_cancel(cancel)
         for number in range(1, 100000):
-            suffix = '' if number == 1 else f'_{number:03d}'
-            candidate = target / (stem + suffix + '.wav')
+            check_cancel(cancel)
+            if number==1:
+                candidate_stem=stem
+            elif numbered:
+                prefix,digits=numbered.groups()
+                value=str(int(digits)+number-1)
+                candidate_stem=prefix+(value.zfill(len(digits)) if digits.startswith('0') else value)
+            else:
+                candidate_stem=stem+f'_{number:03d}'
+            candidate = target / (candidate_stem + '.wav')
             recipe_path = candidate.with_suffix('.recipe.json')
             if candidate.exists() or recipe_path.exists() or candidate == audio.path:
                 continue

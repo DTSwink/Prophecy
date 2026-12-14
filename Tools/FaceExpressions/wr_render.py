@@ -20,7 +20,7 @@ lo.location = c + Vector((0.35, facing * 0.5, 0.55)); lo.rotation_euler = (c - l
 img = lambda p, cs: (lambda i: (setattr(i.colorspace_settings, 'name', cs), i)[1])(bpy.data.images.load(p))
 col = img(F + 'dnacal/data/maps/head_color_map.tga', 'sRGB')
 head = bpy.data.materials.new('head'); head.use_nodes = True; nt = head.node_tree; bs = nt.nodes['Principled BSDF']
-tc = nt.nodes.new('ShaderNodeTexImage'); tc.image = col; nt.links.new(tc.outputs[0], bs.inputs['Base Color'])
+tc = nt.nodes.new('ShaderNodeTexImage'); tc.image = col; COLS = {}; nt.links.new(tc.outputs[0], bs.inputs['Base Color'])
 tn = nt.nodes.new('ShaderNodeTexImage'); nm = nt.nodes.new('ShaderNodeNormalMap')
 nt.links.new(tn.outputs[0], nm.inputs['Color']); nt.links.new(nm.outputs[0], bs.inputs['Normal'])
 bs.inputs['Roughness'].default_value = 0.5; bs.inputs['Subsurface Weight'].default_value = 0.15
@@ -36,9 +36,27 @@ nmaps = {}
 def N(name):
     if name not in nmaps: nmaps[name] = img(F + f'out/wrinkles/preview/{name}_N.png', 'Non-Color')
     return nmaps[name]
-shots = [('Neutral', 'Neutral')] + [(e, v) for e in ['Anger', 'Fear', 'Pain', 'Effort', 'Grin', 'Shout'] for v in ('Neutral', e)]
+import sys
+mode = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'wrinkles'
+def C(name):
+    if name not in COLS: COLS[name] = img(F + f'out/wrinkles/preview/{name}_C.png', 'sRGB')
+    return COLS[name]
+if mode == 'fade':
+    shots = [(f'DeadT{k}', 'fade') for k in range(5)]
+elif mode == 'colour':
+    shots = [(e, v) for e in (sys.argv[sys.argv.index('--') + 2].split(',') if len(sys.argv) > sys.argv.index('--') + 2 else ['Effort', 'Shout', 'Anger', 'Pain', 'Dead', 'Fear']) for v in ('nocol', 'col')]
+else:
+    shots = [('Neutral', 'Neutral')] + [(e, v) for e in ['Anger', 'Fear', 'Pain', 'Effort', 'Grin', 'Shout'] for v in ('Neutral', e)]
 for e, nmap in shots:
     for kb in me.shape_keys.key_blocks[1:]: kb.value = 1.0 if kb.name == e else 0.0
-    tn.image = N(nmap)
-    sc.render.filepath = OUT + f'{e}__{"wrinkles" if nmap != "Neutral" else "plain"}.png'
+    if mode == 'fade':
+        for kb in me.shape_keys.key_blocks[1:]: kb.value = 1.0 if kb.name == 'Dead' else 0.0
+        tn.image = N('Dead'); tc.image = C(e)
+        sc.render.filepath = OUT + f'{e}.png'
+    elif mode == 'colour':
+        tn.image = N(e); tc.image = C(e) if nmap == 'col' else col
+        sc.render.filepath = OUT + f'{e}__{nmap}.png'
+    else:
+        tn.image = N(nmap)
+        sc.render.filepath = OUT + f'{e}__{"wrinkles" if nmap != "Neutral" else "plain"}.png'
     bpy.ops.render.render(write_still=True); print('rendered', sc.render.filepath)

@@ -272,6 +272,7 @@ def test_qt_end_to_end(source,tmp_path,monkeypatch):
     try:
         item=window.source.list.item(0)
         window.source.list.setCurrentItem(item)
+        window.load(source.path)  # Selection now reserves the row for dragging.
         settle()
         assert window.audio.path == source.path
         assert window.current_settings().end == source.duration
@@ -340,11 +341,13 @@ def test_qt_end_to_end(source,tmp_path,monkeypatch):
         window.generate_button.click()
         settle()
         assert not errors, errors
-        output = target/'Game impact é.wav'
+        output = target/'Game impact é 1.wav'
         assert output.exists()
         assert window.target.list.count() == 1
         saved_item=window.target.list.item(0)
         rect=window.target.list.visualItemRect(saved_item)
+        assert window.player.volume==1
+        window.player.volume=0  # Double-click now autoplays; keep this test silent.
         # Actual double-click signal path, not a direct call to load().
         QTest.mouseClick(window.target.list.viewport(),Qt.MouseButton.LeftButton,pos=rect.center())
         QTest.qWait(50)
@@ -357,19 +360,21 @@ def test_qt_end_to_end(source,tmp_path,monkeypatch):
         assert window.controls['compression'].spin.text()=='Off'
         assert settings.subtype=='PCM_16' and settings.channels=='Mono' and settings.auto_protect
         assert not settings.protect and not settings.normalize
-        assert settings.fade_in_ms == settings.fade_out_ms == 0
+        assert settings.fade_in_ms == settings.fade_out_ms == 20
         assert settings.sample_rate == 48000 and window.loop.isChecked()
-        assert window.wave.zoom == 64 and window.player.volume == 1
+        assert window.wave.zoom == 64 and window.player.volume == 0
+        assert window.play_mode=='processed' and not window.player.paused
         assert settings.end==window.audio.duration
-        assert window.output_name.text() == 'Game impact é_mix'
+        assert window.output_name.text() == 'Game impact é 1'
         # A second generate from a saved WAV is a real remix, without replacing either input.
         window.output_name.setText('Game impact é')
         window.generate()
         settle()
-        assert (target/'Game impact é_002.wav').exists()
+        assert (target/'Game impact é 2.wav').exists()
         assert not errors, errors
         # Exercise playback on the real Windows output device at zero monitor gain.
         window.player.volume=0
+        window.stop()
         window.preview()
         settle()
         QTest.qWait(130)
@@ -422,7 +427,7 @@ def test_transport_focus_live_edits_and_loop(source,tmp_path):
             app.processEvents();time.sleep(.01)
             assert time.monotonic()<deadline
     try:
-        window.source.list.setCurrentRow(0);settle()
+        window.source.list.setCurrentRow(0);window.load(source.path);settle()
         assert window.loop.isChecked() and window.player.loop
         assert window.player.volume==1 and window.wave.zoom==64
         assert not hasattr(window,'monitor') and not hasattr(window,'zoom')
@@ -640,6 +645,9 @@ def test_all_eq_mouse_reaches_cut_and_exact_neutral():
 
 
 def test_refresh_restores_edit_after_pending_render(source,tmp_path):
+    import sys
+    from hot_reload import MODULES,restore_modules
+    previous_modules={name:sys.modules.get(name) for name in MODULES}
     from PySide6.QtWidgets import QApplication
     from app import Studio
     from audio_engine import EQ_CUT
@@ -648,7 +656,7 @@ def test_refresh_restores_edit_after_pending_render(source,tmp_path):
     window.show()
     def settle(w):
         deadline=time.monotonic()+20
-        while w.busy or w.live_worker or w.live_timer.isActive():
+        while w.busy or w.live_worker or w.live_timer.isActive() or w.refresh_pending:
             app.processEvents();time.sleep(.01)
             assert time.monotonic()<deadline
         app.processEvents()
@@ -666,8 +674,8 @@ def test_refresh_restores_edit_after_pending_render(source,tmp_path):
         # Refresh immediately, with the live render still queued.
         window.refresh_app_button.click()
         settle(window)
-        assert not window.isVisible() and window.restart_session.is_file()
-        snapshot=json.loads(window.restart_session.read_text(encoding='utf-8'))
+        assert window.isVisible() and window.restart_session is None and window.refresh_session_path.is_file()
+        snapshot=json.loads(window.refresh_session_path.read_text(encoding='utf-8'))
         restored=Studio(tmp_path/'restored-state',snapshot['source'],snapshot['target'])
         restored.show()
         try:
@@ -682,6 +690,7 @@ def test_refresh_restores_edit_after_pending_render(source,tmp_path):
             restored.close();settle(restored)
     finally:
         window.close();app.processEvents()
+        restore_modules(previous_modules)
 
 
 def test_single_play_button_original_bypasses_without_losing_edit(source,tmp_path):
@@ -702,7 +711,7 @@ def test_single_play_button_original_bypasses_without_losing_edit(source,tmp_pat
     try:
         window.load(source.path);settle()
         assert not hasattr(window,'original_button') and not hasattr(window,'preview_button')
-        assert window.play_button.text()=='▶  Play' and not window.play_original_check.isChecked()
+        assert not window.play_button.property('playing') and not window.play_original_button.isCheckable()
         window.controls['gain_db'].set_value(-9)
         window.controls['compression'].set_value(70)
         window.controls['start'].set_value(.25)
@@ -710,40 +719,44 @@ def test_single_play_button_original_bypasses_without_losing_edit(source,tmp_pat
         window.controls['speed'].set_value(125)
         settle();settings=window.current_settings()
         processed=window.result[0]
+        original=source.samples[round(.25*source.rate):round(1.75*source.rate)]
         assert len(processed)<len(source.samples)
         window.player.volume=0
         window.play_button.click();QTest.qWait(200)
         stream=window.player.stream
-        assert window.play_mode=='processed' and window.play_button.text()=='Ⅱ  Pause'
-        window.play_original_check.click();QTest.qWait(200)
+        assert window.play_mode=='processed' and window.play_button.property('playing')
+        picture=window.wave.waveform_analysis()['peaks'].copy();viewport=window.wave.time_window()
+        window.play_original_button.click();QTest.qWait(200)
         assert window.player.stream is stream and window.play_mode=='original'
-        assert np.array_equal(window.player.samples,source.samples)
+        assert np.array_equal(window.player.samples,original)
         assert window.current_settings()==settings
-        assert window.wave.playback['duration']==source.duration
+        assert window.wave.playback['duration']==1.5
+        assert np.array_equal(window.wave.waveform_analysis()['peaks'],picture) and window.wave.time_window()==viewport
         # Editing during bypass must never leak the processed buffer into playback.
         window.controls['gain_db'].set_value(-12);settle();QTest.qWait(100)
-        assert window.play_mode=='original' and np.array_equal(window.player.samples,source.samples)
-        window.play_original_check.click();QTest.qWait(200)
+        assert window.play_mode=='original' and np.array_equal(window.player.samples,original)
+        window.play_button.click();QTest.qWait(200)
         assert window.player.stream is stream and window.play_mode=='processed'
         assert window.player.samples is window.result[0]
-        # Space still wins over the purple toggle; it pauses instead of toggling bypass.
-        window.play_original_check.setFocus()
-        QTest.keyClick(window.play_original_check,Qt.Key.Key_Space)
-        assert window.player.paused and not window.play_original_check.isChecked()
+        # Space still wins over the original action; it pauses the current sound.
+        window.play_original_button.setFocus()
+        QTest.keyClick(window.play_original_button,Qt.Key.Key_Space)
+        assert window.player.paused and not window.play_original_button.isChecked()
         window.player.seek(.4)
-        window.play_original_check.click()
-        assert window.player.paused and abs(window.player.position()-.4)<1/source.rate
-        assert np.array_equal(window.player.samples,source.samples)
-        window.play_original_check.click()
-        assert window.player.paused and abs(window.player.position()-.4)<1/source.rate
-        assert window.player.samples is window.result[0]
-        window.stop();window.play_original_check.click()
-        assert window.wave.original_view and window.player.samples is None
+        window.play_original_button.click()
+        assert not window.player.paused and abs(window.player.position()-(.4*1.25))<.05
+        assert np.array_equal(window.player.samples,original)
+        # Repeated original clicks pause; effects remain unchanged.
+        window.play_original_button.click()
+        assert window.player.paused and window.play_mode=='original'
         window.play_button.click();QTest.qWait(100)
-        assert window.play_mode=='original' and np.array_equal(window.player.samples,source.samples)
+        assert window.player.samples is window.result[0] and window.play_mode=='processed'
+        window.stop();window.play_original_button.click()
+        QTest.qWait(100)
+        assert window.play_mode=='original' and np.array_equal(window.player.samples,original)
         window.stop()
         window.reset_controls();settle()
-        assert not window.play_original_check.isChecked()
+        assert not window.play_original_button.isChecked()
         assert not errors,errors
     finally:
         window.close();app.processEvents()
@@ -859,3 +872,24 @@ def test_preview_updates_during_drag_and_curve_never_rolls_back(source,tmp_path,
         while (w.busy or w.live_worker) and time.monotonic()<deadline:
             app.processEvents();time.sleep(.01)
         app.processEvents()
+
+
+@pytest.mark.parametrize('name,next_name',[('whistle follow 2','whistle follow 3'),('whistle follow 009','whistle follow 010')])
+def test_numbered_export_increments_existing_suffix(source,tmp_path,name,next_name):
+    result=render(source,Settings())
+    first=save_render(source,Settings(),result,tmp_path,name)
+    digest=file_hash(first)
+    second=save_render(source,Settings(),result,tmp_path,name)
+    assert second.stem==next_name and file_hash(first)==digest
+    assert json.loads(second.with_suffix('.recipe.json').read_text(encoding='utf-8'))['output']==second.name
+
+
+def test_numbered_export_finds_first_free_slot_and_respects_recipes(source,tmp_path):
+    result=render(source,Settings())
+    held={tmp_path/'whistle follow 2.wav':b'existing two',tmp_path/'whistle follow 3.wav':b'existing three',
+          tmp_path/'whistle follow 4.recipe.json':b'existing recipe',tmp_path/'whistle follow 6.wav':b'existing six'}
+    for path,data in held.items():path.write_bytes(data)
+    first=save_render(source,Settings(),result,tmp_path,'whistle follow 2.wav')
+    second=save_render(source,Settings(),result,tmp_path,'whistle follow 2')
+    assert first.name=='whistle follow 5.wav' and second.name=='whistle follow 7.wav'
+    assert all(path.read_bytes()==data for path,data in held.items())

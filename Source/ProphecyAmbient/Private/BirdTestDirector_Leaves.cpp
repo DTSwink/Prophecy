@@ -199,7 +199,7 @@ void ABirdTestDirector::BuildLeafScene()
 }
 
 // a meadow of the forest's own Megascans grass (the same materials as the PCG forest, so the same wind overlay)
-void ABirdTestDirector::SpawnWindGrass(const FVector& Centre, const FVector& Carpet, const FVector& Dir)
+void ABirdTestDirector::SpawnWindGrass(const FVector& Centre, const FVector& Carpet, const FVector& Dir, float Radius, int32 Count)
 {
 	struct FG { const TCHAR* Path; float Weight; bool bShort; };
 	static const FG Kinds[] = {
@@ -230,9 +230,9 @@ void ABirdTestDirector::SpawnWindGrass(const FVector& Centre, const FVector& Car
 	const FVector Cam0 = LeafAnchor + Dir * 120.f, Cam1 = LeafAnchor + Dir * 330.f;
 	FRandomStream R(11);
 	int32 Total = 0;
-	for (int32 i = 0; i < 36000; ++i)
+	for (int32 i = 0; i < Count; ++i)
 	{
-		const float Rad = 3000.f * FMath::Sqrt(R.FRand());
+		const float Rad = Radius * FMath::Sqrt(R.FRand());
 		const float Ang = R.FRandRange(0.f, 2.f * PI);
 		const FVector P = Centre + FVector(FMath::Cos(Ang), FMath::Sin(Ang), 0.f) * Rad;
 		const FVector L = P - Carpet;
@@ -263,7 +263,7 @@ void ABirdTestDirector::SpawnWindGrass(const FVector& Centre, const FVector& Car
 		C->SetStaticMesh(Meshes[k]);
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
-		C->SetCullDistances(0, 9000);
+		C->SetCullDistances(0, FMath::Max(9000.f, Radius * 1.6f));
 		C->SetupAttachment(Root);
 		C->RegisterComponent();
 		C->AddInstances(Xf[k], false, true);

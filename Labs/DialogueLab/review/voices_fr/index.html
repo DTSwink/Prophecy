@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>French Voices</title>
+<style>
+:root{--bg:#1b1d22;--card:#23262c;--line:#33363d;--fg:#e8e6e1;--muted:#9aa0a8;--acc:#e0a458;--on:#2b6e4f}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:18px 16px 40px}h1{font-size:19px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 14px;max-width:820px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+button{background:#2f333b;color:var(--fg);border:1px solid #41454d;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:#5a5f68}button.on{background:var(--on);border-color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.v{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px}
+.v.playing{border-color:var(--acc)}.n{font-weight:600;font-size:15px}.m{color:var(--muted);font-size:12px;margin:2px 0 8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.stars{display:flex;gap:2px;align-items:center}
+.stars span{font-size:22px;cursor:pointer;color:#4a4e56;user-select:none}.stars span.f{color:var(--acc)}
+input.note{width:100%;box-sizing:border-box;background:#1f2125;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:5px 7px;font:inherit;margin-top:6px}
+.err{color:#e07a6a;font-size:12px}.lines{color:var(--muted);font-size:13px;margin:0 0 12px}
+</style></head><body><main>
+<h1>French voices: first two apples lines</h1>
+<p class="sub" id="sub">Every voice reads the Seller's line and the Customer's line, same model (eleven_v4), same seed, same tags as the scene. Rate each voice with the stars (and a note if you like); your ratings stay in this browser and Claude can read them.</p>
+<div class="lines" id="lines"></div>
+<div class="bar"><button id="sort">Sort: original order</button><button id="allm">Men</button><button id="allf">Women</button><button id="stop">■ Stop</button><span id="count" style="color:var(--muted)"></span></div>
+<div class="grid" id="grid"></div></main>
+<script>
+const KEY = 'voiceRatingsFr';
+let R = {}; try { R = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} count(); };
+const A = new Audio(); let queue = [], card = null, M = null, sortMode = 0, filt = '';
+A.onended = () => { const n = queue.shift(); if (n) setTimeout(() => { A.src = n; A.play(); }, 300); else if (card) card.classList.remove('playing'); };
+function play(c, srcs) { if (card) card.classList.remove('playing'); card = c; c.classList.add('playing'); queue = srcs.slice(1); A.src = srcs[0]; A.play(); }
+function count() { const n = Object.values(R).filter((x) => x.s).length; document.getElementById('count').textContent = M ? `${n} / ${M.voices.length} rated` : ''; }
+function render() {
+  const g = document.getElementById('grid'); g.innerHTML = '';
+  let vs = M.voices.filter((v) => v.files && v.files.length && (!filt || v.gender === filt));
+  if (sortMode) vs = vs.slice().sort((a, b) => ((R[b.dir] || {}).s || 0) - ((R[a.dir] || {}).s || 0));
+  for (const v of vs) {
+    const c = document.createElement('div'); c.className = 'v'; const r = R[v.dir] || {};
+    const src = (s) => v.dir + '/' + s + '.mp3';
+    c.innerHTML = `<div class="n"></div><div class="m"></div><div class="row"><button data-a="00_S1">▶ Seller line</button><button data-a="01_S2">▶ Customer line</button><button data-a="both">▶ Both</button></div><div class="stars"></div><input class="note" placeholder="note">`;
+    c.querySelector('.n').textContent = v.name;
+    c.querySelector('.m').textContent = [v.gender, v.age && v.age.replace('_', ' '), v.accent, v.src === 'account' ? 'on your account' : 'library (removed again after the test)'].filter(Boolean).join(' · ');
+    c.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => play(c, b.dataset.a === 'both' ? [src('00_S1'), src('01_S2')] : [src(b.dataset.a)]));
+    const st = c.querySelector('.stars');
+    for (let i = 1; i <= 5; i++) { const s = document.createElement('span'); s.textContent = '★'; if (i <= (r.s || 0)) s.className = 'f';
+      s.onclick = () => { R[v.dir] = Object.assign(R[v.dir] || {}, { s: (R[v.dir] || {}).s === i ? 0 : i, name: v.name }); save(); render(); }; st.appendChild(s); }
+    const note = c.querySelector('.note'); note.value = r.note || ''; note.oninput = () => { R[v.dir] = Object.assign(R[v.dir] || {}, { note: note.value, name: v.name }); save(); };
+    g.appendChild(c);
+  }
+  for (const v of M.voices.filter((v) => !v.files || !v.files.length)) { const c = document.createElement('div'); c.className = 'v'; c.innerHTML = '<div class="n"></div><div class="err"></div>'; c.querySelector('.n').textContent = v.name; c.querySelector('.err').textContent = 'not generated: ' + (v.error || ''); g.appendChild(c); }
+  count();
+}
+document.getElementById('sort').onclick = (e) => { sortMode = 1 - sortMode; e.target.textContent = sortMode ? 'Sort: best rated first' : 'Sort: original order'; render(); };
+document.getElementById('allm').onclick = (e) => { filt = filt === 'male' ? '' : 'male'; e.target.classList.toggle('on', filt === 'male'); document.getElementById('allf').classList.remove('on'); render(); };
+document.getElementById('allf').onclick = (e) => { filt = filt === 'female' ? '' : 'female'; e.target.classList.toggle('on', filt === 'female'); document.getElementById('allm').classList.remove('on'); render(); };
+document.getElementById('stop').onclick = () => { queue = []; A.pause(); if (card) card.classList.remove('playing'); };
+fetch('manifest.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { M = m;
+  document.getElementById('lines').textContent = m.lines.map((l) => `“${l.text}” (${l.english})`).join('   ·   ');
+  render(); });
+</script></body></html>

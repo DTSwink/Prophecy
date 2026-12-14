@@ -1,5 +1,6 @@
 """Source anchored trim display, wrapped selection and live-buffer time mapping."""
 from dataclasses import replace
+import time
 import numpy as np
 import pytest
 from PySide6.QtCore import Qt,QPoint
@@ -94,7 +95,10 @@ def test_trim_edit_keeps_paused_source_cursor_and_window_then_live_device(studio
     w.player.volume=0;w.toggle_play();QTest.qWait(40);stream=w.player.stream
     w.wave_trim(.75,.25);settle();QTest.qWait(50)
     assert w.player.stream is stream and not w.player.paused
+    deadline=time.monotonic()+2
     samples,rate,index=w.player.snapshot()
+    while w.wave.timeline(samples).settings.start!=.75 and time.monotonic()<deadline:
+        QTest.qWait(10);samples,rate,index=w.player.snapshot()
     assert w.wave.timeline(samples).settings.start==.75
     assert w.wave.source_cursor>=.749 or w.wave.source_cursor<=.251
     w.toggle_play()
@@ -108,3 +112,20 @@ def test_dragging_trim_does_not_pan_even_during_playback(canvas):
     w.show_playback(data,rate,10*rate,'processed')
     assert w.time_window()==before and w.start==pytest.approx(8,abs=.02)
     QTest.mouseRelease(w,Qt.MouseButton.LeftButton,pos=QPoint(round(w.xpos(8)),round(trim.center().y())))
+
+
+@pytest.mark.parametrize('start,end',[(2,8),(8,2),(8,0)])
+def test_excluded_regions_keep_processed_shape_after_trimming(canvas,start,end):
+    w,data,rate=canvas
+    cleaned=data.copy();cleaned[:rate*3]=0;cleaned[rate*5:]*=.1
+    w.set_result(analyze(cleaned,rate),Settings(),cleaned,rate)
+    kept=cleaned[round(start*rate):round(end*rate)] if end>start else np.r_[cleaned[round(start*rate):],cleaned[:round(end*rate)]]
+    settings=Settings(start=start,end=end)
+    w.set_trim(start,end);w.set_result(analyze(kept,rate),settings,kept,rate)
+    w.view_start=0;w.view_seconds=12
+    shown=w.waveform_analysis()['peaks']
+    centers=(np.arange(len(shown))+.5)*12/len(shown)
+    assert not shown[centers<2.9].any()
+    assert np.max(np.abs(shown[centers>5.1]))<=np.max(np.abs(data[rate*5:]))*.101
+    previous=shown.copy();w.show_playback(data,rate,rate,'original',paused=True)
+    assert np.array_equal(w.waveform_analysis()['peaks'],previous)

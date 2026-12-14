@@ -445,6 +445,39 @@ def main():
                     if name=='agent_config.yaml' and config.get('slow_loco_disabled_curriculum'):
                         assert new['critic_optimizer']['grad_clip']==100.
                         old['critic_optimizer']['grad_clip']=100.
+                    # Explicit user-approved MSE-only crawl continuation.
+                    if config.get('slow_loco_crawl_mse_only'):
+                        assert config.get('slow_loco_crawl_only_experiment') is True
+                        if name=='env_config.yaml':
+                            assert new.get('slow_loco_crawl_mse_only') is True and 'flat_com_velocity_loss' not in new
+                            old['slow_loco_crawl_mse_only']=True
+                            old.pop('flat_com_velocity_loss',None)
+                        if name=='agent_config.yaml':
+                            assert 'action_jiggle' not in new and new['action_bound_weight']==0.
+                            old.pop('action_jiggle',None)
+                            old['action_bound_weight']=0.
+                    # User-approved return of calibrated forward reward and doubled horizon.
+                    if name=='env_config.yaml' and config.get('slow_loco_crawl_forward_reward'):
+                        spec=new['slow_loco_crawl_forward_reward']
+                        assert new.get('slow_loco_crawl_mse_only') and new.get('slow_loco_crawl_only_experiment')
+                        assert spec['version']==1 and spec['maximum']>0.
+                        cal=spec['calibration']
+                        assert cal['fixed_weight'] and abs(spec['maximum']-cal['mse_reward_mean']/cal['raw_forward_mean_abs'])<1e-10
+                        assert old['episode_length'] in (10.,20.) and new['episode_length']==20.
+                        old['episode_length']=20.
+                        old['slow_loco_crawl_forward_reward']=spec
+                    # Approved Nov5 global slow-loco reward desaturation. No row mask:
+                    # future re-enabled motions inherit the same reciprocal transform.
+                    if name=='env_config.yaml' and new.get('slow_loco_task') and new.get('tracking_reward_form')=='reciprocal_sum':
+                        assert old.get('tracking_reward_form','exp_negative_sum') in ('exp_negative_sum','reciprocal_sum')
+                        assert new['absolute_world_body_objective']=='four_equal_mse_reciprocal_reward_xy_position_only'
+                        old['tracking_reward_form']='reciprocal_sum'
+                        old['absolute_world_body_objective']=new['absolute_world_body_objective']
+                    if name=='env_config.yaml' and config.get('slow_loco_end_state_starts'):
+                        spec=new['slow_loco_end_state_starts']
+                        assert new.get('slow_loco_crawl_only_experiment') and spec['version']==1 and spec['fraction'] in (.6,.9)
+                        assert len(spec['sha256'])==64 and spec['bank']=='crawl_end_states.npz'
+                        old['slow_loco_end_state_starts']=spec
                     assert old==new,f'Run LR resume config mismatch: {name}'
                     continue
                 if name=='env_config.yaml' and a.absolute_walk:

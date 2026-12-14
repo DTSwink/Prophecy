@@ -83,6 +83,16 @@
    "channel": "G",
    "expression": "Grin",
    "layer": 1
+  },
+  {
+   "texture": "T_Face_WrinkleMasks_3",
+   "channel": "B",
+   "colour": "stretch layer relative blood change, 0.5 = none, +-0.35"
+  },
+  {
+   "texture": "T_Face_WrinkleMasks_3",
+   "channel": "A",
+   "colour": "compress layer relative blood change, 0.5 = none, +-0.35"
   }
  ],
  "aliases": {
@@ -96,5 +106,16 @@
   }
  },
  "detail": "T_Face_WrinkleDetail: RG=layer1 (stretch) normal XY, BA=layer2 (compress) normal XY, DirectX green like MetaHuman source",
- "note": "Layer weight = clamp(sum over channels of param[expression]*mask, 0, 1); param[Blink_L] includes Dead + 0.7*LookDown (aliases)"
+ "note": "Layer weight = clamp(sum over channels of param[expression]*mask, 0, 1); param[Blink_L] includes Dead + 0.7*LookDown (aliases)",
+ "colour": {
+  "direction_linear": [
+   0.955,
+   0.245,
+   0.167
+  ],
+  "scale": 0.35,
+  "flush_region": "T_Face_FlushRegion (128, R)",
+  "flush": "saturate(.6 Effort + .8 Shout + .6 Anger + .35 Pain + FlushExtra) * FlushStrength",
+  "pale": "PaleStrength * smoothstep(0,1,(GameTime-DeathTime)/PaleDuration) once DeathTime>=0; independent of the Dead curve"
+ }
 }

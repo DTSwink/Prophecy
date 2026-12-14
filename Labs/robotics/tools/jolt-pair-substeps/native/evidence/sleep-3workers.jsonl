@@ -1,0 +1,17 @@
+{"kind":"sleep_fighters","mode":1,"asleep":46,"of":46,"fnv64":"b1e3fbc5eec00bbf"}
+{"kind":"sleep_fighters","mode":2,"asleep":46,"of":46,"fnv64":"b1e3fbc5eec00bbf"}
+{"kind":"comparison","label":"sleep_fighters_selected_vs_globalN","max_position_cm":0,"max_velocity":0,"max_angvel":0,"max_angle_deg":0}
+{"kind":"sleep_apart","mode":0,"fighters_asleep":46,"outsiders_asleep":69,"of":69,"fighters":"7048e2f88fc93c02","outsiders":"354f6694b99f15b0"}
+{"kind":"sleep_apart","mode":1,"fighters_asleep":46,"outsiders_asleep":46,"of":69,"fighters":"3a4ff11ce78e6744","outsiders":"c96de0ca923c7302"}
+{"kind":"sleep_apart","mode":2,"fighters_asleep":46,"outsiders_asleep":69,"of":69,"fighters":"3a4ff11ce78e6744","outsiders":"354f6694b99f15b0"}
+{"kind":"comparison","label":"sleep_outsiders_vs_global1","max_position_cm":0,"max_velocity":0,"max_angvel":0,"max_angle_deg":0}
+{"kind":"comparison","label":"sleep_fighters_vs_globalN","max_position_cm":0,"max_velocity":0,"max_angvel":0,"max_angle_deg":0}
+{"kind":"sleep_group","mode":2,"toggle":false,"split_frames":0,"first_sleep":true,"knock":2142,"woke":2147,"slept_again":2347,"lone_fighter_slept":1,"fnv64":"0bb3154a4e86e520"}
+{"kind":"sleep_group","mode":2,"toggle":true,"split_frames":0,"first_sleep":true,"knock":403,"woke":403,"slept_again":473,"lone_fighter_slept":1,"fnv64":"19b58a9916c0dd17"}
+{"kind":"late_activation","mode":1,"outsider":false,"drop":1.205,"active_after":2,"fnv64":"b7679124cd0e2518"}
+{"kind":"late_activation","mode":2,"outsider":false,"drop":1.205,"active_after":2,"fnv64":"b7679124cd0e2518"}
+{"kind":"late_activation","mode":2,"outsider":true,"drop":1.205,"active_after":2,"fnv64":"6626cfc001737004"}
+{"kind":"late_activation","mode":1,"outsider":false,"drop":1.215,"active_after":2,"fnv64":"c974c05636ae8480"}
+{"kind":"late_activation","mode":2,"outsider":false,"drop":1.215,"active_after":2,"fnv64":"c974c05636ae8480"}
+{"kind":"late_activation","mode":2,"outsider":true,"drop":1.215,"active_after":2,"fnv64":"479a1887ac37678c"}
+{"kind":"sleep","pass":true}

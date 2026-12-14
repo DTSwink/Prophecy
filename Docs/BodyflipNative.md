@@ -521,6 +521,11 @@ packaging dependencies and validation evidence remain. The receipt is
 `Saved/Diagnostics/BodyflipPort20261030/recycled-files.json`. Bin contents still
 use disk space until emptied. This supersedes the earlier blocked cleanup status.
 
+November4 additionally recycled the inactive NativeHost/Intermediate cache
+(about149.4MB), with bin hashes verified. Host binaries, packaging dependencies,
+source and validation evidence remain; no junction traversal/user process change.
+Receipt: `Saved/StorageCleanup20261104/`.
+
 `UProphecyBodyflipLibrary` provides these Blueprint-callable operations:
 
 - **Start Bodyflip** (`StartBodyflipWithOptions`) takes Agent and typed Settings.
@@ -718,3 +723,16 @@ Private retained layout and reflected API additions require a normal build.
 Coordinate it with the concurrent Foot IK work, preserve the user's editor/Play
 session, and follow ProjectJournal's save/restart procedure. Do not use Live
 Coding for this port.
+
+## 2026-11-24 — smooth attack in-betweens (lab only, Unreal not repackaged)
+
+Attack clips (30 fps) are now played between frames on a spline: `core.js` `localAt` / `clipAt` (each joint's local rotation and
+offset on a Catmull-Rom through frames i-1..i+2), used by `sample()`, `jump-attack.js` `at()`, `attack-aim.js` (hit pose) and the
+app's attack view. The per-frame slerp turned sharply at every whole frame (slashRD's sword tip: corners up to 95-110 deg, now 9).
+Keys unchanged. The vanilla hit targets were recomputed with the same sampling (stepper `attack_timing.spline_joint`; fractional
+Hits moved 0.5-11.6 cm). MiniLab (Attack 2, the physics Bodyflip tab) matches; `tools/bodyflip/attackcheck.cjs` 0.0000 cm.
+`Content/BodyflipLab` still runs the old blend until `node Tools/Bodyflip/package-runtime.mjs` repackages it (with the other
+runtime modules changed since the last package).
+
+Nov 25: the thrusts (jabL, jabR, pike) keep the frame-to-frame blend on the striking arm, clavicle to hand (core.js `strikeArm`,`r
+used by `localAt` / `clipAt`); every other bone and attack keeps the spline. MiniLab (Attack 2, physics) and the stepper hit-target sampler match.

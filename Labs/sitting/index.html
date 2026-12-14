@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitting Lab</title>
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#2c3038; --text:#e6e8eb; --dim:#9aa1ab; --accent:#e0b44c; --run:#4caf7d; --stop:#d9534f; --play:#8a63c7; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; }
+  #bar { position:absolute; inset:0 0 auto 0; display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; background:var(--panel); border-bottom:1px solid var(--line); z-index:2; }
+  button, select { font:inherit; color:var(--text); background:#272b33; border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button:hover, select:hover { border-color:#4a505c; }
+  label.tog { display:flex; align-items:center; gap:4px; color:var(--dim); cursor:pointer; user-select:none; padding:0 4px; }
+  label.tog input { margin:0; }
+  #title { font-weight:600; margin-right:6px; }
+  #mode { font-weight:600; padding:4px 10px; border-radius:6px; border:1px solid var(--run); color:var(--run); background:#13301f; }
+  #mode.play { border-color:var(--play); color:#d6b8ff; background:#2a1d3a; }
+  #view { position:absolute; inset:46px 0 0 0; user-select:none; -webkit-user-select:none; }
+  canvas#gl { display:block; width:100%; height:100%; outline:none; touch-action:none; user-select:none; -webkit-user-drag:none; }
+  #hud { position:absolute; left:10px; top:56px; pointer-events:none; font:12px/1.35 ui-monospace, Consolas, monospace; text-shadow:0 1px 2px #000; white-space:pre; }
+  #opts { position:absolute; top:46px; right:0; bottom:0; width:260px; overflow:auto; background:#1d2026f5; border-left:1px solid var(--line); padding:10px 12px; z-index:6; font-size:12px; display:none; box-shadow:-6px 0 18px #0006; }
+  #opts.open { display:block; }
+  #optsBtn { position:absolute; top:56px; right:10px; z-index:5; background:#272b33e6; }
+  #optsClose { position:absolute; top:6px; right:8px; padding:0 7px; line-height:20px; font-size:14px; background:transparent; border-color:transparent; color:var(--dim); }
+  #optsClose:hover { color:var(--text); border-color:var(--line); }
+  #opts select { width:100%; margin-top:2px; }
+  #opts h3 { margin:12px 0 6px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); font-weight:600; }
+  #opts h3:first-child { margin-top:0; }
+  #opts .row { display:flex; align-items:center; gap:6px; margin:5px 0; }
+  #opts .row > span:first-child { flex:1; }
+  #opts .pill { padding:1px 7px; border-radius:9px; border:1px solid var(--line); color:var(--dim); }
+  #opts .pill.on { color:#9be3b4; border-color:#2f7a4b; background:#163522; }
+  #opts kbd { font:11px ui-monospace, Consolas, monospace; color:var(--dim); border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+  #opts input[type=range] { width:100%; margin:4px 0 0; }
+  #opts .scale { display:flex; justify-content:space-between; color:var(--dim); font-size:11px; }
+  #opts .keys { color:var(--dim); line-height:1.6; }
+  #opts .keys b { color:var(--text); font-weight:500; }
+  #msg { margin-top:12px; min-height:16px; color:#ffd38a; }
+  #rbar { position:absolute; left:0; right:0; bottom:0; z-index:4; display:none; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:8px 10px; background:#1d2026f2; border-top:1px solid var(--line); }
+  #rtrack { position:relative; order:-1; flex:1 0 100%; height:30px; cursor:pointer; user-select:none; }
+  #rtrack canvas { width:100%; height:100%; display:block; }
+  #rinfo { font-variant-numeric:tabular-nums; color:var(--dim); flex:1; min-width:150px; text-align:right; font-size:12px; }
+  #send { color:#ffd38a; border-color:#7a6a32; background:#2d2a1b; }
+  #note { display:none; font:inherit; color:var(--text); background:#20242b; border:1px solid var(--accent); border-radius:4px; padding:4px 6px; width:320px; max-width:60vw; }
+  body.replay #rbar { display:flex; }
+  #rbar.naming #note { display:inline-block; }
+  #editBtn.on { border-color:var(--accent); color:var(--accent); background:#2d2a1b; }
+  #editReset { display:none; }
+  body.editing #editReset { display:inline-block; }
+  #editHint { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:3; display:none; pointer-events:none; padding:5px 10px; border-radius:6px; background:#1d2026e6; border:1px solid #7a6a32; color:#ffd38a; font-size:12px; max-width:90vw; text-align:center; }
+  body.replay #editHint { bottom:96px; }
+  #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--dim); background:var(--bg); z-index:9; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span id="title">MiniLab</span>
+  <span id="mode">LIVE</span>
+  <select id="speed" title="Simulation speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option><option value="0.1">0.1×</option></select>
+  <button id="reset" title="Back to the start (R)">Reset</button>
+  <button id="editBtn" title="Edit the seated pose: while sitting, drag the yellow handles (hands, knees, feet, hips, chest). The sit-down then ends on your pose; kept in this browser.">✎ Edit pose</button>
+  <button id="editReset" title="Back to the default seated pose (it glides back)">Reset pose</button>
+</div>
+<div id="view"><canvas id="gl" tabindex="0"></canvas></div>
+<div id="hud"></div>
+<div id="editHint"></div>
+<button id="optsBtn" title="Options (click outside the panel to close it)">⚙ Options</button>
+<div id="opts">
+  <button id="optsClose" title="Close">✕</button>
+  <h3>Display</h3>
+  <select id="display" title="What draws the character: the physics asset's colliders, or a skinned mesh driven by the NN bones">
+    <option value="colliders">Colliders</option><option value="uefn">UEFN mannequin (skinned)</option><option value="boss">Boss (skinned)</option>
+  </select>
+  <h3>Simulation</h3>
+  <div class="row" title="The game's physical character (Jolt, the game's physics asset) following the kinematic pose"><span>Sim mode</span><span id="simState" class="pill">off</span><kbd>Tab</kbd></div>
+  <label for="magMode" title="The game's Set Magnetization Mode: 1 = absolute world targets, 0 = each body follows its target relative to its physical parent; between: blended">Magnetization mode <output id="magOut">1.00</output></label>
+  <input id="magMode" type="range" min="0" max="1" step="0.01" value="1">
+  <div class="scale"><span>0 local (parent)</span><span>1 absolute (world)</span></div>
+  <div class="row"><span>Kinematic target</span><span id="tgtState" class="pill on">shown</span><kbd>H</kbd></div>
+  <div class="row"><span>Physics</span><span id="simCost">not loaded</span></div>
+  <h3>Character</h3>
+  <div class="row"><span>Sword</span><span id="swordState" class="pill">away</span><kbd>Right Ctrl</kbd></div>
+  <h3>Keys</h3>
+  <div class="keys"><b>Z Q S D</b> move (camera relative) · <b>Shift</b> run<br><b>Tab</b> sim mode · <b>H</b> kinematic target<br><b>Right Ctrl</b> sword · <b>R</b> reset<br><b>Space</b> sit / unsit · <b>Enter</b> move the chair (live)<br><b>←</b> replay (hold: rewind) · <b>→</b> forward<br><b>Space</b> play the clip · <b>[ ]</b> clip start / end<br><b>&lt;</b> or <b>Esc</b> back to live<br>drag: orbit · wheel: zoom</div>
+  <div id="msg"></div>
+</div>
+<div id="rbar">
+  <div id="rtrack" title="Click / drag: go to a moment · yellow handles: clip start / end"><canvas id="rcanvas"></canvas></div>
+  <button id="rback" title="One step back (←)">◀</button>
+  <button id="rplay" title="Play / pause (Space)">▶ Play</button>
+  <button id="rfwd" title="One step forward (→)">▶|</button>
+  <button id="rlive" title="Back to live (&lt; or Esc)">Live</button>
+  <button id="rin" title="Clip start here ([)">[ Start</button>
+  <button id="rout" title="Clip end here (])">End ]</button>
+  <input id="note" placeholder="what should Claude look at? (Enter: send · Esc: cancel)" maxlength="400">
+  <button id="send" title="Save the clip (start…end, or the last 10 s) with a note for Claude (the lab server stores it; see journal/MAIN.md)">Send to Claude</button>
+  <span id="rinfo"></span>
+</div>
+<div id="loading">loading the NN…</div>
+<script src="three.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

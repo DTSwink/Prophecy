@@ -1,0 +1,5 @@
+{"kind":"sleep_fighters","mode":1,"asleep":46,"of":46,"fnv64":"b1e3fbc5eec00bbf"}
+{"kind":"sleep_apart","mode":0,"fighters_asleep":46,"outsiders_asleep":69,"of":69,"fighters":"7048e2f88fc93c02","outsiders":"354f6694b99f15b0"}
+{"kind":"sleep_apart","mode":1,"fighters_asleep":46,"outsiders_asleep":46,"of":69,"fighters":"3a4ff11ce78e6744","outsiders":"c96de0ca923c7302"}
+{"kind":"late_activation","mode":1,"outsider":false,"drop":1.205,"active_after":2,"fnv64":"b7679124cd0e2518"}
+{"kind":"late_activation","mode":1,"outsider":false,"drop":1.215,"active_after":2,"fnv64":"c974c05636ae8480"}

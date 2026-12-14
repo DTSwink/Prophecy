@@ -24,9 +24,10 @@ New-Item -ItemType Directory -Force -Path $binary,$pluginBinary | Out-Null
 Copy-Item -LiteralPath (Join-Path $projectRoot 'Plugins/ProphecyJolt/ProphecyJolt.uplugin') -Destination $pluginRoot
 $sourcePlugin=Join-Path $pluginRoot 'Source'
 if(!(Test-Path -LiteralPath $sourcePlugin)){New-Item -ItemType Junction -Path $sourcePlugin -Target (Join-Path $projectRoot 'Plugins/ProphecyJolt/Source') | Out-Null}
-foreach($name in @('GameAnimationSample3','ProphecyEditor','ProphecyFootIKMath')){
-    $source=Join-Path $projectRoot "Binaries/Win64/UnrealEditor-$name.dll"
-    if(Test-Path -LiteralPath $source){Copy-Item -LiteralPath $source -Destination $binary -Force}
+$projectModules=([IO.File]::ReadAllText((Join-Path $projectRoot 'Binaries/Win64/UnrealEditor.modules'))|ConvertFrom-Json)
+foreach($moduleEntry in $projectModules.Modules.PSObject.Properties){
+    $source=Join-Path $projectRoot "Binaries/Win64/$($moduleEntry.Value)"
+    Copy-Item -LiteralPath $source -Destination $binary -Force
 }
 Get-ChildItem -LiteralPath (Join-Path $projectRoot 'Plugins/ProphecyJolt/Binaries/Win64') -Filter '*.dll' -File | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $pluginBinary -Force
@@ -56,6 +57,6 @@ if($Link){
     $receipt | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $testRoot 'link-receipt.json') -Encoding utf8
 }
 $buildId=([IO.File]::ReadAllText((Join-Path $engineRoot 'Binaries/Win64/UnrealEditor.modules'))|ConvertFrom-Json).BuildId
-@{BuildId=$buildId;Modules=@{GameAnimationSample3='UnrealEditor-GameAnimationSample3.dll';ProphecyEditor='UnrealEditor-ProphecyEditor.dll';ProphecyFootIKMath='UnrealEditor-ProphecyFootIKMath.dll'}} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $binary 'UnrealEditor.modules') -Encoding utf8
+@{BuildId=$buildId;Modules=$projectModules.Modules} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $binary 'UnrealEditor.modules') -Encoding utf8
 @{BuildId=$buildId;Modules=@{ProphecyJolt='UnrealEditor-ProphecyJolt.dll';ProphecyJoltEditor='UnrealEditor-ProphecyJoltEditor.dll'}} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $pluginBinary 'UnrealEditor.modules') -Encoding utf8
 Write-Output $testRoot

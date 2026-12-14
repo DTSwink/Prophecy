@@ -73,8 +73,8 @@ def connect():
     return info['connection']
 
 def ssh(command, timeout=45):
-    result=subprocess.run(rp.ssh_base(state()['connection'])+['bash','-lc',shlex.quote(command)],
-                          timeout=timeout,capture_output=True,encoding='utf-8',errors='replace')
+    result=subprocess.run(rp.ssh_base(state()['connection'])+['bash','-c',shlex.quote(command)],
+                          stdin=subprocess.DEVNULL,timeout=timeout,capture_output=True,encoding='utf-8',errors='replace')
     if result.returncode:
         raise RuntimeError(f'Remote exit {result.returncode}: '+result.stdout[-2000:]+result.stderr[-2000:])
     return result.stdout

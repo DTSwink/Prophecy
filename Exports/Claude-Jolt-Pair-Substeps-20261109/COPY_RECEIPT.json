@@ -1,0 +1,1304 @@
+{
+  "copies": [
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Tools\\Jolt\\PairSubstepLab\\CLAUDE_START_HERE.md",
+      "destination": "START_HERE.md",
+      "files": 1,
+      "bytes": 10013
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Exports\\JoltPairSubsteps20261109",
+      "destination": "Candidate",
+      "files": 655,
+      "bytes": 6636972
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\JoltMigration\\Upstream\\Jolt",
+      "destination": "BaselineSource/Jolt",
+      "files": 559,
+      "bytes": 4638376
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\JoltMigration\\Upstream\\Build",
+      "destination": "BaselineSource/Build",
+      "files": 53,
+      "bytes": 241909
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\JoltMigration\\Upstream\\LICENSE",
+      "destination": "BaselineSource/LICENSE",
+      "files": 1,
+      "bytes": 1059
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\JoltMigration\\Install\\Development",
+      "destination": "BaselineInstall",
+      "files": 334,
+      "bytes": 15817021
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Tools\\Jolt\\PairSubstepLab",
+      "destination": "ToolsSnapshot",
+      "files": 12,
+      "bytes": 76172
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build.log",
+      "destination": "ExperimentHistory/build.log",
+      "files": 1,
+      "bytes": 6670
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build10.log",
+      "destination": "ExperimentHistory/build10.log",
+      "files": 1,
+      "bytes": 365
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build11.log",
+      "destination": "ExperimentHistory/build11.log",
+      "files": 1,
+      "bytes": 345
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build12.log",
+      "destination": "ExperimentHistory/build12.log",
+      "files": 1,
+      "bytes": 2786
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build2.log",
+      "destination": "ExperimentHistory/build2.log",
+      "files": 1,
+      "bytes": 377
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build3.log",
+      "destination": "ExperimentHistory/build3.log",
+      "files": 1,
+      "bytes": 365
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build4.log",
+      "destination": "ExperimentHistory/build4.log",
+      "files": 1,
+      "bytes": 6266
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build5.log",
+      "destination": "ExperimentHistory/build5.log",
+      "files": 1,
+      "bytes": 345
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build6.log",
+      "destination": "ExperimentHistory/build6.log",
+      "files": 1,
+      "bytes": 723
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build7.log",
+      "destination": "ExperimentHistory/build7.log",
+      "files": 1,
+      "bytes": 354
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build8.log",
+      "destination": "ExperimentHistory/build8.log",
+      "files": 1,
+      "bytes": 345
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\build9.log",
+      "destination": "ExperimentHistory/build9.log",
+      "files": 1,
+      "bytes": 723
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\bundle-configure.log",
+      "destination": "ExperimentHistory/bundle-configure.log",
+      "files": 1,
+      "bytes": 723
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-accepted.err",
+      "destination": "ExperimentHistory/crowd-accepted.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-accepted.jsonl",
+      "destination": "ExperimentHistory/crowd-accepted.jsonl",
+      "files": 1,
+      "bytes": 1160
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-cache-pclass.err",
+      "destination": "ExperimentHistory/crowd-cache-pclass.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-cache-pclass.jsonl",
+      "destination": "ExperimentHistory/crowd-cache-pclass.jsonl",
+      "files": 1,
+      "bytes": 1165
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-final-pclass.err",
+      "destination": "ExperimentHistory/crowd-final-pclass.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-final-pclass.jsonl",
+      "destination": "ExperimentHistory/crowd-final-pclass.jsonl",
+      "files": 1,
+      "bytes": 1165
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-final-single.err",
+      "destination": "ExperimentHistory/crowd-final-single.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-final-single.jsonl",
+      "destination": "ExperimentHistory/crowd-final-single.jsonl",
+      "files": 1,
+      "bytes": 1168
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-sparse-pclass.err",
+      "destination": "ExperimentHistory/crowd-sparse-pclass.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd-sparse-pclass.jsonl",
+      "destination": "ExperimentHistory/crowd-sparse-pclass.jsonl",
+      "files": 1,
+      "bytes": 1164
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd.err",
+      "destination": "ExperimentHistory/crowd.err",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\crowd.jsonl",
+      "destination": "ExperimentHistory/crowd.jsonl",
+      "files": 1,
+      "bytes": 1168
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts-accepted.err",
+      "destination": "ExperimentHistory/impacts-accepted.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts-accepted.jsonl",
+      "destination": "ExperimentHistory/impacts-accepted.jsonl",
+      "files": 1,
+      "bytes": 6388
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts-boundary60.err",
+      "destination": "ExperimentHistory/impacts-boundary60.err",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts-boundary60.jsonl",
+      "destination": "ExperimentHistory/impacts-boundary60.jsonl",
+      "files": 1,
+      "bytes": 6362
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts-final.err",
+      "destination": "ExperimentHistory/impacts-final.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts-final.jsonl",
+      "destination": "ExperimentHistory/impacts-final.jsonl",
+      "files": 1,
+      "bytes": 6388
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts.err",
+      "destination": "ExperimentHistory/impacts.err",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\impacts.jsonl",
+      "destination": "ExperimentHistory/impacts.jsonl",
+      "files": 1,
+      "bytes": 6423
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction-accepted.err",
+      "destination": "ExperimentHistory/interaction-accepted.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction-accepted.jsonl",
+      "destination": "ExperimentHistory/interaction-accepted.jsonl",
+      "files": 1,
+      "bytes": 2338
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction-final.err",
+      "destination": "ExperimentHistory/interaction-final.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction-final.jsonl",
+      "destination": "ExperimentHistory/interaction-final.jsonl",
+      "files": 1,
+      "bytes": 1768
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction-sparse.err",
+      "destination": "ExperimentHistory/interaction-sparse.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction-sparse.jsonl",
+      "destination": "ExperimentHistory/interaction-sparse.jsonl",
+      "files": 1,
+      "bytes": 1021
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction.err",
+      "destination": "ExperimentHistory/interaction.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\interaction.jsonl",
+      "destination": "ExperimentHistory/interaction.jsonl",
+      "files": 1,
+      "bytes": 1022
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\reproduced-receipt.json",
+      "destination": "ExperimentHistory/reproduced-receipt.json",
+      "files": 1,
+      "bytes": 1937
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\source-receipt.json",
+      "destination": "ExperimentHistory/source-receipt.json",
+      "files": 1,
+      "bytes": 1964
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\stock-build.log",
+      "destination": "ExperimentHistory/stock-build.log",
+      "files": 1,
+      "bytes": 363
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\stock-configure.log",
+      "destination": "ExperimentHistory/stock-configure.log",
+      "files": 1,
+      "bytes": 628
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\stock-interaction.err",
+      "destination": "ExperimentHistory/stock-interaction.err",
+      "files": 1,
+      "bytes": 79
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\stock-interaction.jsonl",
+      "destination": "ExperimentHistory/stock-interaction.jsonl",
+      "files": 1,
+      "bytes": 472
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\verification.json",
+      "destination": "ExperimentHistory/verification.json",
+      "files": 1,
+      "bytes": 874
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\archive_onestep_20261109.py",
+      "destination": "PriorUnrealBenchmarks/archive_onestep_20261109.py",
+      "files": 1,
+      "bytes": 2001
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\archive_substeps_20261109.py",
+      "destination": "PriorUnrealBenchmarks/archive_substeps_20261109.py",
+      "files": 1,
+      "bytes": 2009
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\OneStepArchiveManifest20261109.json",
+      "destination": "PriorUnrealBenchmarks/OneStepArchiveManifest20261109.json",
+      "files": 1,
+      "bytes": 2209
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\run_onestep_20261109.ps1",
+      "destination": "PriorUnrealBenchmarks/run_onestep_20261109.ps1",
+      "files": 1,
+      "bytes": 1464
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\run_substeps_20261109.ps1",
+      "destination": "PriorUnrealBenchmarks/run_substeps_20261109.ps1",
+      "files": 1,
+      "bytes": 1482
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\run_substeps_pclass_20261109.ps1",
+      "destination": "PriorUnrealBenchmarks/run_substeps_pclass_20261109.ps1",
+      "files": 1,
+      "bytes": 1508
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PA_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PA_20261109.json.gz",
+      "files": 1,
+      "bytes": 19016205
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PA_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PA_20261109.log",
+      "files": 1,
+      "bytes": 119328
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PA_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PA_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PA_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PA_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PA_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PA_20261109.summary.json",
+      "files": 1,
+      "bytes": 5326
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PF_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PF_20261109.json.gz",
+      "files": 1,
+      "bytes": 19013583
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PF_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PF_20261109.log",
+      "files": 1,
+      "bytes": 118902
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PF_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PF_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PF_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PF_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PF_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_PF_20261109.summary.json",
+      "files": 1,
+      "bytes": 5289
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_U_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_U_20261109.json.gz",
+      "files": 1,
+      "bytes": 19014395
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_U_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_U_20261109.log",
+      "files": 1,
+      "bytes": 118283
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_U_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_U_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_U_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_U_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_U_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_U_20261109.summary.json",
+      "files": 1,
+      "bytes": 1964
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_W_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_W_20261109.json.gz",
+      "files": 1,
+      "bytes": 19011583
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_W_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_W_20261109.log",
+      "files": 1,
+      "bytes": 118568
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_W_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_W_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_W_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_W_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_W_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_W_20261109.summary.json",
+      "files": 1,
+      "bytes": 1961
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_X_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_X_20261109.json.gz",
+      "files": 1,
+      "bytes": 19009145
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_X_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_X_20261109.log",
+      "files": 1,
+      "bytes": 119054
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_X_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_X_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_X_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_X_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_X_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps1_contact100_X_20261109.summary.json",
+      "files": 1,
+      "bytes": 1955
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_A_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_A_20261109.json.gz",
+      "files": 1,
+      "bytes": 2504
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_A_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_A_20261109.log",
+      "files": 1,
+      "bytes": 108003
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_A_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_A_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_A_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_A_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_B_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_B_20261109.json.gz",
+      "files": 1,
+      "bytes": 2499
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_B_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_B_20261109.log",
+      "files": 1,
+      "bytes": 97949
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_B_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_B_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_B_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_B_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_C_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_C_20261109.json.gz",
+      "files": 1,
+      "bytes": 2507
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_C_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_C_20261109.log",
+      "files": 1,
+      "bytes": 99491
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_C_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_C_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_C_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_C_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_D_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_D_20261109.log",
+      "files": 1,
+      "bytes": 128707
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_D_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_D_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_D_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_D_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_E_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_E_20261109.json.gz",
+      "files": 1,
+      "bytes": 23552
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_E_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_E_20261109.log",
+      "files": 1,
+      "bytes": 117543
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_E_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_E_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_E_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_E_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_F_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_F_20261109.json.gz",
+      "files": 1,
+      "bytes": 23558
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_F_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_F_20261109.log",
+      "files": 1,
+      "bytes": 121274
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_F_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_F_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_F_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_F_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_G_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_G_20261109.json.gz",
+      "files": 1,
+      "bytes": 23558
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_G_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_G_20261109.log",
+      "files": 1,
+      "bytes": 118140
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_G_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_G_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_G_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_G_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_H_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_H_20261109.json.gz",
+      "files": 1,
+      "bytes": 23558
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_H_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_H_20261109.log",
+      "files": 1,
+      "bytes": 119950
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_H_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_H_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_H_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_H_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_I_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_I_20261109.json.gz",
+      "files": 1,
+      "bytes": 19048894
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_I_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_I_20261109.log",
+      "files": 1,
+      "bytes": 122958
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_I_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_I_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_I_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_I_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_O_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_O_20261109.json.gz",
+      "files": 1,
+      "bytes": 19001555
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_O_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_O_20261109.log",
+      "files": 1,
+      "bytes": 121514
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_O_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_O_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_O_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_O_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_O_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_O_20261109.summary.json",
+      "files": 1,
+      "bytes": 1950
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PB_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PB_20261109.json.gz",
+      "files": 1,
+      "bytes": 18994993
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PB_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PB_20261109.log",
+      "files": 1,
+      "bytes": 118873
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PB_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PB_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PB_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PB_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PB_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PB_20261109.summary.json",
+      "files": 1,
+      "bytes": 5326
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PE_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PE_20261109.json.gz",
+      "files": 1,
+      "bytes": 18999111
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PE_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PE_20261109.log",
+      "files": 1,
+      "bytes": 118695
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PE_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PE_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PE_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PE_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_PE_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_PE_20261109.summary.json",
+      "files": 1,
+      "bytes": 5326
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_R_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_R_20261109.json.gz",
+      "files": 1,
+      "bytes": 19005844
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_R_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_R_20261109.log",
+      "files": 1,
+      "bytes": 118015
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_R_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_R_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_R_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_R_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_R_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_R_20261109.summary.json",
+      "files": 1,
+      "bytes": 1960
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_S_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_S_20261109.json.gz",
+      "files": 1,
+      "bytes": 19014318
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_S_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_S_20261109.log",
+      "files": 1,
+      "bytes": 118440
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_S_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_S_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_S_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_S_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_S_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_S_20261109.summary.json",
+      "files": 1,
+      "bytes": 1966
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_V_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_V_20261109.json.gz",
+      "files": 1,
+      "bytes": 18996521
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_V_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_V_20261109.log",
+      "files": 1,
+      "bytes": 118738
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_V_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_V_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_V_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_V_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_V_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps2_contact100_V_20261109.summary.json",
+      "files": 1,
+      "bytes": 1956
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_P_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_P_20261109.json.gz",
+      "files": 1,
+      "bytes": 19086596
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_P_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_P_20261109.log",
+      "files": 1,
+      "bytes": 118359
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_P_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_P_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_P_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_P_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_P_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_P_20261109.summary.json",
+      "files": 1,
+      "bytes": 1961
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PC_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PC_20261109.json.gz",
+      "files": 1,
+      "bytes": 19076609
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PC_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PC_20261109.log",
+      "files": 1,
+      "bytes": 118254
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PC_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PC_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PC_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PC_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PC_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PC_20261109.summary.json",
+      "files": 1,
+      "bytes": 5331
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PD_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PD_20261109.json.gz",
+      "files": 1,
+      "bytes": 19072420
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PD_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PD_20261109.log",
+      "files": 1,
+      "bytes": 119114
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PD_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PD_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PD_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PD_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_PD_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_PD_20261109.summary.json",
+      "files": 1,
+      "bytes": 5337
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_Q_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_Q_20261109.json.gz",
+      "files": 1,
+      "bytes": 19083915
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_Q_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_Q_20261109.log",
+      "files": 1,
+      "bytes": 118568
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_Q_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_Q_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_Q_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_Q_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_Q_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_Q_20261109.summary.json",
+      "files": 1,
+      "bytes": 1963
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_T_20261109.json.gz",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_T_20261109.json.gz",
+      "files": 1,
+      "bytes": 19084327
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_T_20261109.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_T_20261109.log",
+      "files": 1,
+      "bytes": 117638
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_T_20261109.stderr.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_T_20261109.stderr.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_T_20261109.stdout.log",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_T_20261109.stdout.log",
+      "files": 1,
+      "bytes": 0
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_T_20261109.summary.json",
+      "destination": "PriorUnrealBenchmarks/substeps4_contact100_T_20261109.summary.json",
+      "files": 1,
+      "bytes": 1965
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\SubstepsArchiveManifest20261109.json",
+      "destination": "PriorUnrealBenchmarks/SubstepsArchiveManifest20261109.json",
+      "files": 1,
+      "bytes": 3032
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\SubstepsComparison20261109.json",
+      "destination": "PriorUnrealBenchmarks/SubstepsComparison20261109.json",
+      "files": 1,
+      "bytes": 9242
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\SubstepsPClassComparison20261109.json",
+      "destination": "PriorUnrealBenchmarks/SubstepsPClassComparison20261109.json",
+      "files": 1,
+      "bytes": 30859
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\AGENTS.md",
+      "destination": "ProjectContext/AGENTS.md",
+      "files": 1,
+      "bytes": 1350
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Docs\\JoltCollisionSubsteps.md",
+      "destination": "ProjectContext/Docs/JoltCollisionSubsteps.md",
+      "files": 1,
+      "bytes": 5814
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Docs\\JoltPairSubsteps.md",
+      "destination": "ProjectContext/Docs/JoltPairSubsteps.md",
+      "files": 1,
+      "bytes": 2993
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Docs\\JoltSubstepPerformance20261109.md",
+      "destination": "ProjectContext/Docs/JoltSubstepPerformance20261109.md",
+      "files": 1,
+      "bytes": 9846
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Plugins\\ProphecyJolt\\Source\\ProphecyJolt\\Private\\ProphecyJoltWorldSubsystem.cpp",
+      "destination": "ProjectContext/Plugins/ProphecyJolt/Source/ProphecyJolt/Private/ProphecyJoltWorldSubsystem.cpp",
+      "files": 1,
+      "bytes": 267300
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Plugins\\ProphecyJolt\\Source\\ProphecyJolt\\Public\\ProphecyJoltWorldSubsystem.h",
+      "destination": "ProjectContext/Plugins/ProphecyJolt/Source/ProphecyJolt/Public/ProphecyJoltWorldSubsystem.h",
+      "files": 1,
+      "bytes": 32578
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\ProjectJournal.md",
+      "destination": "ProjectContext/ProjectJournal.md",
+      "files": 1,
+      "bytes": 547700
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyAgentJolt.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyAgentJolt.cpp",
+      "files": 1,
+      "bytes": 17405
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyJoltBlueprintLibrary.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyJoltBlueprintLibrary.cpp",
+      "files": 1,
+      "bytes": 4465
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyJoltCharacterWorldSubsystem.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyJoltCharacterWorldSubsystem.cpp",
+      "files": 1,
+      "bytes": 28760
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyJoltDefaultPhysics.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyJoltDefaultPhysics.cpp",
+      "files": 1,
+      "bytes": 1834
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyJoltStepTiming.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyJoltStepTiming.h",
+      "files": 1,
+      "bytes": 1374
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmark.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmark.cpp",
+      "files": 1,
+      "bytes": 52916
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmarkJolt.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmarkJolt.cpp",
+      "files": 1,
+      "bytes": 12141
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmarkLiveJolt.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmarkLiveJolt.cpp",
+      "files": 1,
+      "bytes": 35759
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmarkManual.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmarkManual.cpp",
+      "files": 1,
+      "bytes": 34190
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmarkManualCrowd.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmarkManualCrowd.cpp",
+      "files": 1,
+      "bytes": 18148
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmarkMultiJolt.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmarkMultiJolt.cpp",
+      "files": 1,
+      "bytes": 77874
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmarkNNJolt.cpp",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmarkNNJolt.cpp",
+      "files": 1,
+      "bytes": 33218
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Private\\ProphecyPhysicsBenchmarkRigAudit.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Private/ProphecyPhysicsBenchmarkRigAudit.h",
+      "files": 1,
+      "bytes": 6543
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltBlueprintLibrary.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltBlueprintLibrary.h",
+      "files": 1,
+      "bytes": 2059
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltBodyComponent.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltBodyComponent.h",
+      "files": 1,
+      "bytes": 5586
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltCharacterComponent.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltCharacterComponent.h",
+      "files": 1,
+      "bytes": 7676
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltCharacterWorldSubsystem.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltCharacterWorldSubsystem.h",
+      "files": 1,
+      "bytes": 7208
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltFightSetup.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltFightSetup.h",
+      "files": 1,
+      "bytes": 1441
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltPose.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltPose.h",
+      "files": 1,
+      "bytes": 3565
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltPoseAnimInstance.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltPoseAnimInstance.h",
+      "files": 1,
+      "bytes": 2365
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltSceneCollisionComponent.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltSceneCollisionComponent.h",
+      "files": 1,
+      "bytes": 3642
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltSkeletalPropComponent.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltSkeletalPropComponent.h",
+      "files": 1,
+      "bytes": 2931
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltStandardPhysicsLibrary.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltStandardPhysicsLibrary.h",
+      "files": 1,
+      "bytes": 6241
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltStaticMeshLibrary.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltStaticMeshLibrary.h",
+      "files": 1,
+      "bytes": 1488
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyJoltStepClient.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyJoltStepClient.h",
+      "files": 1,
+      "bytes": 1518
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Source\\GameAnimationSample3\\Public\\ProphecyPhysicsBenchmark.h",
+      "destination": "ProjectContext/Source/GameAnimationSample3/Public/ProphecyPhysicsBenchmark.h",
+      "files": 1,
+      "bytes": 3875
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Tools\\Jolt\\BuildJolt.ps1",
+      "destination": "ProjectContext/Tools/Jolt/BuildJolt.ps1",
+      "files": 1,
+      "bytes": 9713
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Tools\\Jolt\\CompareSubstepPerformance.py",
+      "destination": "ProjectContext/Tools/Jolt/CompareSubstepPerformance.py",
+      "files": 1,
+      "bytes": 4527
+    },
+    {
+      "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Tools\\NN\\RunSterilePhysicsBenchmark.ps1",
+      "destination": "ProjectContext/Tools/NN/RunSterilePhysicsBenchmark.ps1",
+      "files": 1,
+      "bytes": 9741
+    }
+  ],
+  "missing_optional_context": [],
+  "baseline_seven_input_hashes_verified": true,
+  "all_copies_verified_against_source_sha256": true,
+  "excluded": [
+    "training and checkpoints",
+    "cloud credentials",
+    "Unreal assets",
+    "build caches",
+    "unarchived intermediate source revisions"
+  ]
+}

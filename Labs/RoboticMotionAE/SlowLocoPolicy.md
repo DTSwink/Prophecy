@@ -1,5 +1,882 @@
 # Slow loco policy — November 1, ten motions with signed limp-idle commands
 
+**November 14 checkpoint export and storage cleanup COMPLETE.** User requested latest getup/loco/slowloco locally plus removal of intermediates and replay junk. Export folder Checkpoints/training_latest_20261114 contains verified full archives: loco342540 SHA9f26054f0cab4d89b615f599223e507b1fac39d8d56cb223789d706c4c7b77f5;getup170713 SHA7b4f38f990c9d4559e2a720c4cf83e71a8976efbe0e3b34c9075dd58183aba46;slowloco80843_final SHA14ce4862fb79664afb24d44c5f4429433629bebb862a652bdd2e0d0c43ebbf56. Local SHA/ZIP plus independent S3 readback verified before deletion. Removed557 intermediate persistent checkpoint archives (26,164,553,146bytes) from named loco/getup/slowloco runs datedNovember9 onward, preserving each run's first/latest/final saves and all three exports. All deleted keys confirmed absent; latest objects remain. Removed168 scoped local old replay/history and intermediate files (672,900,322bytes), retaining latest replay per run and current raw replays. TensorBoard logs retained (small); unrelated UE policies/assets/training branches untouched. C free13.81GB at completion (other activity may explain increase beyond our deletions). Shared pod2i1cmh4n0jj0hi providerEXITED and SSHrefused; no retained disk cleanup/restart attempted. Latest verified persistent saves may lag unverified inaccessible disk writes. The sole running provider pod is unrelated horse-dd-graft; untouched. Prior LIVE entries are historical. Evidence Saved/TrainingBackups/20261114/{persistent-delete-plan,persistent-cleanup-complete,local-delete-plan,local-cleanup-complete,verification}.json.
+
+**November 11 calibrated perturbed+ pose cost LIVE and VERIFIED.** Run `20261111_000725_uefn_slowloco_physics60gamecap_posecost_2048`, PID47200, existing RTX4000Ada podd8zccivcc5kit1. Latest78801_final preserved locally and in persistent storage (SHA013a2f33d2d71cba0b0081caafb89b4d2769a098dc0279ccebeba360617a2164); optimizer/normalizer restored. Advanced78832, measured18,162transitions/s after initial replay (warm preflight19,439; previous run~19k). New78802 checkpoint independently readback-verified; until-stopped control restored, setup lease released, exit/idle guards retained. Shared loco/getup untouched; no schedules or new allocation.
+
+Active only on rotation+/perturbed+ rows. Additional mean squared body-position excess beyond10cm and geodesic body-orientation excess beyond25degrees, same aligned targets/disabled-body exclusions as existing MSE. Costs are SUBTRACTED DIRECTLY from reward, outside the unchanged reciprocal tracking reward. Raw P and R weighted271.4090372721 and21.2698872884; displayed contributions .75*[P,R]/(53.7391108614+P+R). Fixed calibration, no dynamic batch weight tuning. Combined maximum.75/tick, approximately.5 in the screenshot's settled pose. Existing100/500failure costs andgamma.99 give no escape advantage from this bounded added cost alone: worst infinite discounted added cost75<100-1. No new time/success penalty, no altered MSE velocity weights/phase/sampling/physics/terminations. Original body loss metrics remain original reciprocal inputs; separate reward_cost/perturbed_plus_pose_{position,rotation,total} TB tags represent the new direct costs.
+
+Full2048 two-discarded-update validation131072transitions passed, critic TD targets explicitly verified to include cost (mean reductions1.016/.798, maxima8.928/8.911), normal rows exactlyzero, numerical health/normalization/optimizer restoration and actual config migration pass. Independent production replay verifies geometric costs, rewards and retained velocityMSE weights for8rows. HTTP8021 currentstep78802 has per-frame pose_position_direct and pose_rotation_direct; ordinary rows showzero. Local replay converter excludes those columns from reciprocal sum and subtracts separately, so recorded rewards remain independently checkable. Dashboard whitelist extended for the three new tags; only slow-loco observers restarted to pick it up. TB8035 live. First production episodes are verification only, not evidence of successful relearning yet.
+
+Evidence: `Saved/MimicKitSlowLoco/pose-direct-20261111/{calibration,spec,checkpoint,gpu-tests,validation-summary,replay-verified,local-replay-verified,source-changes}.json`; sourceSHA267f6454820edc45892a337874c97e35d9b7a0ef9d2141eff4abaad15d659590. Helpers under Labs/RoboticMotionAE: slow_pose_direct.py, calibrate_slow_pose_direct.py, prepare_slow_pose_direct.py, resume_slow_pose_direct.py, test_slow_pose_direct_remote.py, verify_slow_pose_direct.py. Exact deployed pipeline is package/source archive; generic older pipeline copies must not overwrite it.
+
+**November 11 calibrated direct pose cost launched; production verification pending.** New run20261111_000725_uefn_slowloco_physics60gamecap_posecost_2048, trainer47200/exitguard47201 on existingd8zccivcc5kit1. Latest78801_final safely retained locally and independently in persistent storage. Full2048 validation passed131072transitions and two discarded PPO updates; critic return target reduction directly verified mean1.016/.798 and max8.928/8.911 from new rewards, normal rows zero directcost, all bounds/existing failure behavior/phase behavior intact. Warm secondupdate3.371s (~19.44ktransitions/s), finite criticloss376/416. Actual launcher migration and optimizer/normalizer restoration pass. Viewer conversion fixture verifies both new per-frame terms and exact reward. SourceSHA267f6454820edc45892a337874c97e35d9b7a0ef9d2141eff4abaad15d659590. Awaiting advancing production steps, new persistent backup and actual exported replay before releasing setup lease. Other runs remain untouched.
+
+**November 11 calibrated direct pose cost — validation/restart underway.** User authorized calibrating additional perturbed+ position/rotation costs (10cm /25degree leeways) to overcome sitting stall. Chosen smooth bounded direct reward subtraction, not added into reciprocal denominator: raw P=mean(enabled*max(norm(position-target)-.10,0)^2)*271.4090373; raw R=mean(enabled*max(geodesic_angle-25deg,0)^2)*21.2698873; separate displayed contributions .75*[P,R]/(53.73911086+P+R). Existing aligned world targets/disabled-body masks retained. Fixed scale calibrated on exact sitting78327 last120ticks, combined cost~.5 there. Maximum combined cost<.75/tick; with gamma.99 total discounted cost<75, below smallest failure penalty100 (even allowing one perfect reward on failure). Existing reward/velocity weights and failure rules unchanged; ordinary rows get zero additional cost.
+
+On recorded sitting states frames31-90 now mean reward-.48169 versus stuck181-300-.49230; closer moving pose is preferred. At tick285 oldreward.0077069 ->new-.4925061;10% pose interpolation reduces directcost.500213->.455987, outweighing complete loss of oldtrackingreward; this is fixed-state calibration, not evidence policy already learns. Exact boundary/mask/quaternion-sign tests passed. Latest78801_final saved locally and persistent-readback verified SHA013a2f33d2d71cba0b0081caafb89b4d2769a098dc0279ccebeba360617a2164. Existing slowGPU retained under setup lease; shared runs untouched. Full2048 two-update reward/critic validation underway. Artifacts Saved/MimicKitSlowLoco/pose-direct-20261111; no production launch claimed yet.
+
+**November 10 sitting-stall diagnosis, read-only; trainer unchanged.** User screenshot step78327 row4 is sitting/vanilla/all motors enabled PLUS rotation+, initialization grounded_random_pose3196 (dropdown truncates the plus suffix). Exact frozen-policy checkpoint78327 locally SHA-verified e209d07f328ed849ec01680986cfef972b4d579411841661f27d08900aeed434; matching raw replay78327 recovered from next checkpoint78496 (own78327 ZIP carries preceding replay). CPU policy reconstruction matches saved next-phase predictions within9.73e-5. At tick285 weighted position81.56668+rotation47.18637, total128.75392, actual reward0.007706895 exactly1/(1+total). All target linear/angular velocities are zero throughout sitting. This is PPO reward shaping, not direct pose-MSE backprop into policy.
+
+Frames31-90 have BETTER mean pose cost123.749 than settled181-300128.807, but higher velocity cost9.395 versus0.001626 yields WORSE mean reward0.00752979 versus0.00770364. Re-evaluating identical recorded states with pre-x10 velocity weights gives0.00797674 versus0.00770373: observed-state preference flips. This is exact reward arithmetic, not a counterfactual trained-policy experiment. First30ticks velocity cost41.376, reward0.0053393; final120ticks mean body speed0.00411m/s. At tick285 a10% pose-error improvement changes reward by only~0.000849; halving error gives~0.01530. Large weighted pose errors flatten reciprocal reward; zero-target x10 velocity cost opposes intermediate recovery movement. Strong supported reward/local-optimum explanation; not proof that every stall has identical cause or any proposed retraining change succeeds.
+
+No disabled-motor bug in this row: all motors enabled, reconstructed settled command RMS0.742rad/s, max2.526rad/s. Normalization clipping0.604% across all entries, only channel144 marginally clipped during settled half (10.17at285); broad clipping not supported as principal cause here. Static target velocities zero, so phase settling alone does not explain this static sitting target. No physics/control/learning settings changed or GPU test added. Live trainer78570 healthy ~19.1ktransitions/s. Audit script Labs/RoboticMotionAE/audit_rotation_sitting.py; evidence Saved/MimicKitSlowLoco/sitting-stall-20261110/audit.json and exact-replay.npz. Investigate reward scaling/recovery velocity tradeoff before simply increasing LR; any actual curriculum/reward change still to be requested.
+
+**November 10 slow-loco rotation curriculum LIVE and VERIFIED.** Run `20261110_224244_uefn_slowloco_physics60gamecap_rotation60_2048`, PID42085, existing RTX4000Ada pod `d8zccivcc5kit1`. Resumed latest77489_final, immutable local/persistent SHA8e222414cf44f2c8ed843599e5b9483af9ea4414fdacbc1f28964cc5a20d6617. Optimizer/normalizer retained; two discarded full2048 validation updates passed131072transitions, followed by production advancing77520. Actual early production throughput17269transitions/s (prior run19368; short preflight warmed18932, not a steady-state guarantee). Persistent new checkpoint77490 independently readback-verified. Until-stopped control restored and setup lease released after live verification. Shared regular loco/getup remain stopped; no other allocation or schedules changed.
+
+Crawl/crawl_idle have ZERO sampling/task entries; library/command indices retained for checkpoint compatibility. Existing adaptive sampler continues on remaining tasks; obsolete task statistics reset at this migration. Its vanilla/perturbed task allocation remains adaptive. Rotation+ allocation targets rounded60% inside each current cohort, rebalancing only resetting rows so existing episodes never change phase mode; transient rounding/reassignment deviation can occur until those rows reset. Limp/limp-idle plus starts rotate whole body about worldZ only. Non-limp plus starts draw8000 baked random-local-pose/full3D-rotation samples (1000PHAT poses x8 axis/angle draws), uniform sphere axis and uniform0..360degree angle. Exact all-collider floor support baked offline; minimum frame0clearance1.881e-6m and actual reset FK verified. Runtime samples bank, applies transform/FK; no per-reset floor solver. Existing local joint velocities retained (disabled zeros retained); existing root velocities rotate consistently with the body. No extra random linear/joint velocities or spin.
+
+Plus rows use prior policy phase prediction for both next input and reference/MSE phase; no new phase supervision. Frozen replay uses its own frozen-policy phase predictions. All historical failure checks bypassed on all remaining slow-loco rows. Sole failure: any non-leg COLLIDER BOTTOM on limps/limp-idles strictly below0.15m from first simulated tick. Non-leg includes pelvis/torso/head/arms/hands, excludes thighs/shins/feet. Existing100vanilla/500disabled failure penalties and10second episode timeouts remain. Physics60Hz/policy30Hz, disabled-motor rules, all linear/angularMSE x10 and remaining costs unchanged.
+
+Independent first eight-row production replay reconstruction verified all four weighted losses/rewards, previous-prediction phase timing, and exact collider-bottom failures; normal rows remain clock-based. Viewer8021 and slowTB8035 HTTP200; current local replay synced. New labels identify rotation+; old target spheres/pelvis-box metadata removed for these rows. Evidence `Saved/MimicKitSlowLoco/rotation-curriculum-20261110/{checkpoint,gpu-tests,verified,replay-geometry-phase-verified,source-changes,curriculum-spec,random-starts-report}.json`. Helpers `prepare_slow_random_starts.py`, `prepare_slow_rotation.py`, `rotation_slow_loco.py`, `resume_slow_rotation.py`, `test_slow_rotation_remote.py`, `verify_slow_rotation_replay.py` under Labs/RoboticMotionAE. Exact deployed pipeline is saved in package and hashed source archive; do not overwrite it with older generic pipeline copies. SourceSHA 6361c03079bf1ce06f6331402e755b143d33c48843c2735e0c2385e9eabd7d2d.
+
+**November 10 slow-loco rotation curriculum: validating latest resume.** Clean final checkpoint77489_final downloaded locally and independently verified against persistent storage, SHA8e222414cf44f2c8ed843599e5b9483af9ea4414fdacbc1f28964cc5a20d6617. Existing slow-loco allocation d8zccivcc5kit1 retained under bounded setup lease. Shared loco/getup remain stopped. New random-start bank8000 poses, no crawl sampling,60% rotation+ per cohort, autoregressive next-tick input/target phase, limp-only non-leg collider-bottom<.15m failure with existing100/500penalties. Timeouts unchanged. New remaining-task sampler statistics reset on migration because task list excludes crawl; weights, optimizer and normalizer retained. Validation running before production launch.
+
+**November10 slow-loco rotation curriculum requested; preparation only.** User requests exclude crawl/crawl_idle, allocate60% of each vanilla and existing perturbed cohort to new perturbed+ rows, auto-phase on those rows, limp/limp-idle Z yaw and other motions uniform random3D axis with angle uniform0..360deg. User confirmed rotations ONLY, no previous velocity/spin randomization. Additional instruction: non-limp plus starts also random local pose with no collider-floor clipping at frame0; bake offline. Prepared8000 candidates from1000 existing PHAT random poses x8 new axis/angle draws against frozen slow-loco model; exact floor support, independent box-corner check, minimum clearance1.881e-6m. Saved/MimicKitSlowLoco/rotation-curriculum-20261110/nonlimp-random-starts.npz and random-starts-report.json; helper prepare_slow_random_starts.py. This is not deployed and no trainer stopped/changed for it. All-term-off interpreted as all remaining slow-loco rows, preserving timeouts, except limp non-leg-body below15cm failure. User confirmed COLLIDER BOTTOMS for15cm. No new schedule, separate crawl controller not yet launched. Must preserve10x velocity costs and motion command indices when removing crawl sampling. Existing slow-loco source uses clock phase; new autoreg phase still needs wiring/validation.
+
+**November 10 09:02 CET: slow-loco velocity MSE x10 LIVE and VERIFIED.** Run20261110_085727_uefn_slowloco_physics60gamecap_velmse10_2048, PID30287, existing RTX4000Ada podd8zccivcc5kit1. Resumed latest63235_final (local plus independent persistent SHA6d8cdcee59e1f58c595235d02b7bb7d4184a63e4036825e93cd6b7723ab6a9fa). Both linear_velocity_mse and angular_velocity_mse multiplied10 after learned/legacy row weight selection, across all tasks/cohorts. Learned crawl weights1074.288732187655/40.26388073444957; legacy32.99295890273186/2.7135354813104584. Position/rotation weights, disabled-body exclusions, head3x/active-leg5x relative factors, dynamics, sampling and agent settings unchanged. Config field slow_loco_restored_curriculum.velocity_mse_multiplier=10; validated and migrated through existing resume path. No extra per-step computation beyond existing row multiplication.
+
+Optimizer/normalizer restored, advanced63246 at16327transitions/s; new63236 checkpoint persistent hash independently verified. All8replay rows independently reconstructed for all four MSEs and actual rewards; row velocity weights verified10x. Local HTTP8021 publishes8current rows at63236; TB8035 shows08-57-27 disabled_curriculum_60hz scalars. Setup lease released after verification, exit/pod idle guards retained. Shared loco/getup untouched. Source archive SHA c07b6c61dc5e7d12e56c0fa726929d4c2c0e1073df403049d5558a69a127733d. Evidence Saved/MimicKitSlowLoco/velocity10-20261110/{checkpoint,source-changes,verified}.json and live-verification.json. Helper Labs/RoboticMotionAE/resume_slow_velocity10.py. No schedules.
+
+**November 10: slow-loco velocity MSE x10 restarting.** Latest63235_final locally ZIP/SHA verified and independently read back from persistent storage, SHA6d8cdcee59e1f58c595235d02b7bb7d4184a63e4036825e93cd6b7723ab6a9fa. User requests both linear/angular velocity MSE x10 on all slow-loco rows. Added velocity_mse_multiplier=10 to restored curriculum, applied after learned/legacy row weight selection; position/rotation unchanged, existing disabled-body masks and head/active-leg relative weights preserved. Existing config migration validates the multiplier and carries it across checkpoint resume. Source archived/readback verified c07b6c61dc5e7d12e56c0fa726929d4c2c0e1073df403049d5558a69a127733d. Run20261110_085727_uefn_slowloco_physics60gamecap_velmse10_2048 launching on existingd8zccivcc5kit1; live verification pending. Shared loco/getup untouched. Bounded setup lease keeps GPU through restart; no schedules. Evidence Saved/MimicKitSlowLoco/velocity10-20261110.
+
+
+**November 9 23:12 CET: slow-loco60 is VERIFIED RUNNING; only shared60 capacity remains pending.** RTX4000Ada podd8zccivcc5kit1, $0.28/hour, run20261109_225948_uefn_slowloco_physics60gamecap_2048, PID491. Reused the verified clean52725_final checkpoint; optimizer and normalizer restored. Advanced through52886 in the initial health monitor, ~20,005transitions/s, finite physical losses and no numerical/backup alerts. A second new checkpoint52904 was independently readback-verified by the uploader (SHA60aff3e50e44d0e5c307a7608cef44f0a96b43125835e26eaa465f0208a14cf4). First production checkpoint also independently read back by the launcher. Roughly ten minutes of actual training observed; no claim of indefinite stability or new Jolt transfer proof.
+
+Independent replay reconstruction passed. Local HTTP8021 publishes eight current slow-loco rows covering the disabled-limb curriculum and correctly reports60Hz. TB8035 has the new22-59-48 disabled_curriculum_60hz run and36scalar tags. Initial remote replay verifier needed its pipeline import path corrected; trainer remained uninterrupted. Observer label corrected from misleading unperturbed to disabled_curriculum_60hz. Runtime is until-stopped, bounded setup lease released, remote pod-wide idle guard reports trainer491 live; local fallback also active. Evidence: physics60-20261109/game-cap-production-verified.json, game-cap-local-viewer-verified.json and initial-monitor.jsonl; active_run.json/live-verification.json.
+
+The one-minute availability automation now targets ONLY one additionalRTX4000Ada≤$0.29/hour for shared locomotion/get-ups. Preserve running slow-loco d8zccivcc5kit1; never allocate a duplicate or stop it while finding the shared GPU. Shared pins339165/166633 and prepared source remain unchanged; latest shared allocation attempt still unavailable. Follow the capacity-wake shared launch procedure and verify BOTH replay feeds. Remove the availability automation after the remaining shared GPU is secured and finish setup/verification in-task.
+
+**November 9 22:57 CET: slow-loco capacity secured, launch setup in progress.** RTX4000Ada podd8zccivcc5kit1 at$0.28/hour is now RUNNING and owned by Saved/MimicKitSlowLoco/pod.json. Reuse it; do not allocate another slow-loco GPU. Bounded setup watchdog expires at1794262648UTC. Validated source/clean52725 continuation is being staged. Shared locomotion/get-ups still have no capacity; keep the availability schedule for that one remaining allocation. No trainer launch claim yet.
+
+**November 9 relaunch readiness: all three branches prepared; GPU capacity unavailable.** Shared60 locomotion/get-up restart from verified339165/166633. Slow-loco restarts only from clean52725_final, with native60Hz physics/30Hz policy and the frozen gameplay angular-speed ceiling. Full2048-world100-update test passed6,553,600transitions with finite physics/learning, zero disabled-motor torque and zero torque-cap excess. Exact packaged source passed another2updates/131,072transitions; CPU curriculum, actual deployment checkpoint migration and64 independent FK projection cases pass. Source ZIP285730becf7a103ad9bc39fd665141bcd92d1df4343c85f074c119c25f653aed is independently readback-verified in persistent storage. No failed diagnostic weights are used.
+
+The body-speed ceiling is imposed at the integration boundary, not claimed as a strict post-step world-speed guarantee or bit-identical Jolt simulation: packaged check measured95.13rad/s maximum body spin after articulation coordinates advanced, versus62.83rad/s at the projection boundary. This distinction is recorded, not hidden. No additional damping, inertia, substeps, gyro cancellation or curriculum changes. The100-update test establishes finite behavior over the tested6.55Mtransitions, not a promise that future physics can never fail; nonfinite/storage guards remain active.
+
+Both Community and Secure RTX4000Ada allocation requests still return no capacity. Both shared jobs and slow-loco are stopped; no paid GPU is running. Keep the one-minute availability schedule active for the two requested GPU allocations. Reconcile provider identities before every allocation; never delete retained disks or use stale checkpoints.
+
+**November 9 replay recovery and slow-loco validation update.** No production GPU is running; RTX 4000 Ada Community and Secure allocation attempts still report no capacity. The one-minute availability automation remains active. Shared60 restart pins remain loco339165 and getup166633. Do not confuse the failed 21:55 launches with running jobs.
+
+The local bridge used to exit on a failure receipt before finishing a larger replay. It now drains final chunks, with bounded corruption retries. `test_bridge_final_replay.py` passed using a real three-chunk locomotion capture and its actual converter. Restored and HTTP-verified 20-row captures for locomotion339165 (walk/run/idle) and recovery166633 in the replayer. Shared relaunch verification now requires current-run replays from both jobs, correct motion coverage and the HTTP viewer response before releasing its setup lease.
+
+Slow-loco is testing the frozen gameplay body angular-speed ceiling, 62.831851959228516 rad/s on all 23 bodies. The original captured passive hand reached374 rad/s before exploding; native training omitted this gameplay setting. Original native bounded-motor integration is retained; the failed free-implicit candidate is removed from the prepared package. The ceiling uses a parent-first generalized-velocity projection, preserving joint axes and root COM velocity; it is not a bit-identical Jolt stepping implementation. Independent 64-case CPU-FK projection checks pass. Full2048-world100-update local validation is still underway; do not launch before its pass and the exact packaged-source check. Clean52725_final remains the only slow-loco restart pin. Helpers: prepare_slow60_game_cap.py and relaunch_slow60_game_cap.py; evidence under Saved/MimicKitSlowLoco/physics60-20261109.
+
+**November9 requested direct native60 launch FAILED before first optimizer update; replacement stopped.** User explicitly demanded launch despite previous diagnostic. Actual production20261109_210757_uefn_slowloco_physics60native_2048 restored verified52725_final on replacementRTX4000Ada os9hq6gzihbco4 at$0.28/hr. At iteration52726, first32-tick rollout, native physics contained nonfinite values and health guard rejected the batch BEFORE PPO optimization. This is an actual NaN/Inf failure, not the finite-speed threshold (which was warning-only). No learned continuation checkpoint accepted. Replacement provider stop confirmed EXITED, retained disks preserved. Original clean52725 remains local/persistent verified; other shared60 trainers untouched. Native setup/curriculum unchanged; no gyro/damping/substep/integrator edits. Explicit launch authorization did not relabel failed preflight or disable nonfinite guard. Evidence physics60-20261109/direct-launch-failure.json and replacement-stop.json. Earlier diagnostic localizes instability to disabled-limb dynamics; other successful shared60 tasks are not proof that these passive-limb cases are stable. Root cause/fix still unresolved. Source archive backup cleanup freed463798807bytes via verified local copies of84oldsourceZIPs; no checkpoints/replays deleted.
+
+**November9 native60 direct continuation LAUNCHED, startup verification pending.** Replacement RTX4000Ada os9hq6gzihbco4 $0.28/hr; run20261109_210757_uefn_slowloco_physics60native_2048 PID456, exitguard457. Restored clean52725_final via persistent download and SHA/ZIP verification. Local/remote source inventory verified at launch; source persistent SHA01c8c3cd1412813264470e7db6f5f291a66604d2251278043249465f501f0413 readback verified. Physics60Hz/policy30Hz,2048worlds, original curriculum/reward/agent settings and disabled-limb caps/friction. User explicitly demanded immediate production launch despite failed diagnostic; preflight stays failed, no false success receipt. Finite extreme-speed added alarm downgraded to one-time informative warning, no clipping/reset/substeps/gyro edits. Native nonfinite/storage failure guards retained. Persistent quota prevented source upload: no obsolete slow-loco replay archives or safely removable intermediate checkpoints remained. Archived84 old slow-loco source bundles locally (verified ZIP+SHA) before removing persistent copies, freeing463798807bytes; newest10sources/all checkpoints preserved. Cleanup receipts and local archives in physics60-20261109. TB8035/replayer8021 observers restarted for this run. Twenty-minute setup guard still active pending first actual updates/backup. Other trainers untouched.
+
+**November9 direct native60 launch requested — replacement setup in progress.** User explicitly directs immediate launch with the established shared60 native setup. Retained afp0gy42twdg26 could not restart (host GPU unavailable); disk preserved. Replacement RTX4000Ada os9hq6gzihbco4 allocated SECURE at$0.28/hr. Resume remains verified52725_final, never stale52757. Preflight remains failed and is NOT relabelled passed; explicit dated launch authorization bypasses only the prelaunch requirement. Added finite high-speed diagnostic is warning-only, matching permissive request; nonfinite/storage checks remain. No physics/gyro/integrator/gain/cap/curriculum change from prepared native candidate. Twenty-minute setup guard active; launch/advancing verification pending. Other trainers and schedules untouched. Receipt physics60-20261109/direct-launch-authorization.json.
+
+**November9 slow-loco60Hz NOT RESUMED — numerical blocker, owned pod stopped.** Latest user requires exactly the established shared60 native physics for gameplay, no gyroscopic/custom-force variant. Those experimental body-force additions were removed from prepared source/config and remote staging; no implicit-integrator backport or dependency upgrade was applied. Native contacts/PHAT-centered limits and existing bounded motor solve are prepared, with only necessary per-world cap masks/head-strength scaling and disabled-leg contact-friction adaptation. Full2048 preflight FAILED at policy tick18: limpR/world110/code7 (both arms and right leg disabled), peak generalized speed7678.10rad/s, disabled motor torque0 and cap excess0. Captured free-motion kinetic energy grew7132J->1251648J before constraints; solved result922087J. This supports a free-integration instability, not incorrect disabled torque; root cause/fix remains unresolved. Existing MJWarp3.5.0.2/Newton1.0.0 uses implicitfast but the bounded motor adapter advances the solved acceleration directly; current upstream full implicit has RNE derivatives, installed one does not. Do NOT silently substitute newer/full implicit, damping, armature, clipping, substeps or a changed curriculum under the user's same-setup constraint. The temporary original body-drag/gyro variant also failed (602rad/s by tick18) and is rejected.
+
+Clean restart pin remains52725_final from20261109_074542_uefn_slowloco_shorttrace32_gae095_2048, SHA7f0ecedb481ab4074ea0a311396b3c04bc79e64344f8d2ab3b996fb96eb6c1da, verified localZIP/SHA and independent persistent readback. Local Saved/MimicKitSlowLoco/physics60-20261109/checkpoint_0052725_final.zip. The attempted custom60Hz branch20261109_095020_uefn_slowloco_physics60_2048 ended52757 and is stale: DO NOT resume its learned state. preflight.json now passed:false; active_run marked stopped_unstable with explicit clean checkpoint pin. Owned slow-loco podafp0gy42twdg26 stopped to prevent idle billing; retained disk preserved. Other shared60 pod/agvm1bwopoo431, trainers and schedules unchanged. No healthy60Hz launch claim. Diagnostics/source receipts and blocked.json under physics60-20261109; native-unstable-world.npz/native-model.mjb preserve exact diagnostic state, bodyforces-* names separate rejected variant. Relevant primary reference: https://mujoco.readthedocs.io/en/stable/computation/ (full implicit handles coupled Coriolis terms; not permission to change solver).
+
+**November9 slow-loco native60Hz approved — validation underway.** User selected established native MuJoCo60Hz setup after the custom frequency-only trial spiked. Adaptation is isolated to slow-loco package: native bounded implicit motors retain per-world cap multipliers (disabled motors omit rows/produce zero torque; head-strength multiplier changes caps, not gains). Per-contact native friction is scaled once before contact constraints using min(body factors), preserving disabled-legs-only0.5 and arms1.0. Existing environment interfaces select these arrays for native or old custom engines. Same2048worlds,30Hzpolicy, no motion/reward/curriculum/noise/GAE changes. Original52725_final is the restart point, never attempted60Hz52757. Added peak-speed accumulation inside existing motor diagnostic kernel so a catastrophic finite spike cannot disappear between batch checks; no state clipping or artificial resets. Full2048 twenty-update validation tests torque caps/zero disabled forces, actual contact friction, finite/sensible velocities and curriculum; pending. Custom diagnostic stopped per selected direction. Other GPU/trainers/schedules untouched.
+
+**November9 slow-loco60Hz initial watch caught instability — PAUSED FOR DIAGNOSIS.** Latest pre-change52725_final remains verified locally and in persistent storage. Frequency-only production20261109_095020_uefn_slowloco_physics60_2048 advanced32updates, but iteration52746 reported velocity losses in billions; next report recovered after resets. Old240Hz run55recorded points had max total11.72, linear1.385/angular1.025. Paused cleanly at52757; this attempted60Hz branch is diagnostic/stale, do not resume its weights. Ten-update finite preflight was insufficient: finite values do not imply plausible physics. Added physical-loss alarm to initial monitor; running bounded2048world reproduction from clean52725. Existing custom bounded motors, disabled-limb masks and friction retained; no solver adjustment chosen yet. Shared60 recovery/full-loco untouched; no schedule. Pod retained only under bounded active diagnostic window.
+
+**November9 slow-loco60Hz transition — validation underway.** User authorizes latest resume and initial monitoring. Confirmed prior240Hz physics/30Hz policy, ~4997transitions/s on retainedafp0gy42twdg26. Existing slow-loco uses ContactTransferEngine bounded motors plus dynamic disabled-limb/strength masks; preserve this solver rather than replacing it with the separate shared60 native implementation. Frequency-only change sim_freq240->60, control_freq30 unchanged; allow60Hz in engine assertion and explicit resume migration, record actual replayphysics frequency. Motor/impulse and drag/contact calculations already consume timestep; no gain/cap or reward scaling. Latest52725_final safely saved, localZIP/SHA plus independent persistent readback verified: 7f0ecedb481ab4074ea0a311396b3c04bc79e64344f8d2ab3b996fb96eb6c1da. Full2048 ten-update discarded test pending, including actual disabled torque zero/caps, finite buffers/weights, exact reward and unchanged curriculum. Old source/config retained under Saved/MimicKitSlowLoco/physics60-20261109. Shared recovery/full-loco trainers untouched. No schedule created.
+
+**November 9 long-trace reversal COMPLETE — VERIFIED RUNNING.** User requested removal of the trial and related schedules. Run `20261109_074542_uefn_slowloco_shorttrace32_gae095_2048` resumes latest checkpoint52180_final (SHA c0de529515194abcb77e85cfe65b1465573ca28ffda94cc2d3c97da94de3a7c7; independent persistent readback verified) with exact pre-trial32-step rollouts, GAE lambda .95 and gamma .99. Latest actor/critic weights, optimizers and normalizers retained; no rollback to52029. All other agent settings match pre-trial config; rewards, physics, terminations and adaptive sampling unchanged. Only agent YAML and explicit reverse resume compatibility modified. Full2048world two-update discarded preflight passed131072transitions; actual checkpoint migration passed. Production verified advancing52181->52184->52191, source inventory/model dimensions, sampler/masks, independent eight-row replay loss reconstruction and new persistent checkpoint SHA readback all pass. Until-stopped control released on retainedafp0gy42twdg26; no provider stop/newGPU. Singleton telemetry observers follow newrun; TB8035/replayer8021 HTTP200. Replay8rows/600s and2%steady-state budget retained (startup capture exempt). Pre-change52029 and latest52180 pins preserved. Review automation assess-long-trace-limp-learning deleted through app tool; no remaining schedules tied to this chat, unrelated shared60 monitor untouched. Receipts `Saved/MimicKitSlowLoco/shorttrace-20261109/{resume-checkpoint,gpu-tests,production-verified,verified}.json`.
+
+**November 9 user-requested reversal of long-trace trial — preparing latest resume.** User rejected continuing the trial; restore exact pre-trial agent configuration (32 steps, GAE lambda .95, gamma .99), retain latest learned weights/optimizers/normalizers. Only agent config and explicit reverse migration changed. Retained owned pod afp0gy42twdg26; no allocation/provider stop. Graceful final checkpoint52180_final from longtrace run saved, persistent verification/preflight underway. Pre-trial rollback52029 remains pinned. Related automation assess-long-trace-limp-learning was deleted through app action; no other slow-loco/limp schedules found. Unrelated shared60 schedules/trainers untouched. Evidence/helpers: shorttrace-20261109, deploy_shorttrace.py, operate_shorttrace.py, test_shorttrace_remote.py. Do not claim relaunched until verification receipt exists.
+
+**November 9 scheduled long-trace review (~two hours): recommend CONTINUE current settings and weights; hard limps remain unsolved.** Read-only review of run `20261109_053358_uefn_slowloco_longtrace128_gae098_2048`, 128 steps / GAE lambda .98 / gamma .99. Compared raw pooled episode counters in equal last-30-minute windows before the change and at review. Failure rates: vanilla limpL 25.04% -> 17.27% (1765/1587 episodes), vanilla limpR 17.82% -> 17.46% (1341/1346); dead-leg-only perturbed limpL 16.15% -> 12.72%, limpR 21.59% -> 12.64%; legless crawl 66.06% -> 59.82% (3489/3365). Hard moving limpL with one extra disabled arm remains 100% (6991/7301); both-arms-disabled limpL and limpR remain 100%. Moving limpR with one extra disabled arm improves 97.11% -> 93.22% (6091/5662), concentrated in one arm mask. All sampled hard-limp deterministic replay cases still fail (12/12); sampled limp-idles finish (20/20). These rotating captures are not matched-seed proof of change. Limp-idle failure counters improve across cohorts; no broad retention collapse detected. Zero failures in agonising motions with disabled terminations cannot establish quality.
+
+The early overall episode-length jump is strongly affected by cumulative episode tracker startup; later interval means are broadly flat. Do not call this a breakthrough or attribute gains causally to the trace change: this is a single continuing run, with correlated episodes and changing adaptive allocations. Current recommendation is to retain the modest improvements and healthy state rather than restore 52029 or change settings again; continued training is not a guarantee of solving the hard limps. Critic loss ~471-539, finite reports through 52164, ~5.18k transitions/s, measured replay overhead 1.74%. No trainer, settings, GPU allocation, backup pin or unrelated run changed during this review. Preserve rollback 52029_final and previous source. Evidence: `Saved/MimicKitSlowLoco/longtrace-20261109/{scheduled-review,two-hour-summary,scheduled-review-replays}.json`. Scheduled assessment completed; automation pause requested separately.
+
+**November9 early long-trace assessment (~96minutes), run unchanged.** User sees early jump then plateau. Verified episode/train_seconds maps to cumulative ReturnTracker mean since restart; ProgressAgent preserves trackers across outputs. Initial128step cohort has only short completed failures: first point2.729s/792episodes, next~9minutes5.761s/14855episodes, latest6.019s/159764episodes. Long10/20second episodes cannot be represented in first128tick point; later cumulative average becomes inert. Reconstructed interval-only mean from differences of cumulative sums/counts is mostly5.7-6.4seconds after startup (one5.04s interval), so plateau is also broadly real, not just smoothing. These aggregates additionally mix adaptive task shares and favor shorter episodes.
+
+Raw pooled completed/failure counters, prior last30 versus trial last30: vanilla limpL25.0%->14.1% (1765/1550episodes), vanilla limpR17.8%->15.5%; limpL extra one arm100%->100% (6991/7372), limpL both arms100%->100%(7931/8399), limpR extra one arm97.1%->94.2%(6091/5845), limpR both arms100%->100%(7929/8253), leglesscrawl66.1%->58.1%(3489/3278). Smoothed per-mask-equal survival for hardlimps changes only: L2 3.18->3.27s,L3 2.88->2.95s,R2 3.61->4.02s,R3 2.84->2.96s. Counts are real episode totals but correlated/shared policy and varying starts; no causal claim for128/.98. No broad retention collapse in checked limp/idles; modest easier-task/crawl gains, no hard-limp breakthrough. First20/middle20/last30 checks show real Lvanilla/crawl gains after warmup and small gradualR2 change. Criticloss1006->482,clipfraction~.25-.28, finite advancing52140, ~5.18ktransitions/s, evaluation1.79% ofwall. Keep authorized two-hour review active; no config/GPU changes. Evidence longtrace-20261109/{early-analysis-data,early-analysis-summary,two-hour-summary}.json. Reports use smoothed survival but raw pooled failure percentages; distinguish these. Early check is not final scheduled recommendation.
+
+**November 9 long-trace trial — VERIFIED RUNNING.** Run20261109_053358_uefn_slowloco_longtrace128_gae098_2048 on retainedafp0gy42twdg26, resumed52029_final with128steps/lambda.98/gamma.99. Three advancing completed-update reports52030->52032->52034 (minute adaptive report emitted after optimizer supplies progress between10-update status writes). Independent eight-row replay reconstruction, unchanged rewards/physical conditions/sampling/masks, actor160/critic169, optimizer/normalizer restoration, source hashes and persistent checkpoint52030 SHA readback passed. Setup deadline released until stopped; no preflight process remains. TB8035 and replayer8021 HTTP200 and newrun listed. Replay budget target remains2%; initial exempt capture showed4.44% during short startup, admission delays later captures to respect steady-state budget; do not claim startup fraction<=2%. Rollback52029/source remain immutable and independently backed up. Assessment schedule assess-long-trace-limp-learning ACTIVE, first check two hours after creation; short prompt directs this document/assessment-plan.json and must pause after first review. No decision to rollback automatically, no new GPU or unrelated training changes. Receipts Saved/MimicKitSlowLoco/longtrace-20261109/{production-verified,verified,assessment-plan}.json.
+
+**November 9 long-trace trial — LAUNCHED, verification pending.** User authorizes latest resume with128-step rollouts and GAE lambda.98, plus a two-hour assessment (continue, revert settings, or restore pre-change checkpoint). Gamma.99, rewards/penalties/physics/sampling, actor/critic weights and architecture, optimizers/normalizers retained; no critic reset/warm-up. Rollback pin52029_final SHA9b74d408d92a7b3367b82d270bce8964ea152bd039951df7978698c49c15eb53,52,482,537bytes: podZIP/SHA and independent S3 readback verified. Previous source/config preserved in Saved/MimicKitSlowLoco/longtrace-20261109. Full2048world2-update discarded GPU preflight passed524288transitions, finite weights/rewards; criticloss893->579, advantage std33.3->27.0, PPOclip.272/.266. Resume migration and all32groups/60tasks verified. Production20261109_053358_uefn_slowloco_longtrace128_gae098_2048 on retainedafp0gy42twdg26, trainer2521/guard2522; bounded20minute verification window due longer updates. Only prepared agent config and explicit train.py resume compatibility changed. Replay8rows/600seconds/2%budget retained. Other pod/trainers untouched.
+
+**Two-hour review:** Read Saved/MimicKitSlowLoco/longtrace-20261109/assessment-plan.json. Run Labs/RoboticMotionAE/assess_longtrace.py with Saved/Robotics/env/Scripts/python.exe: lightweight orchestration, remote statistics, no local ML. Compare equal two-hour windows, first/last30minute per-task failure/survival/tracking cost and allocations; inspect completed counts and deterministic replay. Primary hard movinglimps with extra deadarms; retention vanilla/one-dead-leg limps, limp idles and learnedcrawl. Smoothed correlated estimates, not exhaustive success rates or causal proof. Overall averages confounded by sampling. Continue if useful hard-task gains without sustained retention regression; if broad regression/instability recommend restoring52029/oldsettings; if stable/no gain distinguish reverting settings on latest weights from rollback. State inconclusive evidence. No automatic settings change on review, no new GPU; report recommendation and pause schedule. Preserve rollback checkpoint/source during cleanup. Deployment helpers deploy_longtrace.py,operate_longtrace.py,test_longtrace_remote.py.
+
+**November 9 pre-crawl checkpoint audit — historical evidence, no run changes.** User asks whether the last main checkpoint before isolated crawl had learned the currently failing limps. Found and freshly SHA/ZIP-verified local checkpoint20414_final from20261102_192728; SHA cd4e1569da103b8ab07e2cbd265e0b21415e41e138e0402b984a74837320f99f. Its archive contains its OWN final evaluation/replay at20414 (not merely prior20340 capture). Four recorded moving-limp cases with extra disabled arm(s) all FAIL: limpL cohort2 1.433s/cohort3 3.367s, limpR cohort2 3.600s/cohort3 2.100s. Earlier saved20340 also fails allfour at1.533-3.933s. Both limp-idles complete10seconds in all16 recorded cases across these two captures. Moving vanilla/one-disabled-leg cases mixed: final limpL both10s; limpR vanilla6.4s/perturbed5.433s. Thus hard extra-arm moving limps were already failing before crawl isolation; not evidence of a previously mastered skill lost only during that branch. These are selected deterministic starts/masks, NOT exhaustive success rates or a matched-init latest-policy comparison. No GPU tests, model changes or trainer interruption needed. Compact exact evidence Saved/MimicKitSlowLoco/pre-crawl-limp-audit-20261109/report.json; original checkpoint and source remain safe.
+
+**November 9 deeper limp audit — READ-ONLY, no production change.** Evidence directory `Saved/MimicKitSlowLoco/limp-deep-audit-20261109`. `training-snapshot.json`/`task-trends.json` contain213 reports across~3.9hours; first/last30minute figures are means of smoothed estimates, not raw pooled failures. Hard movinglimp tasks (extra disabled arms) receive~28% of worlds but remain94-100% failures; three-disabled groups remain100%. One-disabled movinglimps improve to~18%failure and vanilla to~22-26%; limp-idle groups0-14%. Sampler-only change has not solved the hard cases.
+
+`replay-diagnostics.json` reconstructs current-run saved replay geometry/reward:24hard movinglimps all fail,16head/8pelvis, means2.56-2.88seconds by group. Valid dead-limb starts, active support leg retained. Mean total positive tracking reward before failure8.6-13.2points, versus500failure charge. The head-strength controller can aggravate recovery, but starts at full strength and declines after a20cmhead drop in23/24cases; do not call it the initial cause.
+
+Frozen probe checkpoint51830 SHA f6c3337853591e4ec758ebc29f2334579a26623e434367b19ff88c69b343b4cd,256worlds/512ticks, no optimizer, existing retained GPU only. Raw data remains on pod in `/workspace/mimickit_trial/limp-deep-audit-20261109/frozen-diagnostic.npz`; compact `probe-summary.json`, `probe-extra.json`, `credit-audit.json` downloaded. Probe uses actual deployed source/config and training noise. Diagnostic quotas initialize from the sampler rather than restoring2048world allocations; group-specific outcomes valid, global advantages not a production-batch claim.132hard-limp failedepisodes: critic start value-204.2 versus observed discounted return-198.3; bias-5.9/RMSE35.2/correlation.746. Reward reconstruction error<=1.52e-5, zero failure bootstrap. Correct unclipped enabled flags; physical clipping concentrated in passive wrist velocities, not broad loss of posture information. Hard-limp standing hip95thpercentile torque52/71/105Nm of400Nm, knee198Nm of500Nm; knee near-cap rate<.4%. Some ankle saturation, also present in successful/easier limps. Do not mistake unused cap for a proof that every pose is feasible.
+
+Offline credit comparison uses the SAME noisy trajectories and fixed value predictions; no training sweep. For2640first20-frame observations from132completed failedhardlimp episodes, current32steps/lambda.95 gives early-advantage correlation.398, sign agreement58.5%, RMSE34.35 against realized full-failure-return minus value.128/.95 gives.600/68.5%/30.98;128/.98 gives.793/77.0%/24.82;128/.99 gives.855/80.9%/20.86. Gamma stays.99. Current32-step targets independently reconstruct to.000458float error. Longer traces necessarily track realized returns more closely and may increase variance; these numbers justify a targeted test, not a guaranteed faster policy.32frames cover1.07seconds while failures commonly take~90frames; the initial state and its failure never shared a32frame update in this probe, although critic bootstrapping still carries failure information across updates. At90frames the untruncated direct GAE weight would be.00426 atlambda.95 versus.06771 atlambda.98. Recommend128steps/lambda.98 before any further sampling, penalty or torque escalation. Keep existing reward/termination/physics and retention floors; protect the latest checkpoint and compare matched sample/wall-time windows if later authorized. **Not implemented or launched.** Main trainer remained unchanged and advanced51830->51870; routine replay overhead1.60%, other pods untouched. One diagnostic process ended normally; an inefficient CPU summarizer was stopped and replaced by a single in-memory NumPy pass, which finished. Helpers `analyze_limp_stall_20261109.py`, `diagnose_limp_learning_remote.py`, `summarize_limp_probe.py`, `audit_limp_credit_offline.py` in Labs/RoboticMotionAE.
+
+**November 9 retention-aware sampling — VERIFIED RUNNING.** Current candidate 20261109_004052_uefn_slowloco_retention_sampling_2048 resumes verified 50729_final on retained pod afp0gy42twdg26, RTX4000Ada $0.28/hour. Only sampling changed; full details and checkpoint SHA in TrainingJournal.md. Supersedes the November 8 harder-task gating proposal: user states all scenarios learnable, so all remain eligible regardless of failure rate.
+
+Sampler v2 uses 60 exact (motion, cohort, disabled-mask) tasks across 32 groups. Reserve 20% vanilla (2% per motion) plus 20% perturbed (equal group floors, divided across masks); allocate remaining 60% globally by urgency. Urgency is .05 + failure + .5*(1-survival_fraction) + 2*max(failure-best_failure-.05,0) + .25*bounded_tracking_cost + 2*max(tracking_cost-best_cost-.05,0). Tracking cost is episode mean of 1-1/(1+weighted_MSE), including motions without failure termination, so no-failure agonising is not automatically considered mastered. Moving crawl with both legs disabled retains 2x urgency. Each motion/cohort group has a 15% continuous cap; ceil floors and integer quotas sum to 2048. This deliberately replaces fixed 10/30/30/30 cohort shares. Completed training episodes only; sparse evidence accumulates until 32 samples. Per-minute EMA alpha=min(.25,n/(n+128)); best metrics begin after 256 recorded episodes. Plans blend 75% previous/25% new, keep assignments where possible and switch only at reset. Replay worlds frozen; no per-reset selection bias toward short failed episodes. Sampler v1 migrates failure priors; v2 assignments, mask IDs, plans, estimates/bests and evidence persist in checkpoints. Per-task cards under sampling_tasks/ supplement existing sampling/ cards.
+
+Latest 50729 preserved with independent persistent SHA readback; actual-checkpoint two-update full-2048-world GPU preflight and 1000 allocation cases passed. Final metadata-only motion-count fix independently tested using actual method AST. Production passed two advancing statuses (50730 -> 50740), independent eight-row replay reconstruction, model/source/optimizer/normalizer checks, sampler v2 state and persistent checkpoint SHA readback. Both watchdog deadlines released until stopped, with subsequent live advancement. Exactly one running GPU; TB8035 and replayer8021 live, gallery preserves60 variants/all32 groups. Initial actual cohort counts617/329/661/441 and208 moving-crawl/two-leg-disabled worlds; future reports adapt these. This is functional verification, not evidence of faster convergence or zero forgetting. Use deploy_retention_sampling.py audit/verify; evidence Saved/MimicKitSlowLoco/retention-sampling-20261109. Preserve all physics/rewards/termination, 8-row/600-second replay and 2% evaluation budget. No new GPU, no local ML.
+
+**November 8 sampling audit — proposal only, live training unchanged.** Audited ~101minutes of current213558 run,93adaptive reports, last30minute outcome totals and nine current-run replay captures. Movinglimp cohort2 failed11275/11275 andcohort3 failed16876/16876; checked10cohort2/3replays fell in1.37-3.20s and crossed head tracking sphere (9/10) and/or pelvis sphere (2/10). Exact disabled body exclusions correct in these recorded boundaries. Last30movingcrawl2legs failure77.80%; one-disabled movinglimps25.74%; perturbedlimpidles12.48% with strong improvement versus first30. Vanilla limpL failure14.44%->51.36%,limpR10.57%->22.62% across first/last30windows; noise-free replay samples too sparse to attribute regression causally. Current sampler1+failure (max2), hard cohort quotas205/615/614/614, minute-local failure estimate, no per-mask aggregation or survival signal. Mean actual row shares last30: vanilla10.01%,crawl2legs8.39%,movinglimp2disabled9.40%,3disabled14.15%,movinglimp1disabled8.70%,perturbedlimpidles20.78%,otherperturbed28.57%. Agonising zero failures is by disabled termination, not mastery.
+
+Proposed initial shares20/20/24/6/12/10/8% respectively; protect vanilla limpL7%,limpR5%,other eight1%each; prioritize one additional dead arm before both arms, keep hardest probes, preserve all eligible groups. Proposed exact-mask stats, rolling20minute failure/survival,5minute bounded reallocation, promote hardest limp sampling only after parent task completion improves. No losses/termination/physics or live allocation modified. Evidence Saved/MimicKitSlowLoco/sampling-audit-20261108/{training-window-summary,replays,limp-terminal-diagnostics,proposal}.json andlast30.csv. Robotics reference: leggedrobotics/legged_gym terrain curriculum increases/decreases difficulty according to progress; proposed percentages/thresholds are our untested choices.
+
+**November 8 cleanup and limp relaunch — VERIFIED RUNNING.** User requested preserving latest progress, removing intermediates and retrying. Independently downloaded/SHA/ZIP-verified49920_final locally (783c219b3dc6b8b2562f880192191b078d88af7661daa182fc7380581f13bdd8);49915 remains protected. Persistent cleanup removed one eligible archive35,151,100bytes, retaining the last two distinct steps per run, finals and pinned rollback checkpoints. No corresponding intermediates existed on the new replacement; old stopped disks untouched. Prior failure was setup deadline accounting, not a reported storage error. Retained25gk01p17tsx3w lacked host capacity; reconciled and allocated exactly one RTX4000Ada Secure afp0gy42twdg26 at$0.28/h. Provider confirmed all other pods EXITED. Recovered49920 to GPU and verified SHA/ZIP; CPU/migration plus actual2048world two-update preflight passed131072samples,32eligible replay groups, finite PPO, restored optimizer/normalizer, support-leg protection and perturbed-only random dead-limb starts. No policy/physics change beyond previously requested limp perturbation flag false.
+
+Production20261108_213558_uefn_slowloco_limp_retry_2048 verified49921->49931, independent eight-row replay loss/reward reconstruction, actor160/critic169 metadata, adaptive cohort state and persistent checkpoint SHA readback. Fixed orchestration: bounded20minute setup, then one fresh10minute verification window after preflight, accounting for165second trainer shutdown reserve. Both local/remote deadlines released until stopped only after production verification. TB8035 contains21-35-58; singleton bridge/dashboard active. Fixed local replay ancestry traversal to skip a parent that saved before producing any replay, while preserving actual incompatible-curriculum boundaries; current gallery60variants/all32eligible groups, source labels preserved. Only local replayer restarted. Eight-row/600second cadence and2%evaluation budget retained. No automation remains. Training journal/topic only; no Unreal changes. Evidence Saved/MimicKitSlowLoco/limp-relaunch-20261108 including cleanup,production-verified,verified,final-provider-status,replayer-gallery; helpers deploy/operate/test/replace_limp_retry and cleanup_limp_retry.
+
+**November 8 capacity attempt ended; NOT RUNNING, timer DELETED.** Candidate25gk01p17tsx3w ($0.28/h RTX4000Ada Secure) reached verified actual49915/full2048world/two-update preflight after cold image pull. All32curriculum groups and correct vanilla/reference versus perturbed/random starts passed. Production203226 launched but the trainer's165second shutdown reserve exhausted the remaining setup window: saved49920_final then stopped before second telemetry/replay verification. Watchdog stopped candidate and provider EXITED confirmed19:37:58UTC. Original6rizfvjruhfird remains stopped and preserved. Full detail/evidence in current TrainingJournal.md. Admission gate now requires480seconds remaining, not180. Approved resume remains49915; do not silently use49920. Automation `resume-limp-perturbations-on-rtx-4000-ada` deleted under unresolved-setup-failure rule. No repeated allocation/retry currently scheduled. Prepared candidate retains source/checkpoint; reconcile it before any future allocation. This supersedes the active timer paragraph below.
+
+**November 8 one-minute capacity check authorization.** User explicitly requested one-minute checks and automatic resumption of checkpoint49915 with restored limp perturbations when an RTX4000Ada becomes available. Follow the prepared restoration entry below and TrainingJournal.md. Reconcile provider pods and local receipts every attempt; preserve stopped pod6rizfvjruhfird and disk, restart it if available or book exactly one replacement RTX4000Ada at <=$0.28/hour across Community/Secure, never duplicates or unrelated pods. Until availability, stay quiet and leave the schedule active. On allocation, enforce bounded20minute setup/watchdog and run the documented actual2048world checkpoint preflight and production verification; no local ML. Restore49915, not newer unrelated checkpoints. Require SHA/ZIP recovery validation, two advancing finite training statuses, correct vanilla-versus-perturbed initialization and limp support-leg/disabled masks, persistent checkpoint readback and working telemetry before releasing deadline until stopped. Pause the schedule after verified launch, cancellation, or unresolved setup failure; on setup failure stop only the owned candidate and confirm billing stopped. Notify only verified launch or meaningful failure/action needed. Follow later user changes. Existing old-task allocation helper refuses duplicate replacement names: reconcile an existing candidate rather than bypassing that guard.
+
+**November 8 restore limp perturbations — PREPARED, CAPACITY BLOCKED.** User requested resume latest and re-enable perturbations now that vanilla limps learned. Prepared config changes only `slow_loco_vanilla_limps` to false. All four limps regain original disabled-count cohorts with supporting leg always enabled; only effective perturbed rows receive randomized dead-joint starts. Vanilla rows retain full reference pose/velocity. Existing adaptive weights, crawl2 bonus, pure MSE,100/500 failure penalties, dead-leg-only half friction and replay settings remain. Retained pod6rizfvjruhfird already EXITED; host restart and Community/Secure replacement attempts all failed for no capacity. No new GPU allocated. Latest persistent checkpoint49915 size35,066,150, recorded SHA1b7eb79b3338dd228b331e087c577538c358264f55a83a595f72ce3f51436ec0; listing/HEAD checked, no local download. Source c2356216a2bca24db6e43b4cdc50c410f8d82ba8b19f031f7b8cd101abf2ba99 uploaded and readback verified. Helpers deploy_limp_perturbations.py/operate_limp_perturbations.py/test_limp_perturbations_remote.py/replace_limp_perturbations_pod.py; receipts Saved/MimicKitSlowLoco/limp-perturbations-restored-20261108. GPU preflight and launch NOT DONE. Resume procedure and required replacement staging/recovery details are in the current TrainingJournal.md entry. No timer created.
+
+**November 8 vanilla initialization correction — VERIFIED RUNNING.** All four limp motions currently map to vanilla and must NEVER use randomized dead-limb initialization, including after adaptive reassignment. All vanilla joints retain reference pose and reference velocity, even the mandatory passive leg. Random dead-limb poses/zero dead-joint velocities apply only to effective perturbed rows: `slow_loco_vanilla_limps:true`, `slow_loco_random_all_dead_limbs:false`, `slow_loco_random_perturbed_dead_limbs:true`. This supersedes the erroneous ALL-dead-limbs initialization described below. Disabled motor/MSE/termination exclusions and friction stay unchanged. GPU preflight passed2048worlds/two updates/131072samples with repeated vanilla pose/velocity equality and adaptive-rebind checks. Production `20261108_082119_uefn_slowloco_vanilla_reference_init_2048` resumes47205_final (SHA81c6f5d555870f46e62bd369f0c0b17e461bfb5ecc083f7efb43ef4245c8cd00) on retainedpod6rizfvjruhfird, verified47206->47216, independent replay/reward reconstruction and persistent backup readback; optimizer/normalizer restored, watchdog released until stopped. Replayer filters inherited incompatible initialization examples and inactive limp perturbations. Helpers `deploy_vanilla_reference_init.py`, `operate_vanilla_reference_init.py`, `test_vanilla_reference_init_remote.py`; receipts `Saved/MimicKitSlowLoco/vanilla-reference-init-20261108`. Other curriculum/physics/loss/termination/cadence settings unchanged.
+
+**November 8 temporary vanilla limp consolidation — VERIFIED RUNNING.** Replace every perturbed limpL/limpR/limpL_idle/limpR_idle task with its vanilla counterpart: mandatory original dead leg only, both arms and support leg enabled; vanilla MSE weights,10second horizon,ordinary limp54cm/limp-idle hand20cm boundaries,pelvis40cm/70tickrecenter,100failure penalty. Disabled leg still excluded from motors/MSE/termination and half friction. Restore randomized dead-joint starts for ALL dead limbs, including vanilla limps and learned legless crawl; enabled DOFs/root remain reference, disabled DOF velocities zero. New reversible slow_loco_vanilla_limps:true and slow_loco_random_all_dead_limbs:true; later disable only first flag to restore extra limp deactivations. Original10/30/30/30 allocation slots retained for adaptive weighting, but effective limb/task cohorts map all limps tovanilla; effective vanilla share consequently increases. Motion/cohort metadata/replay selection use effective tasks (20eligible groups), allocation counters separately preserve slots; no inactive perturbed limp examples inherited in gallery. State keeps assignments and task_override; old failure statistics reset on changed task semantics. Restore vanilla cached geometry/weights/horizons dynamically when sampler changes motion; both forward and reverse reassignment tested. Latest46966_final SHAab6d85a4ab39ee3825c6430bde097646f97e407ae7d000bc4f5d679cb0d07392 saved with independent persistent readback. CPU/migration and2048world2update actualcheckpoint test passed131072samples, finite PPO, random-bank/active-joint checks, masks,friction,boundaries,penalties and sampler/replay invariants. Production20261108_072912_uefn_slowloco_vanilla_limps_2048 on retainedpod6rizfvjruhfird verified advancing46967->46977; independent8row replay loss/reward reconstruction,actual task flags,model/optimizer/normalizer metadata,sampler state and persistentcheckpoint SHA readback passed. Watchdog released until stopped. First live effective cohorts1192vanilla/308one-disabled/342two-disabled/206three-disabled; all limp entries onlycohort0. Local replay verified35variants/all20activegroups; exactlyfour limp entries, allvanilla, proper mandatory dead-leg codes. Parent examples retain original checkpoint/time; inactive perturbed limp entries filtered. No newGPU/laptopcheckpoint transfer;8row600sec replay and2%budget preserved. Helpers deploy_vanilla_limps.py,operate_vanilla_limps.py,test_vanilla_limps_remote.py; evidence Saved/MimicKitSlowLoco/vanilla-limps-20261108.
+
+**November 8 replay continuity across resume — fixed and verified.** The adaptive run had a new local archive, so the scenario selector only contained its first captures. Add explicit replay_parent.json checkpoint lineage, emitted by deploy_slow_policy._observe on future resumes. Scenario gallery inherits missing eligible examples from saved parent captures, prefers current-run examples, stops at unsupported curricula, rejects unrelated/path-traversal capture requests, and retains original labels/ticks plus vanilla-first order. Virtual capture IDs load the original parent payload without copying recordings; existing capture selector/time and overlay show its actual source run/checkpoint. Fixed terminationDiagnostics assuming every row has a pelvis boundary (static/agonising rows do not), which previously left a stale overlay; row selection refreshes overlay even when animation is suspended. Verified 51 variants/all32eligible groups, first10vanilla, inherited agonising_idle at46740 with matching parent-run label and300tick timeline. Only local singleton replayer restarted; training/bridges/cadence/network unchanged. Evidence Saved/MimicKitSlowLoco/replay-lineage-20261108; viewer scenario_gallery.py/server.py/viewer.html and deployment lineage hook.
+
+**November 8 adaptive scenario sampling — VERIFIED RUNNING.** User requested vanilla-first replay ordering, up to2x sampling for terminated scenarios and a stacking2x bonus for moving crawl with both legs disabled. Vanilla rows now sort first in the existing selector; original names/tick counts/arrows retained. New adaptive_slow_rows.py preserves205/615/614/614 cohort sizes, computes1+recent training failure fraction per motion/cohort every60seconds (minimum16completed episodes), and doubles moving-crawl/cohort2 weight to2..4. Normal timeouts and frozen replay episodes do not count as failures. Largest-remainder quotas preserve every eligible group; pending assignments apply only at normal episode reset with all cached motion-specific masks/weights/horizons/boundaries rebound. No active episode retargeting, no reset-frequency probability bias. Sampler counters/weights/assignments/pending plan persist in checkpoints; per-group weight, failure rate, current and target rows log under sampling/. Existing physics, losses, disabled-limb rules,8row/600sec replay and2%evaluation budget retained.
+Latest46765_final SHA819d56363a50abc9c77f41b16bce49e1f0fdfb4baaa815939d165c0c6562f1d2 saved and persistent readback verified. CPU allocation/rules and actual-checkpoint2048world2update GPU preflight passed131072samples, finite PPO, sampler roundtrip, replay exclusion and reset-only rebinding. Production20261108_064232_uefn_slowloco_adaptive_crawl2_2048 on retainedpod6rizfvjruhfird verified advancing46766->46786. Independent8row mixed-motion replay reconstruction, source/model/optimizer/normalizer metadata, sampler checkpoint state, live bounded weights/fixed cohort quotas and persistent checkpoint SHA readback all passed. Initial moving-crawl/cohort2 allocation137 versus77 before its bonus; first failure-based report at46769 requested189, applied only as episodes reset. Setup watchdog released until stopped. TB8035 and replayer8021 returned HTTP200. Production receipt production-verified.json. No new GPU or laptop checkpoint transfer. Helpers deploy_adaptive_slow.py, operate_adaptive_slow.py, test_adaptive_slow_remote.py; evidence Saved/MimicKitSlowLoco/adaptive-rows-20261108.
+
+**November 8 replayer layout correction — verified.** User rejected the extra scenario dropdown and changed labels. Removed All scenarios dropdown/count badge; the existing row selector and up/down arrows now browse all saved scenarios. Preserve exact original clip labels and `· N ticks`, original sorting, checkpoint selector, capture time and full loss overlays. Cross-capture selection loads the original payload; explicitly selected historical capture rows override their latest gallery counterparts. No combined synthetic rollout or extra controls. Index v2 retains effective_k; browser verified 49 available variants, learned crawl 78-tick capture and arrow transition to 300-tick vanilla with matching checkpoint and timeline. Training and replay cadence untouched; only local viewer restarted. Supersedes the extra-control UI described below.
+
+**November 8 replayer scenario gallery — verified.** Eight frozen replay worlds per capture remain intentional for the existing 2% evaluation budget, with 600-second requests and rotation across 32 eligible motion/cohort groups. Previously the viewer exposed only the selected capture's eight rows. Added All scenarios selector spanning immutable local captures, retaining the latest received example per motion/cohort/disabled-limb-code; currently all 32 groups and 47 distinct limb variants. Each option explicitly shows its own checkpoint and timestamp; selecting it loads its original capture and row, with original losses/geometry. This is a mixed-checkpoint browsing index, not a simultaneous evaluation or a guarantee that every possible limb combination has already been sampled. New combinations appear when received. Local incremental metadata cache (~43 KB) avoids repeated frame parsing; only one capture resides in the viewer. No cloud downloads, checkpoint transfer, trainer restart or sampling/replay-budget changes. Only singleton local replayer server restarted. Browser navigation/provenance and incremental-cache/add/delete/unsupported-run tests passed. Source: stepper/training/rollout_debug_viewer/{scenario_gallery.py,server.py,viewer.html}. Evidence and backups: Saved/MimicKitSlowLoco/replay-scenarios-20261108.
+
+**November 8 full disabled-limb curriculum restoration - VERIFIED RUNNING.** User clarified perturbations mean dead limbs and requested the prior mix with simple MSE. All10motions restored:205vanilla,615one-disabled,614two-disabled,614three-disabled rows. No arms disabled on either crawl variant; no3-disabled crawls; lying/sitting vanilla-only; limp supporting leg protected. Learned moving-crawl/code12 retains75%hand-reference blend,25cm hands,40x40x200cm no-recenter pelvis box,40%playback,20second horizon, balanced MSE and reference starts. Other rows restore pre-isolation four MSE weights,10second episodes, random dead-limb pose bank, previous limb radii and pelvis spheres/recenters130crawl/70others. Crawl-idle two-disabled-leg playback restored50%. No forward/COM/jiggle/phase auxiliary rewards; retain reciprocal four-MSE reward and100vanilla/500perturbed failure charge, agonising variants remain exempt. Disabled legs only half friction; disabled/enabled arms retain1x. Mixed sphere/box critic uses proper row scales and horizons. Restored fixed motion IDs explicitly survive resets; replay selection rotates across all32eligible motion/cohort groups,8rows/600s with existing2%evaluation budget target.
+Latest45164_final SHA00bb9a209a3d3bd6cec82afa5f732bced59b0b3b9d221a3f0722784702a5543a saved and persistent readback verified. CPU rules/boundaries and actualcheckpoint2048world2-update GPU preflight passed131072samples; all10motion/cohort masks, random-dead-limb vs reference starts, nonstacking radii, leg-only friction, finite rewards/parameters and optimizer/normalizer restore verified. Production20261108_000848_uefn_slowloco_restored_mse_2048 on retainedpod6rizfvjruhfird verified advancing45165->45175. Independent8row mixed-motion replay reconstruction passed MSE/rewards/termination metadata; source/model/persistentcheckpoint readback passed. Setupwatchdog released untilstopped; TB8035/replayer8021 returnedHTTP200. No provider stop/allocation or laptopcheckpoint download. Helpers prepare_restored_curriculum.py,deploy_restored_curriculum.py,operate_restored_curriculum.py,test_restored_curriculum_remote.py; evidence Saved/MimicKitSlowLoco/restored-curriculum-20261108.
+
+**November 7 hand radius25cm - VERIFIED RUNNING.** Increased only slow_loco_legless_hand_radius_m from0.20 to0.25m for moving crawls with both legs disabled. Training and replayer share actual row radii; other cohorts unchanged. Keep75% hand-reference blend, hands-air cutoff disabled, balanced pure MSE,500 failure penalty and other terminations/physics. Latest44678_final SHA f960f680738b9fffafa563e92961a7084c4b36eb1316fa8409d6a06d0045ce2d saved and persistent readback verified on retained pod6rizfvjruhfird. Actual-checkpoint2048-world2-update preflight passed131072samples, optimizer/normalizer restored. Production20261107_222048_uefn_slowloco_crawl_hands25_2048 verified advancing44679->44689->44699. All8 replay rows independently reconstructed and both hand radii25cm verified, blended reference/angular targets preserved. Source/model/persistent checkpoint checks passed; setupwatchdog released until stopped. Existing8-row600second replay and2% evaluation budget target unchanged (initial capture remains existing startup exemption). No new GPU/provider stop or laptop checkpoint download. Evidence Saved/MimicKitSlowLoco/hands25-20261107; helpers deploy_hands25.py,operate_hands25.py,test_hands25_remote.py.
+
+**November 7 crawl hand-reference blend75 + hands-air termination removal — VERIFIED RUNNING.** User approved existing preview and requested amount0.75 only for crawls with both legs disabled. New cached pipeline/crawl_hand_blend.py precomputes wrist-local rotations from shortest world-space swing toward authored crawl travel direction, preserving remaining twist. Applies to crawl/crawl_idle when both leg flags disabled; other motions/cohorts remain original. Static crawl_idle retains existing heading-invariant reward alignment. Root/other joints and wrist pivots unchanged; rebuild wrist angular-velocity tables and interpolation-motion masks. Reset poses, MSE rotation/angular targets,50degree reference-hand cutoff and replay reference share blended state. Base motion files unchanged. slow_loco_hands_air_termination:null removes both-hands>2cm cutoff after20; retain balanced four MSEs,500 failure penalty and other rules.
+Independent SciPy checks across both reference clips: max quaternion discrepancy1.4173e-6rad, velocities and scope masks passed. Latest41619_final SHA62fc946bd2281f85129ffa02dc5e066640bb51d88c4e29369fc262bf447129d3 saved and persistent readback verified; GPU2048world2-update preflight passed131072samples, restored optimizer/normalizer. Run20261107_075535_uefn_slowloco_crawl_handblend75_2048 on retainedpod6rizfvjruhfird verified advancing41620->41630->41640. All8 replay rows independently reconstructed: blended reference quaternions, wrist angular targets and fixed body origins agree; hands-air flags disabled. Verification normalizes quaternion signs/norms and accepts only the two exact native tiny-angle slerp derivatives within0.0002 of its0.001 threshold (3 CPU/GPU boundary samples; remaining error<0.000064rad/s). Source/model/normalizer and persistent checkpoint SHA readback verified. Setupwatchdog released; until-stopped control confirmed. Preserve600sec8row capture and2%evaluation budget. No GPU allocation/provider stop or laptop checkpoint download. Helpers deploy_hand_blend75.py,operate_hand_blend75.py,test_hand_blend75_remote.py; evidence Saved/MimicKitSlowLoco/hand-blend75-20261107.
+
+**November 7 crawl hand-forward blend preview.** User requested interactive reference crawl/crawl_idle inspection with a0..1 hand-rotation blend. Preview at Saved/MimicKitSlowLoco/crawl-hand-blend-20261107 (localhost8863), generated by Labs/RoboticMotionAE/build_crawl_hand_preview.py from current package motions with SHA provenance. Lightweight NumPy/SciPy FK matches MimicKit grouped spherical-joint convention; no Torch or simulator loaded. Shortest quaternion swing aligns right-hand -X/left-hand +X finger axes with authored world crawl travel direction, preserving remaining twist; idle uses same authored heading rather than tilted pelvis axis. Wrist pivots/body transforms unchanged, geometry rotates about actual wrist. Original/blended views, motion selector, frame scrubber, 0.4/0.5/1x speeds, Space play/pause and looping. Browser verified endpoints0degrees both hands,0.5 half angles, idle end-to-start looping and Space pause. Starts paused and suspends animation when hidden. Reused port if present; otherwise one localhost-only stdlib static server19940, no ML imports. Training/package/pod unchanged.
+
+**November 7 balanced MSE + pelvis-height cutoff removal — VERIFIED RUNNING.** User requested removal of pelvis-above-head termination and pure MSE with comparable terms. Set slow_loco_crawl_posture_termination:null, keeping head-floor null. Remove independent crawl-forward bonus/cap and phase auxiliary (weight0); retain established500 failure penalty and all other termination geometry. Reward now1/(1+sum four weighted MSE)-500*FAIL. Preserve disabled-limb exclusions, head velocity3 and active-limp-leg velocity5 MSE factors, physics and curriculum. Allow explicit-null and fixed calibration migration, and allow phase auxiliary weight0 in OmniPPOAgent.
+Calibration on latest replay41347:8equal-weight rows,2041noninitialframes. Old weighted means position4.99180, linearvelocity.071616, rotation4.10701, angularvelocity.157155. Fixed new weights position380.362069, linearvelocity107.428873, rotation54.345209, angularvelocity4.026388 yield2.331894each on calibration data; old total mean9.327577 preserved. Weights stay fixed during training. Source evidence Saved/MimicKitSlowLoco/balanced-mse-20261107/calibration.json.
+Latest41365_final SHA5d61a075e11957ecec7cb76811271755064b6d6132473863b83c0d3ea4bd969a saved and persistent readback verified. First preflight caught old positive-only phaseweight assertion; repaired to allow0, repeated full2048world2-update actualcheckpoint preflight passed131072reward samples. Run20261107_053822_uefn_slowloco_crawl_balancedmse_2048 on retainedpod6rizfvjruhfird verified advancing41366->41376->41386 with optimizer/normalizer restore and phaseweighted0. No provider stop/allocation or laptop checkpoint download. All8 replay rows independently reconstructed; fixed MSE weights and zero phase/forward contributions verified, both height-cutoff flags disabled. Source/model/normalizer metadata and persistent checkpoint SHA readback passed. Setup watchdog released; until-stopped control confirmed. Production receipt Saved/MimicKitSlowLoco/balanced-mse-20261107/production-verified.json. Helpers deploy_balanced_mse.py,operate_balanced_mse.py,test_balanced_mse_remote.py. Training journals only.
+
+**November 7 head-floor termination removed — VERIFIED RUNNING.** User explicitly requested removing head touching floor cutoff. It had been active at tick>=20 with head capsule bottom<=2mm. Set slow_loco_head_floor_termination:null and permit explicit-null migration in both resume-validation branches. Existing disabled path clears runtime failure flags; replayer automatically hides disabled condition. Preserve pelvis-above-head posture rule, head tracking sphere,40x40x200cm world pelvis box, all hand/wrist conditions, rewards and single500 other-failure penalty.
+Trainer was alive at41235 during preceding status check, not stopped. Latest41242_final gracefully saved and SHA/ZIP+persistent readback verified on retainedpod6rizfvjruhfird. Full2048world2-update actual-checkpoint GPU preflight passed131072reward samples with head-floor spec disabled and failure flags always false. Production20261107_042745_uefn_slowloco_crawl_headflooroff_2048 verified41243->41253, optimizer/normalizer restored, source/model verified, all8replay rows independently reconstructed and explicitly head-floor disabled/no head-floor flags, persistentbackup verified, watchdog released untilstopped. Existing replay cadence8rows/600seconds and2%budget retained. No new GPU/provider stop or laptop checkpoint download. Evidence Saved/MimicKitSlowLoco/head-floor-off-20261107; deploy_head_floor_off.py,operate_head_floor_off.py,test_head_floor_off_remote.py. Training journals only.
+
+**November 6 pelvis world box — VERIFIED RUNNING.** Replaced the absolute pelvis sphere with a world-axis box of full size40x40x200cm (half-extents20cm XY,100cm Z), following the existing slowed reference trajectory with no crawl recentering. Inclusive edges plus existing10-micrometre numerical tolerance. Shared FAIL path preserves one500 penalty; other terminations/rewards unchanged. Critic context now normalizes each axis by its corresponding half-extent, retaining160actor/169critic dimensions and optimizer/normalizer restore.
+Latest40664_final saved, ZIP/SHA checked and persistent SHA readback verified on retainedpod6rizfvjruhfird. No checkpoint download, GPU allocation or provider stop. CPU boundary/corner/translation/no-recenter tests passed; full2048world2-update actualcheckpoint preflight passed131072reward samples. Production20261106_235450_uefn_slowloco_crawl_pelvisbox40x200_2048 verified advancing40665->40675; independent8row replay reconstruction, sourceinventory/model and persistentbackup all passed, setupwatchdog released untilstopped. Replayer8021 visually checked: tall cyan box40x40x200cm, per-axis20/20/100cm readout and no-recenter label agree with training. Old replays retain their spheres. Existing600sec/8row replay and2%evaluation budget preserved. Evidence Saved/MimicKitSlowLoco/pelvis-box-20261106; helpers deploy_pelvis_box.py,operate_pelvis_box.py,test_pelvis_box_remote.py. No Unreal changes.
+
+**November 6 extra hand-direction loss removed — VERIFIED RUNNING.** User requested removal of any hand-rotation reward/loss beyond MSE. Set slow_loco_hand_forward_loss:null (entire hand_forward term absent, not zero-weight logging); allowed explicit null in both checkpoint config-migration paths. Other extra hand-jiggle reward and actor regularizer were already disabled. Preserve rotation/angular-velocity MSE,50deg reference rotation termination after20ticks, all other terminations and single500 failure charge, forwardprogress reward and remaining settings.
+Latest40043_final SHA60783f0735f3944d0bac6c6352d0489f59bb9509d8e62692084d33511148ba89 saved and persistent SHA/ZIP readback verified on retainedpod6rizfvjruhfird. No laptop checkpoint download. Full2048world2update GPU preflight passed131072reward samples with exactly4bodyMSEterms/no hand_forward, no jiggle reward, correct50deg cutoff and restored optimizer/normalizer. Current20261106_202349_uefn_slowloco_crawl_handmseonly_2048 verified40044->40054; all8replayrows independently reconstruct reward/MSE/termination, sourceinventory/model and persistentbackup verified. Fixed independent verifier's conditional SciPy Rotation import, previously supplied by hand_forward branch; no runtime change needed. Until-stopped released. Replayer and TB20-23-49 current, disabled hand-direction overlay hidden. Evidence Saved/MimicKitSlowLoco/hand-mse-only-20261106; deploy_hand_mse_only.py,test_hand_mse_only_remote.py. No Unreal/game-journal changes.
+
+**November 6 hand rotation50 cutoff — VERIFIED RUNNING.** Replaced100deg WORLD-forward hand-direction termination with either enabled hand full3D shortest quaternion error >50deg against the SAME slowed reference orientation as rotation MSE. Scope remains movingcrawl/bothlegsdisabled; preserves20tickgrace (firstactive21), disabledhand exclusions, soft60deg directionloss and all otherconditions. No Euler subtraction; q/-q invariant, normalized rotations. New crawl_hand_rotation.py, preparedconfig/migration, recorder and replayer angle/cutoff readout (v16-handrotation50).
+CPU SciPy256pair/boundary/grace/mask tests passed. Latest39937_final saved and persistent SHA/ZIP readback verified on same retainedpod6rizfvjruhfird; no laptop checkpoint download. Full2048world2update actualcheckpoint GPU preflight passed131072reward samples, masks, oldcone disabled and single500 FAILcharge. Production20261106_200501_uefn_slowloco_crawl_handrotation50_2048 verified39938->39948, optimizer/normalizer restored, sourceinventory/model dimensions verified, persistentbackup and all8 independent replay reconstructions passed. Initial8rows all fail at21ticks on newrotationlimit; strictness explicitly reported, no claim of improvement. Verifier compares halfanglecosine nearzero to avoid float32 acos ill-conditioning (~.04deg at referenceidenticalinit); exact50deg FAILflags still independently required. Setupwatchdog released untilstopped. TB8035/replayer8021 current,600sec8rowcapture/2%budget unchanged. Evidence Saved/MimicKitSlowLoco/hand-rotation50-20261106; helpers deploy_hand_rotation50.py,test_hand_rotation50_remote.py. Gamejournal untouched.
+
+**November 6 evening bridges restored.** Cloud training remained running at39877. Singleton sync bridge/dashboard restored, TB8035 and replayer8021 returned HTTP200 with current run and replay39859. Kept incremental transfers,30sec polls, normal replay cadence and single-thread local numerical libraries. No trainer restart/checkpoint download. Receipt Saved/MimicKitSlowLoco/bridges-revived-20261106-evening.json.
+
+**November 6 requested intermediate checkpoint cleanup — complete.** Deleted2 intermediate persistent archives (64,692,672bytes) and1 matching archive on the owned pod (32,410,024bytes). Latest two distinct steps per run, finals, initial and pinned main/rollback checkpoints retained. Active37778 and37817 SHA/ZIP verified against persistent readback on pod; no checkpoint transfer to laptop under low-data preference. Trainer2923 remained alive at37817, no restart. Receipts Saved/MimicKitSlowLoco/checkpoint-cleanup-20261106/{plan,apply}.json.
+
+**November 6 hand-target timing audit.** Read-only check of deployed source and replay37377: all8rows measured reference playback0.400000 within floating-point error (1.8s source cycle becomes4.5s). Hand termination centers use the same slowed reference poses/rotations as MSE;20cm radii confirmed. Targets follow actual pelvis XY translation, retain reference world height/orientation; predicted phase feedback is off. Training unchanged. Evidence: Saved/MimicKitSlowLoco/hands20-reference-init-20261106/hand-target-speed-audit.json.
+
+**November 6 bridges revived.** Local TB/replayer services were absent; cloud
+training remained running (iteration37367). Restarted singleton bridge/dashboard,
+TensorBoard8035 and exclusive replayer8021; HTTP200, current run and fresh
+replay37333 verified. Incremental transfer cursors preserved,30sec telemetry polls,
+normal replay cadence, no checkpoints downloaded and no trainer restart.
+Receipt Saved/MimicKitSlowLoco/bridges-revived-20261106.json.
+
+**November 6 hands20cm + reference-motion starts — VERIFIED RUNNING.**
+User requested small20cm hand termination radii and removal of fake initializations,
+returning to the reference motion as vanilla. Legless-crawl hand spheres now have
+absolute radius.20m (not a multiplier), still pelvis-relative. Other spheres and
+all recent cutoff/reward settings remain. Both legs remain disabled with their
+MSE/torque/termination exclusions. Init changes: no rollout-end bank; no randomized
+dead-joint pose or zeroed dead-joint velocity; complete reference pose and velocities
+at a randomly sampled motion phase, with existing.4 playback scaling. No forced
+frame-zero start. Metadata labels reference_motion, no end-state source/bank.
+
+Changes in slow_loco_disabled.py, train.py resume validation, prepared env_config.
+Latest36576_final safely saved and verified on retainedpod6rizfvjruhfird, persistent
+backup receipt retained. No provider stop/allocation or large laptop download.
+Actual resume configuration migration passed. Full2048world2update GPU test PASSED,131072reward samples, checking exact initial DOF pose/velocity against reference, sampled phase spread,
+passive leg motors still disabled, hand radii across resets, all existing reward/
+termination invariants and finite critic context. Prepared helpers deploy_hands20.py,
+test_hands20_remote.py; evidence Saved/MimicKitSlowLoco/hands20-reference-init-20261106.
+Currentrun `20261106_061319_uefn_slowloco_crawl_hands20_refinit_2048` resumed36576_final
+on the same GPU. SourceSHA046f0395fead6deecc9faa27296625a6fa46ed68cd1a06592ad5e55d8350ef66
+persistently archived/readback and installed with complete inventory match.
+Production VERIFIED advancing36587 ->36617, finite training, actor160/critic169,
+restored optimizer/normalizer, independent8row reward/termination reconstruction,
+and persistent checkpoint36577 SHA readback on pod. Setup watchdog released;
+run until stopped. TB8035 run06-13-19 and replayer8021 current. First8replays
+all reference_motion/no random bank, handradii.20m, episode lengths5-14ticks.
+Independent hand-clearance verifier now preserves recorded quaternion norm
+(SciPy normalizes by default); matrix reconstruction matches raw simulator
+rotation to<1e-16m here, exact termination flags retained. No training geometry
+or cutoff tolerance changed by that verifier repair.
+
+**November 6 continuous pelvis target + both-hands-air cutoff — VERIFIED RUNNING.**
+User requested no periodic pelvis-sphere resets and FAIL when both hand colliders
+are more than2cm above floor after20frames. Current experiment scope remains
+moving crawl with both legs disabled; all other motions/settings unchanged.
+Crawl sphere retains55cm radius and target advancement, anchors only at episode
+reset, and never forgives accumulated drift during that episode (window0).
+Other motions retain their existing recenter intervals. Critic sphere clock is0
+for nonperiodic target, with clamped denominator to avoid NaN/modulozero.
+New crawl_hands_air.py precomputes8corners of each actual oriented hand box
+from collision geometry; GPU lowest-corner worldZ, both >.02m, tick>20. Same
+single500 failure charge through shared FAIL union; existing wrist, posture,
+headfloor and100deg conditions unchanged. Forwardbonus cap5 remains.
+Replayer shows both hand clearances, grace/cutoff, and no-recenter label; v15assets.
+
+CPU tests on POD passed128random rotated box comparisons against SciPy,
+2cm boundary,20frame grace, inactive rows,1200tick no-recenter trajectory,
+unchanged200tick other-row behavior and episode reanchor. JSsyntax checked.
+Gracefully saved latest35942_final on original retained running pod6rizfvjruhfird;
+persistent uploader succeeded and local-on-pod SHA verified. No laptop checkpoint
+or runtime download, no local Torch/sim, no GPU allocation or provider stop.
+Actual resume-config migration passed. Full2048world2update GPU preflight PASSED,131072reward samples checked, finite
+updates, both-hands FAIL mask, single500 penalty, critic clock0, forwardcap5.
+Current run `20261106_034920_uefn_slowloco_crawl_handsair_fixedsphere_2048` resumed35942_final
+on same retained pod. SourceSHAc42efa6c550117986ff2fdf2d3fe89391b1ab9e0e0f703097e3aff7afa7a0b74
+verified against every local file, persistently archived/readback on pod.
+Evidence Saved/MimicKitSlowLoco/hands-air-no-recenter-20261106;
+helpers deploy_hands_air.py and test_hands_air_remote.py. Production verification PASSED:35943 ->35953, source/model/optimizer/normalizer
+checks, independent reconstruction of all8replayrows and persistent checkpoint
+35943 SHA readback on pod. Both-hand termination fired in1of8firstcapture rows;
+all8 have recenterwindow0. SciPy-normalized float32 quaternion cross-check
+clearance error<=0.353micrometres; verifier allows1micrometre and still requires
+exactly identical FAIL flags. Setup watchdog released; run until stopped.
+TB8035/replayer8021 current. No checkpoint deletions or unrelated changes.
+
+**November 6 hand100 termination + speed cap — VERIFIED RUNNING.**
+Current run `20261106_022004_uefn_slowloco_crawl_hand100_speedcap5_2048`
+on replacement RTX 4000 Ada `6rizfvjruhfird` at $0.28/hour. Original pod
+`9snbu59mla2xcd` remains EXITED with disk retained: its host had no free GPU
+when the user said go. Exactly one replacement was allocated. Initial resume
+used latest checkpoint35483, SHA4ccd2f1709e8ade504f005aafecda3a712d303aebbece9f5277188d29863b8b6,
+restored S3 directly to pod. Full2048-world two-update GPU preflight passed,
+checking131072 reward samples, finite updates, masks, grace, single500 FAIL charge
+and signed forward cap. CPU and actual checkpoint migration checks also passed.
+
+For moving crawl with both legs disabled, either enabled hand >=100deg from
+WORLD target travel direction terminates after20frames (first active tick21).
+Existing60deg soft loss, rolling-wrist reset and other failures remain; simultaneous
+failures receive one500 charge. Replay displays cutoff, grace and termination.
+Speed audit found .2343-.2353m/s over full600tickrollouts against .18701m/s target.
+Sphere movement .1842-.1893m/s was correct. Unbounded forward reward reached34.88
+versus5 at target; cap positive progress bonus at5, preserve signed negative
+progress. This removes extra reward for overspeed; it does not physically cap speed.
+Sphere .55m/200tickrecenter and .4 motion playback unchanged.
+
+Production verification caught observer metadata still reconstructing uncapped
+bonus although training correctly applied cap. Independent reconstruction after
+correcting only derived metadata passed. Fixed observe.py, gracefully saved first
+continuation at35497_final (SHA35abfc52ba1ed8999ea43fde063ec6f05ecc051bf4ca57aae4f790ff78bb12a2),
+then resumed that progress on SAME GPU with corrected recorder. Current source
+SHAab6637739ba81ef35a4beb5132fc4b006ecb3c5f62e4744973afed37fa33befb;
+persistent source receipt and full inventory verified. The initial setup deadline save reserve triggered a clean save at35509_final
+after source/model/replay checks passed; resumed that checkpoint with identical
+verified code on the same GPU and a bounded10minute production-confirmation
+window. Receipt verified-code-deadline-restart.json records this handover.
+`deploy_hand_cone100.py verify` PASSED: advancing35510 ->35520, finite training,
+actor160/critic169 inputs, restored optimizers/normalizers, exact installed source,
+all8replayrows independently reconstructed including capped reward/cone failure,
+and persistent checkpoint35510 SHA readback on pod. Setup watchdog released;
+run continues until stopped. Latest verification receipts production-verified.json
+and verified.json. TensorBoard8035 and replayer8021 serve current run;
+viewer asset cache key v14-hand100-speedcap5. Pending.json marked complete.
+Replayer8concurrent rows,600sec cadence,2% evaluation budget; low-data bridges
+retain incremental cursors. No checkpoint/runtime archive downloaded to laptop;
+no local simulation/Torch, no unrelated pod touched. Evidence and helpers:
+`Saved/MimicKitSlowLoco/hand-cone100-20261106/`,
+`Labs/RoboticMotionAE/deploy_hand_cone100.py`, `test_hand_cone100_remote.py`.
+Never use deploy_hand_fix.preserve() here; it deliberately selects older34872.
+
+**November 6 hand-orientation incentive audit — diagnosis only, run unchanged.**
+Exact screenshot checkpoint35440,row4,frame64 verified by root(.696397,.218797,.056208).
+Hands159.041/166.800degrees from WORLD target forward; weighted hand loss125.3605,
+body four-MSE28.2418. Independently reconstructed angles from viewer basis and
+all8rows' recorded rewards: maxangleerror.000894deg, losserror.000331,
+rewarderror.0000172 including single500 termination charge. Hand loss IS included
+in actual training; not a missing-mask or wrong-direction failure.
+Root cause: reward = signed forward + .1/(1+bodyMSE+handloss). Exact frame earns
+3.7432417forward + .00064682tracking. Eliminating hand error with body/progress
+held fixed gives .00341976tracking: gain only.00277294 (0.0741% of forward reward,
+equivalent .104mm/s extra forward speed). Earlier raw-MSE calibration did NOT
+make effective reward pressure comparable; reciprocal saturation + poseweight.1
+makes it negligible. Raising the same coefficient will not solve that scale issue.
+Wrist reset intentionally limits motion/accumulated twist, not absolute direction:
+frame64 spans71.44/50.95deg are within93.44/91.30deg budgets, so wrong static
+orientation can survive. Screenshot's displayed tracking.003420 is stale frontend
+formula omitting hand; current assets already include it. Actual recorded reward
+includes hand and matches .00064682. Reload page to load current diagnostics.
+Recommendation for approval: preserve free60deg cone, move hand penalty outside
+reciprocal tracking and subtract directly from final reward, calibrated against
+forward reward rather than raw MSE. No training/reward/restart performed by audit.
+Evidence Saved/MimicKitSlowLoco/hand-reward-audit-20261106/audit.json;
+stdlib-only reproducible Labs/RoboticMotionAE/audit_hand_reward_20261106.py.
+No GPU experiments, downloads or local heavy numerical work.
+
+**November 5 bridge cadence correction — no hourly cap.** User clarified that
+normal replay cadence must stay; the goal is eliminating wasted transfers, not
+throttling useful telemetry. This supersedes the earlier 5 MiB/hour / 30–60 minute
+replay restriction. `Saved/MimicKitSlowLoco/bridge-network.json` now has
+metered=false, poll_seconds=30, replay_seconds=0, and uses the original compressed
+`/workspace/mimickit_trial/pipeline/telemetry.py`. Every newly generated replay
+is fetched; trainer capture interval remains600seconds (10minutes). No trainer,
+GPU, reward, checkpoint or source-package changes.
+Durable per-run cursors and usage accounting remain in bridge_meter.py: incremental
+events, unchanged replays skipped, partial downloads survive restarts. SSH timeout
+15seconds, keepalive30seconds x2; singleton observers, no checkpoint transfers.
+Local TB8035 and replayer8021 serve local cached data. The optional metered helper
+and tests remain available but are NOT active. Earlier capped-mode receipt is
+historical only: Saved/MimicKitSlowLoco/metered-bridges-20261105.json.
+
+**November 5 absolute hand direction + accumulated wrist roll — VERIFIED RUNNING.**
+User rejected194154run and explicitly confirmed target crawl WORLD travel direction,
+independent of pelvis rotation (supersedes earlier pelvis-heading selection).
+Restart from that run's INITIALIZATION34872_final, never its later weights.
+Rejected35157_final safely archived separately; retained pod9snbu59mla2xcd.
+Hand60deg cone now uses fixed targetcycle travelXY; no pelvis input. Same hand
+physical finger axes right-X/left+X and squared excess radians, enabled-hand mean.
+Recalibrated coefficient38.79580695994729 against same original1664frame capture:
+raw.7867558746 -> weighted30.5228290, equal four-term bodyMSE mean. Existing
+.1/(1+physical_loss_total) tracking branch and signed forward5 reward unchanged.
+Exact screenshot34981row0: old projected pelvis-X heading was -63.64deg while
+head/pelvis displacement indicated -24.27deg; worldtarget approximately+X.
+Wrist audit: screen-left/anatomical-right wrist accumulates1249.6deg over167ticks,
+yet max15ticktravel136deg stays below150.4 budget. Other20srows reach~4200deg.
+Existing15tick110%angulartravel retained; ADD non-forgetting episode twist range
+about forearm localX. Continuous signed swing-twist unwrapping; near180deg swing
+singularity use local axial rotation increment instead of clearing history.
+Quaternion sign aligned before extraction; min/max range retained until reset.
+Reference dense32769phase samples ranges84.94764/83.00180deg,110%budgets
+93.44243/91.30198deg. Same20tickgrace+3consecutive; FAIL500 once via existingunion.
+CPU streaming matches independent SciPy exact8badrollouts; allfail22..28. Base
+crawl64phase starts x1200ticks passes, including cycle seams. Slow1deg/tick spins
+that evade oldwindow fail96/94ticks; sign flips and reset pass. Actualenvhook
+proves arbitrary pelvisyaw/tilt leaves handloss unchanged; deadhand masks retained.
+Evidence Saved/MimicKitSlowLoco/hand-fix-20261105/; helper
+Labs/RoboticMotionAE/deploy_hand_fix.py. No new GPU or checkpoint deletion.
+Verified actual34872 checkpoint full2048-world preflight2finiteupdates and131072
+reward samples; testupdates discarded. Production34873->34883 advanced. All8first
+replay rows independently reconstruct world handloss, rolling+accumulatedtwist
+termination and single500FAIL; wrist failures22..33ticks. Actor160/critic169,
+optimizer+normalizer restored. Same retained pod, new trainer30984/guard30985.
+Current run 20261105_210756_uefn_slowloco_crawl_worldhands_rollstop_2048. Restartcheckpoint34872 SHA
+e92117f904140d74b0635719257aaf61ecc494ba5cb205fae33ca689d337020a remains safe.
+Source SHA3b065a78cdafcdf68c609ff1ecd6e1a8f5a56b76b1aa0ca92955aa71fcdfc837; persistentcheckpoint readback verified,
+watchdog released untilstopped. Firstcapturecost2.467s;
+600s target and2%costgovernor unchanged. LocalTB/replayer HTTPdata verifies all8rows
+worldtarget and bothhands accumulatedrollrange/budget overlays. Refresh an already
+open replayer page to load updated JS diagnostics (server serves no-store assets).
+TB http://127.0.0.1:8035/?tagFilter=%5Eloss%2Fhand_forward%24&smoothing=0&runFilter=21-07-56#timeseries
+Replayer http://127.0.0.1:8021/
+
+
+**November 5 crossed-leg audit — read only, no training change.**
+Exact screenshot rollout34974 row0 frame5 (root .044707,.305847,.010880 in viewer).
+The active XML explicitly excludes left_thigh/right_thigh collision, inherited
+from source PHAT exclusions by Labs/MimicKitUEFN/build.py. Self collision defaults
+on; dead-limb flags disable torque/MSE/termination, not geometry/contact. Exact
+capsule-to-capsule signed clearance from recorded basis and XML geometry: frame0
+-17.129cm, frame5 -16.002cm. This rollout_end initialization already contains the
+crossed/interpenetrating thighs; original-startrow7 is clear (+2.596/+2.205cm).
+Evidence Saved/MimicKitSlowLoco/leg-collision-audit-20261105/audit.json. Proposed
+repair: enable thigh pair and sanitize late-state/random initializations before
+restarting, to avoid explosive contact correction. No run/settings changed.
+
+**November 5 hand-forward 60-degree loss — VERIFIED RUNNING.**
+User selected pelvis heading. Current legless moving-crawl rows only. Physical
+finger axes right hand -X / left hand +X, compared in 3D to horizontal pelvis
+heading (-X projected onto XY; existing AE +Y fallback below .25 projection).
+Normalize simulation quaternions before rotation. Average squared angular excess
+above60deg over enabled hands; no cost inside cone, finger-axis roll unconstrained.
+Fixed coefficient70.03784824175938: latest saved eight-row replay1664post-init
+frames had mean four-term weighted bodyMSE30.5228290 and raw angular cost.43580478;
+new weighted mean matches30.5228290. SHA of calibration replay
+0efee6df4c075ed757f575d20685018306d35a9b4fc078d85ff683bba9039952.
+Loss is appended to physical loss inside existing .1/(1+physical_loss_total),
+not a separate subtraction from forward reward. Signed progress5 and FAIL500,
+rolling-wrist/head-floor/posture/jiggle/sphere termination all unchanged.
+No added termination, physics, network/input, sampling or replay-budget changes.
+CPU independent SciPy reconstruction all8rows,60deg boundary, yaw/sign/axialroll
+invariance, near-vertical heading, dead-hand mask and row scope passed. Full2048
+actual-checkpoint GPU test2finiteupdates,131072reward samples match full formula.
+Testupdates discarded. Latest34872_final preserved locally and persistent;
+SHAe92117f904140d74b0635719257aaf61ecc494ba5cb205fae33ca689d337020a.
+Helper Labs/RoboticMotionAE/deploy_hand_forward.py; evidence
+Saved/MimicKitSlowLoco/hand-forward-20261105/. Current launch 20261105_194154_uefn_slowloco_crawl_hand_forward60_2048
+on same pod9snbu59mla2xcd, trainer30162/guard30163; bounded watchdog
+released after advancing statuses, independent replay and backup readback.
+TB loss/hand_forward; replayer weighted loss plus right/left angle and60deg cone.
+Production34873->34903 verified advancing with finite parameters; all8replay
+rows independently reconstruct MSE, newhandloss, reward andtermination. Actor160/
+critic169 and optimizer/normalizer restored. Persistentcheckpoint readback verified;
+setupwatchdog released untilstopped. Source SHA2234acb18f43b4eddda2f3de38aede16e75dfb2855f638b06aff10ff2aba9239.
+LocalTB loss/hand_forward card and eight-row replayer loss/angle metadata verified.
+Initial concurrent600tick capture cost17.284s;
+600s target interval retains reserve-next-capture2%budget governor, so expensive
+captures can delay the next one. No GPUs allocated or checkpoints deleted.
+TB http://127.0.0.1:8035/?tagFilter=%5Eloss%2Fhand_forward%24&smoothing=0&runFilter=19-41-54#timeseries
+Replayer http://127.0.0.1:8021/
+
+**November 5 rolling wrist-rotation budget110% — VERIFIED RUNNING.**
+User chose angular-travel budget instead of reference-pose-envelope restriction.
+Current legless moving-crawl scope; sum shortest hand-relative-forearm quaternion
+increments over15ticks (0.5s at30Hz), per-hand maximum over basecrawl at40% speed
+multiplied1.1. Fullcycle32768phase-start samples/hand, including wraparound:
+right reference136.7289658deg => budget150.4018623deg; left118.1869178deg =>130.0056096deg.
+Grace20ticks, same hand must exceed for3consecutive eligible ticks (earliest22).
+No reference-phase matching or airborne exemption. Existing head-floor, posture,
+jiggle and sphere rules retained; FAIL500 exactly once. History+previous relative
+rotation reset from actual initialization; global body rotation does not count.
+Motion SHA7b1e3f15843521a6495906629582f50ae2ac5e24841f329f7b62cc274aa3698a,
+playbackrate.4 and30Hz checked at startup to prevent stale calibration reuse.
+CPU tests: independent SciPy streaming reconstruction all8savedrollouts, all8
+rolling exploits caught (original-startrow7tick56), independent4096phase reference
+check passes, reset/commonrotation/quaternionsign/grace/persistence/singleFAIL pass.
+Helper Labs/RoboticMotionAE/deploy_wrist_budget.py; evidence
+Saved/MimicKitSlowLoco/wrist-budget-20261105/. Same retained GPU; no allocation.
+Actual34613 checkpoint2048-world preflight passed2finite updates,3171 wrist-budget
+failures checked; testupdates discarded. Resume34613_final SHA95d3d516e7fb574a22c188c53ac368caeebdde980eed014b69ee7ed5da5b8ce0
+preserved locally and persistent. Production34614->34624;
+independent8-row geometry/MSE/reward/termination reconstruction passes,
+8rows end at wrist-budget cutoff. Existing500FAIL chargedonce.
+Current run 20261105_183054_uefn_slowloco_crawl_wrist_budget110_2048 on retained pod9snbu59mla2xcd,
+trainer29338/guard29339; actor160/critic169 unchanged.
+Source SHA3d3ba563a85509555173dba8be834df60b1c82a4fc8a13907a5f63bfa2158b93. Persistent checkpoint readback verified;
+setupwatchdog released untilstopped. No GPUallocation or checkpointdeletion.
+First capturecost2.435s;600s/2%budget unchanged.
+TB http://127.0.0.1:8035/?smoothing=0&runFilter=18-30-54#timeseries
+Replayer http://127.0.0.1:8021/ shows perhand travel/budget,grace,streak,termination.
+
+**November 5 wrist-roll exploit audit — READ ONLY; no training change.**
+Latest saved rollout34433 from170423 run,8 rows. Remote single-thread CPU only,
+no simulator/GPU experiments or restart. Evidence Saved/MimicKitSlowLoco/
+wrist-roll-audit-20261105/{audit.py,report.json,options.json,axial-check.json,wrist-roll-options.png}.
+Snapshot replay SHA bf0bc1efa2d2db9f5600c354cde474ec3cac8fa927f4526c6b5b23a4a0c6843e.
+Both wrists have three unlimited XML axes. Existing jiggle termination needs
+reversals, permitting steady wrist rolling. Hand-relative-to-forearm quaternion
+measurement removes shoulder/elbow/global rotation. Right wrist maximum nearest
+reference-pose distance109..127deg across8rows. In original-start row7, axial
+swing/twist unwrapping around forearm localX accumulates4423.9deg fromtick20to600,
+~12.3turns; projection norm>=.644 avoids twist singularity. Left net-10deg,
+range99.2deg. Right row7 max15tick angular travel223.1deg vs fullreferencecycle
+max136.7deg at40%; fullspeedreference313.8deg, so fixed180 cap is rate-specific.
+Proposals only: nearest ANY reference wrist rotation >60deg for3consecutive ticks
+after20grace (phase independent), or >180deg travel over15ticks at40% with same
+persistence. Both flag all8currentrows; row7first26vs59. Base sampled reference
+passes: nearest deviation<=3.87deg due interpolation; travel<=136.73deg.
+Contact-gated variant (hand box lowestZ<=1cm) retains first60deg detections in
+currentcapture, but leaves airborne rolling possible. Recommend60deg envelope
+first; allows any reference phase plus margin and catches slowrolling as well.
+Protection established for sampled reference, not all possible good recovery gaits.
+No conditions/rewards/settings deployed; user asked for proposals.
+
+**November 5 head-floor termination — VERIFIED RUNNING.**
+User requested head touching floor to fail after20frames. New crawl_head_floor.py
+uses the actual XML head_shape0 capsule (not head origin or neck colliders): rotate
+its two local segment endpoints into world space, take lowerZ minus radius8.625cm.
+Current legless moving-crawl rows only; frame0..19 exempt, frame20+ fails at
+clearance<=2mm (contact tolerance). Existing posture cutoff15frames and all other
+conditions stay; simultaneous failures charged500 once. Adds replay clearance/grace/
+termination overlay and reward/crawl_head_floor_* TB diagnostics.
+CPU tests passed exact XML shape,100random orientations against SciPy oracle,
+frame19/20 boundary, excluded motion, actual done hook and no double500.
+Checked saved reference poses minimum clearance30.46cm. Latest34248_final preserved
+locally+persistent before retained-GPU preflight; SHA
+08cf5783ba363803bef594a8ff08614755a81f3b71c2a8705bd495a6ea6c94b2.
+Helper Labs/RoboticMotionAE/deploy_head_floor.py; evidence
+Saved/MimicKitSlowLoco/head-floor-20261105/. No new GPU or checkpoint deletion.
+Verified2048-world actual34248 preflight:2 finite updates,4210 head-floor
+failures checked. Production34249->34259; independent8-row geometry/MSE/reward/
+termination reconstruction passed, all8 end at head-floor cutoff. Persistent
+checkpoint readback and source hashes verified; watchdog released until stopped.
+Current run 20261105_170423_uefn_slowloco_crawl_head_floor_2048 on retained pod9snbu59mla2xcd,
+trainer28314/guard28315; actor160/critic169 unchanged.
+Source SHA8965b8583b23b9e28e1902ea5e1fc939dd40922174a21d80b72e9c2c6700e41d.
+First replay overhead2.33s; existing600s target/2% governor unchanged.
+TB http://127.0.0.1:8035/?smoothing=0&runFilter=17-04-23#timeseries
+Replayer http://127.0.0.1:8021/ serves34249 with per-row head-floor overlay metadata.
+
+**November 5 local bridges revived.** After local services were absent, restarted
+slow-loco bridge/dashboard via singleton observe(), TensorBoard supervisor8035
+and replayer8021. Fresh telemetry confirms training iteration 34165;
+replayer capture34082 synced. Both pages HTTP200; latest ten TB runs retained.
+One worker per service (venv launcher/child pairs are not duplicates). No remote
+training restart or settings changes. Receipt: Saved/MimicKitSlowLoco/bridges-revived-20261105.json.
+
+**November 5 pelvis/head posture cutoff — VERIFIED RUNNING.**
+User identified rollout31602 frame50, row0/late bank7,230ticks, run064519.
+Exact recorded body origins: pelvisZ .359935462474823m, headZ .13451993465423584m.
+Reset when pelvis_world_z-head_world_z >= .22541552782058716m, from tick15
+(0.5s at30Hz); ticks0..14 exempt. Applies to moving crawl with both legs disabled,
+matching the active experiment. Other motions/cohorts unchanged. World vertical,
+no pelvis-rotated frame or absolute height threshold. Same500 FAIL charge once,
+including simultaneous sphere/jiggle/posture failures. Existing critic already
+observes body heights and episode age; actor160/critic169 contracts unchanged.
+Reference-crawl poses in that full capture never cross (max gap .0017501116m).
+Exact bad replay first crosses at tick50. CPU actual done-hook tests cover equality,
+grace boundary, excluded motion and no double penalty. Actual latest31704 checkpoint
+2048-world GPU preflight:2 finite PPO updates,1188 posture failures checked before
+reset. Preflight updates discarded; production resumes saved31704, not preflight.
+New metadata and replayer overlay show height gap/threshold, grace and termination;
+TB reward/crawl_posture_termination_per_1000_ticks and new_failure variant enabled.
+Initial080451 launch was rejected before training by the separate Run-LR config
+validation branch. Corrected both validation paths; executed the actual launcher
+block against31704 successfully. GPU remained allocated; no training progress lost.
+Signed forward reward, disabled-action PPO, critic context, physics,90% recovery
+bank,20s episodes, existing spheres and replay600s/2% budget remain intact.
+Verified 31705->31715; independent eight-row MSE/reward/FAIL
+reconstruction passes, 8 replay rows end at the posture cutoff.
+Persistent checkpoint SHA readback verified; setup watchdog released until stopped.
+Current run 20261105_081017_uefn_slowloco_crawl_posture_cutoff_2048 on retained pod9snbu59mla2xcd,
+trainer27557/guard27558. No extra GPU or checkpoint deletion.
+Latest31704_final preserved locally+persistent SHA50bea1a2c66037f5bd972dcd9d33a8868a7a9a63088314c618a6aadbba11e863.
+Source SHA8aa775d3575b8ad644cd0c731f2f90004ef9e9175d1eef4bd1d7a6afeb6fb5c9.
+Helper Labs/RoboticMotionAE/deploy_crawl_posture.py; tests test_crawl_posture_remote.py;
+rule crawl_posture_termination.py. Exact training wrapper stays in
+Saved/MimicKitSlowLoco/package/pipeline/train.py; do not overwrite with generic.
+Calibration, CPU/GPU, resume and verification receipts:
+Saved/MimicKitSlowLoco/head-below-pelvis-20261105/ .
+TB http://127.0.0.1:8035/?smoothing=0&runFilter=08-10-17#timeseries
+Replayer http://127.0.0.1:8021/ .
+
+**November 5 attribution of the post-fix episode-length rise — read-only.**
+Current run064519 remains unchanged/running. Remote single-thread CPU inspection,
+no GPU allocation, physics rollouts, restart or learning ablation. Evidence in
+Saved/MimicKitSlowLoco/progress-attribution-20261105 (collect/probe/summarize plusJSON).
+Logged speed old last10 mean8.23cm/s -> new last5 mean10.35cm/s (~26%).
+Current cumulative train length6.07->7.37s is partly a reporting change: tracker
+now persists across outputs. Reconstructing non-overlapping completed cohorts
+still shows6.07s initially then7.31,7.24,7.48,7.60,7.63,7.93,7.81s. Not solely
+a smoothing artifact, but startup completion censoring prevents a clean causal ratio.
+New small frozen test captures7.03,7.88,7.73s; not yet a monotonic test trend.
+Old episode/test_seconds is not populated for new runs; new equivalent is
+evaluation/sampled_seconds, eight episodes versus previous full2048 evaluation.
+Same seven OLD late-state trajectories rescored: discounted forward contribution
+1.2407 ->127.6686, no behavioral change. New objective rewards net pull/pause and
+gives progress meaningful weight againstFAIL500; leading explanation for movement.
+Critic probe of18 identical bank physical observations with changed sphere-only
+context (target49.5cm ahead vs centered, radius55cm) reduces predicted return by
+54.74 on average at model31469. Old160-input critic cannot distinguish these.
+This demonstrates learned context use, not calibrated value accuracy or a causal
+learning ablation. PPO clip fraction22.53%->14.59%, consistent with removing14dead
+dimensions but not proof of its separate causal share. Useful recent throughput
+~5.1k/s vs prior audit~2.7k/s. Global output resets also no longer truncate episodes.
+Saved replay bank IDs overlap but initial velocity/phase differ; rejected as a
+matched-initial-state comparison. All fixes landed together: no exact single-factor
+attribution is established. Do not interrupt the successful run to test speculation.
+
+**November 5 progress/critic/evaluation fixes — VERIFIED RUNNING.**
+User approved the four deep-audit fixes, including critic context, with replay
+target600s and evaluation budget2%. No further physics/curriculum changes.
+Crawl/code12 reward:5*dot(delta_pelvis_xy/dt,target_xy)/||target_xy||² +
+.1/(1+weighted physical MSE). Signed/unclipped net progress: backward subtracts;
+equal displacement earns equal undiscounted progress despite pull/pause.
+FAIL500 once, existing jiggle/sphere termination,90%18-state recovery bank and
+all physics remain. Other motions retain reciprocal tracking reward.
+PPO rollout/optimization log probabilities both exclude disabled motor DOFs.
+Actor160inputs/34commands unchanged. Critic169inputs adds sphere offset/radius,
+clock,radius,enabled,remaining horizon,jiggle streak/warmup. Initial new columns
+and SGD momentum zero; old actor/value predictions preserved by migration.
+Jiggle counters summarize rather than encode the complete15-frame detector history.
+Full actual2048-world checkpoint preflight passed four finite PPO updates,
+masked actor/critic sample exclusion, frozen replay policy and independent reward
+reconstruction. These tests establish correctness, not improved learned gait.
+Full-batch serial evaluation removed. Eight frozen-policy replay worlds share
+physics with2040 learning worlds; all eight are excluded from both optimizers and
+phase auxiliary loss. Checkpoint output no longer resets the whole training batch.
+Replay target600s is subordinate to the2% budget. Admission reserves the complete
+next capture: max(15s,1.15*largest measured capture), in addition to all spent cost.
+One startup capture is allowed to measure cost; its startup cumulative fraction
+can exceed2%, and its debt is paid before another capture. CPU dispatch, GPU events
+and reserved-world capacity are conservatively charged separately. This is a
+measured-cost governor, not a guarantee against arbitrary future runtime spikes.
+Preflight capture10.13s/600=1.69%; first production11.65s=1.94%; second production
+12.99s=2.16% at exact600s, so the latter did NOT pass a fixed ten-minute2% claim.
+The scheduler was corrected to reserve future cost rather than only repay old
+cost. A32-capture variable-cost scheduling test passed <=2% after bootstrap.
+Throughput subtracts resumed lifetime samples. TB includes budget and sampled
+eight-row metrics; sampled evaluation is not a full-population evaluation score.
+Production advanced 31378 -> 31388; independent eight-row
+reward/FAIL reconstruction, source hashes, actor160/critic169/normalizer160,
+optimizer restoration, learned critic context weights and persistent checkpoint
+SHA readback passed. Setup deadline released to until-stopped.
+This continuation's complete startup capture cost 12.146s
+(nominal 2.024% at exactly600s).
+Its next capture reserves 15.000s and cannot start
+before elapsed 1357.3s, plus the output cadence gate.
+Current run 20261105_064519_uefn_slowloco_progress_critic_masked_2048, retained pod9snbu59mla2xcd,
+trainer26459/guard26460.
+Resumed checkpoint_0031377_final.zip; local+persistent SHAb3949668c0da1758cd99ce65e93f45badcc4eb44ff188e1191e43889218033eb.
+Source SHAafc713eb4210261702e89bb42e6ba6296aeb9da04eb7a8b7dc6ba5bcbbe0a70d.
+Original31303_final,31336_final and31377_final preserved; pre-experiment main untouched.
+No new GPU, checkpoint deletion, or local Torch/physics workloads.
+Helpers: Labs/RoboticMotionAE/deploy_progress_learning.py and deploy_progress_budget.py.
+Source ProgressAgent: Labs/RoboticMotionAE/progress_policy.py. Exact deployed wrapper:
+Saved/MimicKitSlowLoco/package/pipeline/train.py (do not replace with generic wrapper).
+Receipts: Saved/MimicKitSlowLoco/progress-fixes-20261105, cadence and budget-reserve.
+TB http://127.0.0.1:8035/?smoothing=0&runFilter=06-45-19#timeseries
+Replayer http://127.0.0.1:8021/ . Training bridge/dashboard are singleton services.
+Learning improvement still requires a matched-checkpoint comparison.
+
+**November 5 forward-learning deep audit — READ ONLY, production unchanged.**
+User asks why progress is extremely slow. Source-verified retained run advanced
+31216->31236. Analyzed76reward logs/130PPO logs and32saved episodes (24recent),
+using one low-priority remote CPU thread, no GPU allocation or physics sweeps.
+First/last10 logged speed6.90->8.20cm/s (~19%), forward reward.02055->.02059.
+Confirmed instantaneous target-speed matching penalizes pull/pause motion:
+half time2x target/half stopped has target-average progress but zero extra reward.
+21recent late episodes discounted forward+1.17 vs terminal-103.96; full dense+3.67.
+Actual sphere class counterexample proves identical physical observations with
+different hidden anchors can have opposite next-tick failure outcomes. PPO still
+includes14dead leg outputs in its34D likelihood, adding avoidable variance.
+Latest full evaluation152s per300s cadence; ~5449training vs2680wall transitions/s.
+Upstream Samples_Per_Second incorrectly includes pre-resume samples in numerator.
+Recent causes21pelvis/3head,zerojiggle; independent reward error<1.47e-5; engine
+bank observation reconstruction validated<1.16e-5, no broad normalizer failure.
+Recommendation, NOT DEPLOYED: signed net-forward progress dominant over pose,
+consistent dead-action likelihood mask, critic sphere error/age, small replay
+cohort instead of frequent full2048 evaluations. No claim of proven causal shares
+or sustained mechanical gait capacity. Full evidence and limitations:
+Saved/MimicKitSlowLoco/progress-audit-20261105/REPORT.md. Live run/config/checkpoints
+remain the reciprocal2048 run below; do not treat proposals as current settings.
+
+**November 5 global reciprocal reward — VERIFIED RUNNING.**
+User approved fixing reward saturation for all slow-loco motions/cohorts and
+resuming latest. Shared tracking reward1/(1+sum weighted physical MSE), replacing
+exp(-sum); same targets, weights, body masks. All10motions inherit this shared
+transform, including temporarily disabled motions; crawl-only selection retained.
+Forward reward remains legless-crawl-only maximum.07531281706484844, fixed calibration
+on30427/30439 using1843/205 start proportions. FAIL500 retained once; all physics,
+termination,optimizer/normalizer,90% late starts,20s horizon and300s replay unchanged.
+CPU actual shared reward method400synthetic rows,strict migration,old/new independent
+replay reconstruction passed. Production8-row replay matches reciprocal+forward
+minusFAIL500; late-start pose rewards.0199–.0408,forward.0190–.0340 on first capture.
+Latest30465_final preserved locally+persistent SHA
+3d559b9b7c82a88bd6ea4a4f33747a2871edbe283d3fecba4e96beb70dda1c24.
+Resumed on retained pod9snbu59mla2xcd, trainer24108/guard24109; no new GPU.
+Run20261105_002134_uefn_slowloco_disabled_curriculum_reciprocal_2048.
+Verified30466->30476,1,997,340,672samples;160inputs and optimizer/normalizer restored.
+Persistent new checkpoint SHA readback verified; watchdog released to until-stopped.
+TB8035 new00-21-34 run plus9previous, replayer8021 HTTP200/current mirror verified.
+Laptop interruption reconciled before retry: old trainer finished cleanly, no duplicate;
+remaining inference checks performed remotely. Observer/server singleton controls used.
+Source6e5474c0113d0d1af7b156fa595f8d5d6346d76123ca2d584cf4495cc9354808.
+Helper Labs/RoboticMotionAE/deploy_slowloco_reward_fix.py; evidence
+Saved/MimicKitSlowLoco/reciprocal-reward-20261105. Critic inputs unchanged; no learning
+improvement claim yet. Original main pre-experiment rollback remains untouched.
+
+**November 4 late-start stall investigation — READ ONLY.**
+48 deterministic saved episodes (30306–30374):42 tail starts average4.06cm/s,
+3.30s;6 original starts9.77cm/s. Latest tail examples4.92cm/s;original11.54cm/s.
+43 pelvis sphere failures,5 head,zero hand/jiggle; first crossing matches final.
+All retain FAIL500. Eleven identical bank-state comparisons:8 improve speed,
+3 decline; not evidence of broad collapse. Confirmed pose-reward saturation:
+tail mean exp(-MSE)=1.636e-9 versus forward.004135; old forward calibration used
+initial near-reference frames and is unrepresentative of current90% tail starts.
+Code audit confirms FAIL return/bootstrap path and active finite PPO; no missing
+penalty bug. Critic lacks sphere displacement (existing observation aliasing).
+CPU bank inference using actual30305 resume model: finite actor/critic, correct
+limb flags;15/2880 features clip, only torso/head orientation channels18/24.
+No catastrophic normalization failure. Critic start values -101..-229.
+Source hashes match running provider. No run/config/physics changes or new GPU.
+Recommend restoring dense reward sensitivity on actual late-state errors before
+another training change; critic-only sphere-error input is a separate proposal.
+Evidence Saved/MimicKitSlowLoco/late-start-stall-audit-20261104/REPORT.md.
+
+
+**November 4 rollout-end starts90% — VERIFIED RUNNING.**
+User increased late-rollout initialization60->90% and explicitly retained FAIL penalty.
+Fixed1843/2048 late-state rows (89.9902%),205 original rows. Same18-state bank SHA
+286864237d82e12171391e939526ea2dde889eb7dc050e95089268b9231d7453;
+pose/velocity/phase restoration, physics, rewards,20sec horizon and all termination
+rules unchanged. FAIL subtracts500 once for both start types; normal TIME uncharged.
+Replayer now guarantees7 rollout_end and1 original example each capture, rotating
+world selection. This display sampling does not change training allocation.
+Actual bank loader/replay selector CPU checks passed at60/90% over400 capture rounds;
+prior full2048-world reset/velocity/phase/GPU preflight reused for unchanged restore.
+Resumed newest30305_final on retained pod9snbu59mla2xcd, no additional GPU;
+run20261104_230424_uefn_slowloco_disabled_curriculum_crawl_endstarts90_2048,
+trainer23177/guard23178. Verified30306->30316,1,986,854,912samples;
+optimizer/normalizer restored. Eight-row replay independently verifies rewards,
+FAIL500,1843/205 allocation,7/1 examples and exact saved initial poses/velocities.
+Persistent backup SHA readback verified and until-stopped released; TB8035 and
+replayer8021 HTTP200. Latest30305_final is safe locally+persistent, SHA256
+501181fce7e9bc92692b7df8d8adc45c6e3d24764e8c54bf99fd1db294547198.
+Source096e034216ef3448d3de9b9595226264a4aecfc3bcddccd796775903001b875f.
+Evidence Saved/MimicKitSlowLoco/crawl-endstarts90-20261104; helper
+Labs/RoboticMotionAE/deploy_crawl_endstarts90.py. No learning-improvement claim.
+
+**November 4 rollout-end starts60% — VERIFIED RUNNING.**
+User requested practicing continuation from poses reached near rollout ends.
+Resumed latest30213_final on retained RTX4000Ada pod9snbu59mla2xcd;
+run20261104_222217_uefn_slowloco_disabled_curriculum_crawl_endstarts60_2048.
+Fixed stratified1229/2048 rows (60.0098%) sample18 late states from8 checkpoint30195
+rollouts;819 rows retain original reference/dead-leg random initialization.
+Late states selected in final second with5cm enabled head/hand sphere clearance.
+Preserve actual body pose, reference phase and linear/angular/joint velocities;
+only common XY translation removed. Native Newton inverse kinematics precomputed
+joint/root state; runtime bank loading SHA-verified. Fresh episode clock, jiggle
+history and pelvis XY anchor; authored height and existing sphere rules retained.
+No reward/physics/loss/termination/horizon changes:20sec,forward.021102850361916548,
+FAIL500,hands162cm,head54cm,pelvis55cm/200ticks,40% crawl,half dead friction.
+Both replay start types labelled original/rollout_end with bank/source provenance.
+Full2048-world preflight passed exact pose/velocity/phase restoration, no initial
+termination, isolated partial resets and3 resumed finite PPO updates. Production
+30214->30224,1,980,825,600samples, optimizer/normalizer restored;8-row replay
+independently reconstructs rewards and matches saved start poses/velocities.
+Persistent backup SHA readback verified; until-stopped control released. TB8035
+and replayer8021 HTTP200. Initial new mixture eval4.276s; original replay starts
+9.43–12.73s,late starts1–4.4s. No learning-improvement claim; aggregate lengths now
+mix different starting distributions, so not directly comparable to previous run.
+30213_final protected locally+persistent, SHA256
+6994546ee0659585b8126cd97651e524eaf3f91543e09b742d2fb93a6df5040b.
+Bank SHA286864237d82e12171391e939526ea2dde889eb7dc050e95089268b9231d7453;
+source57a31f67d0a3d311e66bdf46b7a2129dc5a93928d97644cef99947f096649353.
+Evidence Saved/MimicKitSlowLoco/crawl-endstarts60-20261104/README.md and receipts;
+helpers deploy_crawl_endstarts.py,preflight_crawl_endstarts.py,crawl_end_states.py.
+Packaged train.py was patched against the exact prior live package; preserve its
+other differences from canonical Labs/MimicKitTraining/train.py on future updates.
+
+**November 4 episode-length investigation — READ ONLY, run left active.**
+128 saved deterministic episodes:121 pelvis failures (all behind target),7 head;
+no hand/jiggle failures in this sample. First sphere crossing matches final frame
+in all128. Speed flat ~10.8cm/s vs18.7cm/s target. Early/late32 replay means10.46->
+9.94s, but seven identical initial poses10.188->10.138s: mostly plateau; modest
+population decline, no evidence of broad collapse from that small paired sample.
+Train graph sawtooth is completed-episode reporting bias after each evaluation
+resets all worlds/statistics (e.g.80 short completions vs~2150 later). Latest full
+Eval30146 is10.007s;20s horizon remains intact. Reward audit: exp(-MSE) saturates;
+after60ticks newest replay mean pose reward3.76e-8 versus forward.00932. Aggregate
+calibration parity is dominated by initial low-error frames. No fix/restart applied.
+Status advanced30137->30157. Evidence/report:
+Saved/MimicKitSlowLoco/episode-trend-audit-20261104/REPORT.md.
+
+**November 4 forward reward /20s — VERIFIED RUNNING.**
+User requested restoring forward reward, weighted comparably to total MSE, and
+doubling episode horizon10->20seconds (300->600ticks).
+Measured latest8-row replay,2118 nonterminal/noninitial ticks: mean four-MSE sum
+27.03377118, mean exp(-MSE) reward0.01116334221, signed unit forward mean0.51460328,
+mean absolute unit forward0.52899688994. Fixed coefficient0.021102850361916548
+matches mean absolute forward contribution to mean MSE-derived reward on that sample.
+Old coefficient5 would yield mean forward2.5730164, far larger. Fixed calibration
+prevents reward scaling being manipulated by changing current pose loss; not an
+adaptive weight or guarantee of equal future contributions. Signed shape unchanged.
+Retain MSE+phaseMSE, FAIL500, sphere/body-jiggle conditions, hands162cm, pelvis55cm/
+200ticks, playback40%, half dead friction,300sec replay cadence. COM, actor jiggle,
+action-bound shaping remain off. Existing mse_only config flag now means MSE base;
+explicit slow_loco_crawl_forward_reward adds calibrated reward and row metadata
+reports mse_only=False,mse_base_only=True. Exact checkpoint migrations tested.
+Latest29946_final saved locally+persistent, SHA256
+393c16daf73e1948c55a808997a6cde601c8dcdd99c48667a586910b66a70f74.
+Launched20261104_202641_uefn_slowloco_disabled_curriculum_crawl_forward20s_2048,
+retained pod9snbu59mla2xcd, trainer20611/guard20612. Verified29947->29957,
+1,963,327,488samples; optimizer/normalizer restored. All8 replays independently
+reconstruct weighted signed forward + exp(-four MSE) - FAIL500. Recorded maximum
+0.021102850361916548 and horizon20sec; initial lengths281,196,342,298,342,298,346,365
+(failure remains able to end episodes before600). Hands1.62m, pelvis.55m/200ticks,
+rate.4 confirmed. Persistent checkpoint SHA readback verified; until-stopped released.
+Replayer8021 HTTP200 with dynamic reward maximum and TB20-26-41 served.
+No improvement claim; weight calibrated to prior replay, not guaranteed future parity.
+Sourceaaa5d405a3799822c33638d957f506843f50aecedb9d29694801ab28410f0877.
+Replayer assets/mimickit_losses.js now displays metadata maximum instead of hardcoded5;
+viewer.html cache key13-forward-calibration (standalone stepper rollout_debug_viewer).
+Evidence Saved/MimicKitSlowLoco/crawl-forward20s-20261104; deploy_crawl_forward20s.py.
+
+**November 4 crawl MSE-only / hands162 — VERIFIED RUNNING.**
+User requested removing non-MSE losses and doubling current hand spheres; explicitly
+confirmed KEEP termination penalty. Isolated two-dead-leg crawl continues at40%.
+Four weighted body MSE terms and auxiliary phase MSE retained, with existing head
+velocity weighting and dead-limb exclusions. Removed flat COM band loss, independent
+forward reward, direct actor command-jiggle regularizer and action-bound regularizer.
+PPO/critic optimization retained. Sphere/body-jiggle termination and FAIL500 unchanged.
+Hand spheres81->162cm for moving crawls with both legs disabled; pelvis55cm/200ticks,
+head54cm, friction0.5 and300sec replays unchanged. New explicit env flag
+slow_loco_crawl_mse_only permits only these exact checkpoint-config migrations.
+Actual-method CPU tests passed: pure exp(-four_MSE_sum) reward, four loss columns,
+exact config migration,160 motion/code radius cases, repeated/reset-to-base checks.
+Latest29289_final saved locally+persistently, SHA256
+f3ef058a3e993eb336e5de5b297a3cece3b210bbd2df3ef214cc86bd340cd4b9.
+Launched20261104_170100_uefn_slowloco_disabled_curriculum_crawl_mse_only_2048
+on retained pod9snbu59mla2xcd, trainer19570/guard19571. Verified29290->29300,
+1,920,270,336samples, optimizer/normalizer restored. All8 replays independently
+reconstruct four-MSE reward plus FAIL500; no forward bonus/COM/action-jiggle.
+Phase MSE retained. Actual hand radii1.62m, disabled feet excluded,40% rate.
+Persistent checkpoint readback SHA verified, until-stopped released. TB17-01-00
+and replayer8021 HTTP200. Source SHA256
+b91fe9a95c96e4d99b30dbe731a03fa731e4d81efd59aa650a86cc8c3fd49506.
+No learning or quality improvement claim.
+Evidence crawl-mse-only-20261104 under
+Saved/MimicKitSlowLoco; helper Labs/RoboticMotionAE/deploy_crawl_mse_only.py.
+
+**November 4 legless crawl hand tolerance — VERIFIED RUNNING.**
+User requested hand spheres x1.5 for legless moving crawls:54->81cm.
+Applied at disabled-code reset from an immutable base; other motions/one-leg
+crawls and pelvis55cm/200tick recenter unchanged. Actual method tested on all160
+motion/code combinations, repeated resets, changed codes and subset resets.
+40% playback, half dead-limb friction, rewards/penalties and300sec replays retained.
+Resumed latest27730_final (local+persistent SHA/ZIP verified) on retained pod
+9snbu59mla2xcd, run20261104_082233_uefn_slowloco_disabled_curriculum_crawl_hands81_2048,
+trainer18500/guard18501. Verified27731->27741,1,818,099,712samples; optimizer and
+normalizer restored. Independent8-row replay reconstruction passed; all hands81cm,
+head54cm,pelvis55cm and disabled feet excluded. Persistent backup readback verified;
+setup watchdog released to until-stopped. Replayer8021 HTTP200 and TB8035 current
+08-22-33 run confirmed. No learning/improvement claim.
+Evidence Saved/MimicKitSlowLoco/crawl-hands81-20261104/; helper deploy_crawl_hands81.py.
+Source8b7bc3670368bd5dec8249648b3577eaabcb6312222d19b90d901ee2bba00ca2.
+Checkpoint clarification: the300sec replay schedule overrides the default100-update
+output schedule; saves follow evaluation roughly every5minutes. Background backup.py
+already prunes after verified readback, retaining initial + latest3 within a run.
+Manual cleanup retains newest TWO distinct steps plus explicitly protected saves.
+
+**November 4 crawl40 — VERIFIED RUNNING.** User requested 50% ->40% target
+playback for two-disabled-leg crawl. Changed only disabled_limb_rules.crawl_rate
+(two-leg factor .5->.4); both reference timing/velocities and cycle-average forward
+reward target follow this rate. All16 masks checked;0/1-leg and arm-only factors
+unchanged, mixed injuries still take slower factor. Physics, friction0.5, actor
+jiggle200, FAIL500,55cm pelvis/200tick recenter and300sec replays preserved.
+Latest27690_final downloaded/hash+ZIP verified, resumed on same pod9snbu59mla2xcd:
+20261104_080457_uefn_slowloco_disabled_curriculum_crawl40_2048,
+trainer17442/guard17443. Verified27691->27701,1,815,478,272samples; optimizers and
+normalizer restored. Eight replays independently reconstruct loss/reward and show
+40%, forward target X .18701092m/s; persistent checkpoint readback verified,
+until-stopped released. TB08-04-57/replayer current run served. No learning claim.
+Source SHA256478dcea396e0750ab93ad4a8ac8b1e7c6520d2ee05228a7665c9ed223a49d19f.
+Cleanup ran after verification and retained newest TWO distinct steps per run,
+plus protected finals/main/rollback/local pins. No eligible intermediate archives
+remained (0 deleted). Old20261031_175934 skipped on receipt timeout. Latest27691
+saved locally SHA2569c9d213eafce4119a10992cc2b5a118c020d41324db6e2c7a30f5b4f77bada7b.
+Evidence Saved/MimicKitSlowLoco/crawl40-20261104/; helper deploy_crawl40.py.
+
+**Standing checkpoint-retention rule (November 4):** When the user asks to
+delete intermediate checkpoints, always retain the latest TWO distinct checkpoint
+steps per run, in addition to explicitly protected rollback/main checkpoints and
+finals. Download and hash/ZIP-verify the active latest before removal; skip runs
+whose latest cannot be verified. Cleanup must not stop training.
+
+**November 4 capture27644 reset audit (row0/world115,235ticks).** User saw
+smooth crawl and questioned reset. Reconstructed displayed collider-centre
+sphere distances from stored positions/bases and target positions/bases.
+Left hand first exceeds54cm at terminal235:54.07023cm (234:50.94673cm).
+Head31.79956cm, right hand32.37817cm, pelvis25.87082cm remain within bounds.
+Body-jiggle streak0 throughout final10ticks; no jiggle termination. Screenshot
+frame146 is earlier, pelvis42.01107cm/55cm, left hand49.19185cm/54cm.
+No training/settings changes. Evidence: Saved/MimicKitSlowLoco/
+reset-audit-27644-20261104/{capture,result}.json.
+
+**November 4 checkpoint cleanup completed.** Latest26826 downloaded locally,
+SHA2564690c307a0cc8f73cad4c1fe3ca031a8886cf49b87c2d5b4088bbf7ff53e454f
+and ZIP integrity verified. Removed2 eligible intermediate archives,63,693,454
+bytes from persistent storage and the matching2 pod archives. Finals, per-run
+latest saves, active latest3, local pins and original main20414 retained.
+Historical20261031_175934 run skipped because its latest receipt timed out.
+Post-cleanup trainer alive; no restart. Receipts: Saved/MimicKitSlowLoco/
+checkpoint-cleanup-20261104/. Helper now accepts explicit verification/receipt
+paths so it works across resumed experiments.
+
+**November 4, 02:47 Warsaw — internet-outage bridge check.**
+Existing bridge reconnected automatically; no restart or duplicate service needed.
+Fresh bridge heartbeat, TB8035 scalar at1,747,255,296samples (iteration26660),
+and replayer8021 capture26653 at02:43:45 Warsaw verified. One worker per service;
+venv launcher/worker pairs are expected. Training untouched. Receipt:
+Saved/MimicKitSlowLoco/bridge-check-20261104.json.
+
 **November 3 disabled-friction half rule — VERIFIED RUNNING.**
 Resumed latest25579_final on retained pod9snbu59mla2xcd as
 20261103_215952_uefn_slowloco_disabled_curriculum_dead_friction_half_2048,
@@ -2020,3 +2897,7 @@ If setup/launch fails, use the owned pod's billing_stop helper and confirm EXITE
 do not leave an idle paid GPU. Verified running trainer retains its exit billing guard.
 Source builders/preflight are beside this document. Dataset/AE remain separate
 under Saved/RoboticMotionAE/20261031_slowloco and the user's Cutter directory.
+
+## November 6 — desktop bridge launcher
+
+Created `C:/Users/singerie/Desktop/Revive Training Bridges.lnk`, calling `Labs/MimicKitTraining/revive_bridges.py`. Double-click starts missing local bridge/dashboard, TensorBoard8035 and replayer8021, waits for HTTP readiness, then opens both pages in the default browser. Uses current active_run.json, existing singleton locks and incremental network settings. Healthy services are retained; no cloud trainer, checkpoint, provider or billing mutations. Numerical worker pools limited to1. Repeat-click launcher lock prevents concurrent launchers; errors remain visible and log to Saved/MimicKitSlowLoco/desktop-revive-error.log. Two --no-open checks passed against current services, started={} on both (no duplicates or restart). Last receipt desktop-bridges-last.json.

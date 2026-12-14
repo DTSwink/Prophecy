@@ -1,0 +1,30 @@
+{
+  "_about": "The user's approved settings from the weapon wheel prototype: their saved snapshot (Save button), read from the artifact on 2026-11-27 at 17:02 Warsaw time (16:02 UTC). Identical to their live settings at that moment. Keys match HANDOFF.md's settings table. Tuned in an 819x735 browser view. Updated 2026-11-30 with the two settings added that day (idleOp, nudge), from the live settings (they were not re-saved with Save).",
+  "savedAt": "2026-11-27T16:02:03Z",
+  "viewport": [
+    819,
+    735
+  ],
+  "arcCol": "#fff3b8",
+  "arcLen": 65,
+  "arcW": 3.5,
+  "blur": 16,
+  "cntX": 8,
+  "cntY": 3,
+  "cx": 0.15399875629224768,
+  "cy": 0.8371428405346514,
+  "dark": 1,
+  "dim": 0.06,
+  "dur": 140,
+  "dz": 0.22,
+  "hazeCol": "#f0ffb8",
+  "idle": 0.58,
+  "mode": "hold",
+  "ringCol": "#ededed",
+  "round": 0.94,
+  "size": 0.4723128486666006,
+  "v": 3,
+  "zoom": 1.08,
+  "idleOp": 0.33,
+  "nudge": 3
+}

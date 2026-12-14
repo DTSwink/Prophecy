@@ -1,0 +1,252 @@
+{
+ "app": "Tonelab",
+ "version": 1,
+ "exported": "2026-12-13T00:00:00.000Z",
+ "profiles": [
+  {
+   "name": "Lottes (AMD) · paint",
+   "params": {
+    "contrast": 1,
+    "exposure": 0,
+    "greyMatch": 1,
+    "hl": {
+     "amount": 0,
+     "ev": 0,
+     "hue": 0
+    },
+    "mt": {
+     "amount": 0,
+     "ev": 0,
+     "hue": 0
+    },
+    "op": "lottes",
+    "pp": {
+     "on": 1,
+     "amount": 1,
+     "depth": {
+      "on": 0,
+      "source": 0,
+      "near": 0,
+      "far": 1,
+      "curve": 1,
+      "snap": 0.6,
+      "invert": 0
+     },
+     "brush": {
+      "on": 1,
+      "radius": 16,
+      "strength": 1,
+      "farSize": 1,
+      "variant": 2,
+      "sharp": 26,
+      "flat": 0.45,
+      "res": 1,
+      "stretch": 2.4,
+      "flow": 3,
+      "overlap": 0.58,
+      "dWhat": 0,
+      "dMax": 1000,
+      "dStart": 0.3,
+      "dEnd": 0.7,
+      "dCurve": 1,
+      "dDir": 0
+     },
+     "wobble": {
+      "on": 0,
+      "amount": 1.5,
+      "scale": 24,
+      "source": 0,
+      "detail": 2,
+      "seed": 7
+     },
+     "focus": {
+      "on": 0,
+      "amount": 0.5,
+      "dist": 0.1,
+      "range": 0.25,
+      "nearBlur": 0
+     },
+     "bands": {
+      "on": 0,
+      "count": 6,
+      "strength": 1,
+      "soft": 0.35,
+      "mode": 0
+     },
+     "gmap": {
+      "on": 0,
+      "strength": 0.6,
+      "shadow": "#1d2440",
+      "mid": "#a3685a",
+      "high": "#f5e6c8",
+      "blend": 0,
+      "midpoint": 0.5
+     },
+     "glow": {
+      "on": 0,
+      "intensity": 0.4,
+      "spread": 4,
+      "threshold": 0.7,
+      "tint": "#ffd8a8",
+      "knee": 0.2,
+      "blend": 0
+     },
+     "edges": {
+      "on": 0,
+      "mode": 0,
+      "strength": 0.5,
+      "width": 1.2,
+      "detail": 0.6,
+      "farFade": 0,
+      "outline": 0,
+      "ink": "#1b1512",
+      "darkness": 60,
+      "ratio": 1.6
+     },
+     "atmo": {
+      "on": 0,
+      "amount": 0.5,
+      "color": "#a9b8de",
+      "start": 0.45,
+      "scatter": 0.7,
+      "desat": 0.5,
+      "falloff": 1,
+      "warm": 0,
+      "nearColor": "#ffc98f"
+     },
+     "sky": {
+      "on": 0,
+      "amount": 0.8,
+      "top": "#4a3a9a",
+      "horizon": "#ffb27a",
+      "height": 0.45,
+      "detail": 0.7,
+      "threshold": 0.92
+     },
+     "rays": {
+      "on": 0,
+      "amount": 0.6,
+      "x": 0.62,
+      "y": 1.05,
+      "length": 0.55,
+      "threshold": 0.55,
+      "color": "#ffe7bd"
+     },
+     "rim": {
+      "on": 0,
+      "amount": 0.8,
+      "width": 8,
+      "color": "#ffe3b3",
+      "bgLight": 0.7,
+      "gap": 0.3
+     },
+     "paper": {
+      "on": 0,
+      "type": 0,
+      "strength": 0.35,
+      "relief": 0.15,
+      "scale": 1.5,
+      "tint": "#ffffff",
+      "light": 135
+     },
+     "vignette": {
+      "on": 0,
+      "amount": 0.25,
+      "color": "#1a1009",
+      "size": 0.55,
+      "feather": 0.5,
+      "round": 0.5,
+      "mode": 0
+     }
+    },
+    "ranges": {
+     "highlightsMax": 1,
+     "highlightsMin": 0.5,
+     "shadowsMax": 0.09
+    },
+    "saturation": 1,
+    "sh": {
+     "amount": 0,
+     "ev": 0,
+     "hue": 0
+    },
+    "temperature": 6500,
+    "tint": 0,
+    "tm": {
+     "aces_hill": {
+      "bias": 1
+     },
+     "aces_narkowicz": {
+      "bias": 1,
+      "mode": 0
+     },
+     "agx": {
+      "offset": 0,
+      "power": 1,
+      "sat": 1,
+      "slopeB": 1,
+      "slopeG": 1,
+      "slopeR": 1
+     },
+     "hable": {
+      "A": 0.15,
+      "B": 0.5,
+      "C": 0.1,
+      "D": 0.2,
+      "E": 0.02,
+      "F": 0.3,
+      "bias": 2,
+      "mode": 0,
+      "white": 11.2
+     },
+     "hable_pw": {
+      "bias": 2,
+      "gamma": 1,
+      "mode": 0,
+      "shoulderAngle": 0.3,
+      "shoulderLength": 2.5,
+      "shoulderStrength": 0.6,
+      "toeLength": 0.5,
+      "toeStrength": 0.5
+     },
+     "hejl": {},
+     "linear": {},
+     "lottes": {
+      "contrast": 1.6,
+      "hdrMax": 8,
+      "midIn": 0.18,
+      "midOut": 0.267,
+      "mode": 0,
+      "shoulder": 0.977
+     },
+     "pbr_neutral": {
+      "desat": 0.15,
+      "start": 0.76
+     },
+     "reinhard": {
+      "mode": 0,
+      "white": 100
+     },
+     "uchimura": {
+      "P": 1,
+      "a": 1,
+      "b": 0,
+      "c": 1.33,
+      "l": 0.4,
+      "m": 0.22,
+      "mode": 0
+     },
+     "ue_filmic": {
+      "blackClip": 0,
+      "shoulder": 0.26,
+      "slope": 0.88,
+      "toe": 0.55,
+      "whiteClip": 0.04
+     },
+     "unity_neutral": {}
+    },
+    "vibrance": 0
+   }
+  }
+ ]
+}

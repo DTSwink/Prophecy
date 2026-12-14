@@ -1,0 +1,10 @@
+reason captured rows 1200 error 
+agents ['BP_ProphecyManualPoseAgent_C_0', 'BP_ProphecyManualPoseAgent_C_2', 'BP_ProphecyManualPoseAgent_C_3']
+BP_ProphecyManualPoseAgent_C_3: 18 hits at ticks [114, 198, 248, 309, 378, 428, 498, 542, 602, 662, 722, 782, 842, 902, 962, 1022, 1082, 1142]
+  pelvis   peak 1.2 cm · back under 3 cm after 39.3 ticks · rebounds 0.00
+  spine_05 peak 9.6 cm · back under 3 cm after 44.1 ticks · rebounds 0.61
+  head     peak 26.9 cm · back under 3 cm after 54.7 ticks · rebounds 1.44
+  hand_l   peak 8.6 cm · back under 3 cm after 44.9 ticks · rebounds 2.67
+  hand_r   peak 27.7 cm · back under 3 cm after 43.2 ticks · rebounds 5.61
+  NN pelvis moved 12.8 cm in 0.5 s after the hit
+  before the first hit: head off target mean 0.10 cm

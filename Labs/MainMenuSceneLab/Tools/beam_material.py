@@ -28,23 +28,20 @@ float3 e2=cross(c,e1);
 // Screen angle around the lamp in degrees; 0 is straight down, negative is left.
 float psi=atan2(dot(d,e2),dot(d,e1))*57.29578*Flip;
 float x=(psi-Offset)/max(Spread,.1);
-// Measured on the reference around the lamp: seven shafts, with shadow gaps
-// near -26, -14, -5, +7 and +25 degrees.
-// A calibration comb (RayComb) showed pattern angle and on-screen angle agree to
-// within about 8 percent, so these are the reference's angles almost directly.
-const float centers[7]={-34.0,-24.0,-7.5,2.5,16.5,23.0,34.5};
-// Gentle modulation on top of RayBase: the reference's shafts differ from its
-// shadow bands by only 10 to 20 percent. The broad centre-to-edge falloff is the
-// spotlight's own cone (spot_inner / spot_outer), not this pattern.
-const float widths[7]={7.0,6.5,4.8,4.8,6.5,5.0,7.0};
-const float amps[7]={.5,.4,.2,.35,.4,.25,.45};
+// Up to eight shafts, each (screen angle in degrees, width in degrees, strength), set at runtime from
+// beam_shaft<i>_angle/_width/_amp so a reference's layout can be matched without rebuilding. The defaults
+// are the first target's seven shafts. A calibration comb (RayComb) showed pattern angle and on-screen angle
+// agree to within about 8 percent. The broad centre-to-edge falloff is the spotlight's own cone
+// (spot_inner / spot_outer), not this pattern.
+const float3 shafts[8]={S0.xyz,S1.xyz,S2.xyz,S3.xyz,S4.xyz,S5.xyz,S6.xyz,S7.xyz};
 float v=Base;
-[unroll] for(int i=0;i<7;++i){
+[unroll] for(int i=0;i<8;++i){
+ const float centers_i=shafts[i].x,widths_i=shafts[i].y,amps_i=shafts[i].z;
  // Each shaft breathes and sways a little, independently and slowly.
  // Nothing is ruler-made: each shaft has its own slowly changing strength and width.
- float amp=amps[i]*(1.0+Irregular*1.4*(q.n(float2(T*.05+i*7.3,i*3.1))-.5));
- float wide=widths[i]*max(Width,.1)*(1.0+Irregular*.8*(q.n(float2(i*5.7,T*.04+1.0))-.5));
- float dx=(x-centers[i]-1.2*sin(T*.08+i*2.1))/wide;
+ float amp=amps_i*(1.0+Irregular*1.4*(q.n(float2(T*.05+i*7.3,i*3.1))-.5));
+ float wide=max(widths_i,.1)*max(Width,.1)*(1.0+Irregular*.8*(q.n(float2(i*5.7,T*.04+1.0))-.5));
+ float dx=(x-centers_i-1.2*sin(T*.08+i*2.1))/wide;
  v+=amp*exp(-dx*dx);
 }
 // Uneven light across the lamp: broad and fine variation by angle, and along the
@@ -61,7 +58,9 @@ return lerp(1.0,v,saturate(Strength));
  'Strength':scalar(m,0,'RayStrength'),'Base':scalar(m,.55,'RayBase'),'Spread':scalar(m,1,'RaySpread'),'Offset':scalar(m,0,'RayOffset'),'Flip':scalar(m,1,'RayFlip'),
  'TanOuter':scalar(m,1,'RayTanOuter'),'Irregular':scalar(m,.5,'RayIrregular'),'Comb':scalar(m,0,'RayComb'),'Width':scalar(m,1,'RayWidth'),
  'CamDir':node(m,unreal.MaterialExpressionVectorParameter,parameter_name='RayCamDir',default_value=unreal.LinearColor(.33,-.18,.93,0)),
- 'Down':node(m,unreal.MaterialExpressionVectorParameter,parameter_name='RayDown',default_value=unreal.LinearColor(1,0,0,0))},unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+ 'Down':node(m,unreal.MaterialExpressionVectorParameter,parameter_name='RayDown',default_value=unreal.LinearColor(1,0,0,0)),
+ **{f'S{i}':node(m,unreal.MaterialExpressionVectorParameter,parameter_name=f'Shaft{i}',default_value=unreal.LinearColor(*d,0))
+    for i,d in enumerate(((-34,7,.5),(-24,6.5,.4),(-7.5,4.8,.2),(2.5,4.8,.35),(16.5,6.5,.4),(23,5,.25),(34.5,7,.45),(0,5,0)))}},unreal.CustomMaterialOutputType.CMOT_FLOAT1)
 prop(gobo,unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 save(m)
 print('BEAM_GOBO_READY')

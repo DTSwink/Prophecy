@@ -537,7 +537,9 @@ class MetaSoundsTab(QWidget):
         layout.addWidget(self.map, 1)
 
         board = QFrame()
+        self.board = board
         board.setObjectName('board')
+        board.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         bl = QVBoxLayout(board)
         bl.setContentsMargins(10, 8, 10, 8)
         bl.setSpacing(7)
@@ -562,8 +564,10 @@ class MetaSoundsTab(QWidget):
         pads_row = QHBoxLayout()
         pads_row.setSpacing(10)
         pad_column = QVBoxLayout()
-        pad_column.setSpacing(4)
-        pad_column.addWidget(section('SOUNDBOARD'))
+        pad_column.setSpacing(7)
+        heading = section('SOUNDBOARD')
+        heading.setMinimumHeight(18)
+        pad_column.addWidget(heading)
         self.pad_grid = QGridLayout()
         self.pad_grid.setSpacing(5)
         pad_column.addLayout(self.pad_grid)
@@ -637,6 +641,8 @@ class MetaSoundsTab(QWidget):
             b = button(text, lambda _=False, e=event.id: self.pad_pressed(e), 'pad', checkable=event.kind != 'oneshot')
             self.pad_buttons[event.id] = b
             self.pad_grid.addWidget(b, index // 4, index % 4)
+        rows = max(1, math.ceil(len(pads) / 4))
+        self.board.setFixedHeight(16 + 30 + 7 + 18 + 7 + rows * 52 + (rows - 1) * 5 + 8)
         if self.selected_pad not in {e.id for e in pads}:
             self.selected_pad = pads[0].id if pads else ''
         self.fill_pad_params()

@@ -1,0 +1,312 @@
+{
+  "trials": [
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_O_20261109.json.gz",
+      "substeps": 2,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 36.92457585285107,
+        "median_ms": 38.45579922199249,
+        "p95_ms": 45.76670005917549
+      },
+      "all_frames_world": {
+        "mean_ms": 37.52144406446152,
+        "median_ms": 38.70084881782532,
+        "p95_ms": 47.29829728603363
+      },
+      "jolt": {
+        "mean_ms": 10.34724846482277,
+        "median_ms": 10.276498273015022,
+        "p95_ms": 11.775601655244827
+      },
+      "physics_update": {
+        "mean_ms": 9.56819023936987,
+        "median_ms": 9.46114957332611,
+        "p95_ms": 10.805599391460419
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 61679,
+      "nn_inference_ms": 2.9496794444033485,
+      "max_query_position_error_cm": 1.2710574864626038e-13,
+      "max_feedback_position_error_cm": 1.286926089809234e-12
+    },
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_P_20261109.json.gz",
+      "substeps": 4,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 49.28371321409941,
+        "median_ms": 50.23129843175411,
+        "p95_ms": 61.806101351976395
+      },
+      "all_frames_world": {
+        "mean_ms": 50.04444877720542,
+        "median_ms": 50.66549964249134,
+        "p95_ms": 64.55060094594955
+      },
+      "jolt": {
+        "mean_ms": 20.85301996519168,
+        "median_ms": 20.384449511766434,
+        "p95_ms": 25.203000754117966
+      },
+      "physics_update": {
+        "mean_ms": 19.991774335503578,
+        "median_ms": 19.645949825644493,
+        "p95_ms": 23.844797164201736
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 65669,
+      "nn_inference_ms": 3.1200419447688748,
+      "max_query_position_error_cm": 1.3406493525361332e-13,
+      "max_feedback_position_error_cm": 1.286926089809234e-12
+    },
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_Q_20261109.json.gz",
+      "substeps": 4,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 48.70917872836193,
+        "median_ms": 49.27229881286621,
+        "p95_ms": 58.936599642038345
+      },
+      "all_frames_world": {
+        "mean_ms": 50.24566979457935,
+        "median_ms": 51.15010030567646,
+        "p95_ms": 65.56370109319687
+      },
+      "jolt": {
+        "mean_ms": 20.609907085696857,
+        "median_ms": 20.21089941263199,
+        "p95_ms": 23.77079799771309
+      },
+      "physics_update": {
+        "mean_ms": 19.796198618908722,
+        "median_ms": 19.312800839543343,
+        "p95_ms": 22.713102400302887
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 65669,
+      "nn_inference_ms": 3.1581705558184896,
+      "max_query_position_error_cm": 1.3406493525361332e-13,
+      "max_feedback_position_error_cm": 1.286926089809234e-12
+    },
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_R_20261109.json.gz",
+      "substeps": 2,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 37.118696396549545,
+        "median_ms": 37.50409930944443,
+        "p95_ms": 45.062899589538574
+      },
+      "all_frames_world": {
+        "mean_ms": 36.99879501428869,
+        "median_ms": 37.48654946684837,
+        "p95_ms": 45.062899589538574
+      },
+      "jolt": {
+        "mean_ms": 10.358007798592249,
+        "median_ms": 10.272251442074776,
+        "p95_ms": 11.66519895195961
+      },
+      "physics_update": {
+        "mean_ms": 9.56118207424879,
+        "median_ms": 9.468700736761093,
+        "p95_ms": 10.688699781894684
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 61679,
+      "nn_inference_ms": 2.9518955561393847,
+      "max_query_position_error_cm": 1.2710574864626038e-13,
+      "max_feedback_position_error_cm": 1.286926089809234e-12
+    },
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps2_contact100_S_20261109.json.gz",
+      "substeps": 2,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 38.436754581828914,
+        "median_ms": 39.076099172234535,
+        "p95_ms": 48.877399414777756
+      },
+      "all_frames_world": {
+        "mean_ms": 39.01384439733293,
+        "median_ms": 39.198096841573715,
+        "p95_ms": 49.61809888482094
+      },
+      "jolt": {
+        "mean_ms": 10.745878281692663,
+        "median_ms": 10.545449331402779,
+        "p95_ms": 12.251399457454681
+      },
+      "physics_update": {
+        "mean_ms": 9.921820970873037,
+        "median_ms": 9.709298610687256,
+        "p95_ms": 11.275798082351685
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 61679,
+      "nn_inference_ms": 3.0774919441076536,
+      "max_query_position_error_cm": 1.2710574864626038e-13,
+      "max_feedback_position_error_cm": 1.286926089809234e-12
+    },
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_T_20261109.json.gz",
+      "substeps": 4,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 47.52372644841671,
+        "median_ms": 47.84559831023216,
+        "p95_ms": 58.08499827980995
+      },
+      "all_frames_world": {
+        "mean_ms": 47.798283180842795,
+        "median_ms": 47.9573979973793,
+        "p95_ms": 58.788999915122986
+      },
+      "jolt": {
+        "mean_ms": 20.115943203369778,
+        "median_ms": 19.881099462509155,
+        "p95_ms": 22.897101938724518
+      },
+      "physics_update": {
+        "mean_ms": 19.279606578250725,
+        "median_ms": 19.076548516750336,
+        "p95_ms": 21.886199712753296
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 65669,
+      "nn_inference_ms": 3.0253736115911223,
+      "max_query_position_error_cm": 1.3406493525361332e-13,
+      "max_feedback_position_error_cm": 1.286926089809234e-12
+    }
+  ],
+  "groups": {
+    "2": {
+      "repetitions": 3,
+      "world": {
+        "mean_ms": 37.493342277076515,
+        "trial_mean_min_ms": 36.92457585285107,
+        "trial_mean_max_ms": 38.436754581828914
+      },
+      "jolt": {
+        "mean_ms": 10.483711515035894,
+        "trial_mean_min_ms": 10.34724846482277,
+        "trial_mean_max_ms": 10.745878281692663
+      },
+      "physics_update": {
+        "mean_ms": 9.683731094830565,
+        "trial_mean_min_ms": 9.56118207424879,
+        "trial_mean_max_ms": 9.921820970873037
+      }
+    },
+    "4": {
+      "repetitions": 3,
+      "world": {
+        "mean_ms": 48.505539463626015,
+        "trial_mean_min_ms": 47.52372644841671,
+        "trial_mean_max_ms": 49.28371321409941
+      },
+      "jolt": {
+        "mean_ms": 20.526290084752773,
+        "trial_mean_min_ms": 20.115943203369778,
+        "trial_mean_max_ms": 20.85301996519168
+      },
+      "physics_update": {
+        "mean_ms": 19.68919317755434,
+        "trial_mean_min_ms": 19.279606578250725,
+        "trial_mean_max_ms": 19.991774335503578
+      }
+    }
+  },
+  "scope": "CPU wall intervals; no rendered FPS. Trials must use identical workload/settings except substeps.",
+  "four_vs_two": {
+    "world": {
+      "extra_ms": 11.0121971865495,
+      "ratio": 1.2937107368334664,
+      "extra_percent": 29.371073683346637
+    },
+    "jolt": {
+      "extra_ms": 10.042578569716879,
+      "ratio": 1.9579220636998322,
+      "extra_percent": 95.79220636998322
+    },
+    "physics_update": {
+      "extra_ms": 10.005462082723776,
+      "ratio": 2.0332238663736706,
+      "extra_percent": 103.32238663736706
+    }
+  }
+}

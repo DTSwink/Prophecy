@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-05",
+  "method": "Built-in image_gen; sequential generation after laptop-load report",
+  "reference": "C:/Users/singerie/AppData/Local/Temp/codex-clipboard-2c0bd885-3687-451d-b70c-9205790cb303.png",
+  "basePrompt": "Use case: precise-object-edit / ui-mockup. Create ONE refined full-screen game menu concept editing the attached screenshot, preserve its wide aspect ratio. The hand-drawn thick red box is the user's POSITION GUIDE, NOT artwork: remove it completely in the output. Move and resize the LEFT MENU to fill this outlined area: on this 1402x788 reference, approximately x=105..515 and y=215..745, with its center at x310,y480. This is farther LEFT and TALLER than the existing menu. Do not leave the menu in its old x230..600 bounds. Frame and five labels fit cleanly inside the new bounds, with generous vertical spacing, readable type and margins. The title stays at the TOP CENTER OF THE WHOLE SCREEN in its current position and size: exact wording large \"SHOWTIME\" on one line and smaller \"BABY\" centered below. Preserve the favorite's elegant Art Nouveau identity, sweeping S/E, fine curves and coordinated title/menu treatment, but explore the specified new visual treatment.\nMain user goal: there is already lots of red in the floor, so REMOVE RED FROM THE UI. No red flower petals, red jewels, red title accents, burgundy panel fill or red Continue rectangle. Use the variant's elegant palette in the UI ONLY. Keep the crimson floor exactly red and preserve the original background grading, black center, grey smoke, white reflections and metallic mannequin at right, same position, pose, lighting and scale. The title lettering should read slightly brighter and clearer than the more restrained menu frame. Menu text exact: \"Continue\", \"New Game\", \"Load Game\", \"Settings\", \"Quit\"; Continue selected, using a tasteful NON-RED highlight. Do not add slogans, extra characters, watermark, or other text. Small discreet variant label bottom-right. Only one concept image, not a grid.\nSpecific visual direction: ",
+  "variants": [
+    {
+      "number": "C01",
+      "name": "Champagne pearl",
+      "file": "C01-champagne-pearl.png",
+      "direction": "Champagne ivory title with pale gold hairline flourishes, milky pearl fan petals and tiny pearls instead of garnets. Menu charcoal translucent glass with subtle pale champagne selection wash, cream labels and very fine muted gold frame. Warm luminous elegance, no saturated colors.",
+      "labelPrompt": " Bottom-right label \"C01\"."
+    },
+    {
+      "number": "C02",
+      "name": "Platinum silk",
+      "file": "C02-platinum-silk.png",
+      "direction": "Cool platinum and pale silver Art Nouveau title and frame, satin reflections, ivory fan petals with smoke-grey veins. Charcoal panel, a narrow soft silver highlight for Continue, bright pearl text. Keep lines restrained and almost fabric-like in finish; no blue or red tint.",
+      "labelPrompt": " Bottom-right label \"C02\"."
+    },
+    {
+      "number": "C03",
+      "name": "Moonstone mist",
+      "file": "C03-moonstone-mist.png",
+      "direction": "Warm ivory lettering, silver-pale gold mixed fine ornament, tiny translucent moonstone cabochons with faint opalescent blue-grey reflections. Grey pearl fans. Transparent smoky charcoal menu, a faint silver-blue-grey selected-row glow. Very subtle opalescence, never neon.",
+      "labelPrompt": " Bottom-right label \"C03\"."
+    },
+    {
+      "number": "C04",
+      "name": "Jade whisper",
+      "file": "C04-jade-whisper.png",
+      "direction": "Cream title and pale champagne linework with small desaturated celadon/jade enamel petal insets, not bright green. Menu almost black smoked glass, ivory labels, selected Continue marked by thin muted jade underline and soft neutral wash. Fine botanical curves, calm and sophisticated.",
+      "labelPrompt": " Bottom-right label \"C04\"."
+    },
+    {
+      "number": "C05",
+      "name": "Ink and bone",
+      "file": "C05-ink-and-bone.png",
+      "direction": "Flat matte bone-ivory Art Nouveau title and clean thin ivory contour ornaments, no shiny bevel, no gemstones. Fan petals open line drawings, charcoal-black panel. Continue highlighted with a delicate cream outline and short cream underline, other labels slightly quieter. Restrained graphic elegance.",
+      "labelPrompt": " Bottom-right label \"C05\"."
+    },
+    {
+      "number": "C06",
+      "name": "Antique brass",
+      "file": "C06-antique-brass.png",
+      "direction": "Muted brushed antique brass filigree, warm ivory title faces, smoke-brown fan petals with fine brass veins, no rusty red. Menu dark neutral graphite with subdued brass border, selected row neutral dark gold-tinted grey. Gentle aged metal detail, no dirt or gritty wear.",
+      "labelPrompt": " Bottom-right label \"C06\"."
+    },
+    {
+      "number": "C07",
+      "name": "Mother of pearl",
+      "file": "C07-mother-of-pearl.png",
+      "direction": "Luminous ivory title, nacre fan petals with extremely subtle silver, cream and lilac iridescence. Thin pale champagne stems and small pearl junctions. Menu smoky charcoal with very subtle pearl-grey Continue wash, fine ivory underline. Delicate jewel quality, soft controlled brightness.",
+      "labelPrompt": " Bottom-right label \"C07\"."
+    },
+    {
+      "number": "C08",
+      "name": "Sapphire dusk",
+      "file": "C08-sapphire-dusk.png",
+      "direction": "Pearl-white title, silver hairlines and a few tiny midnight navy/sapphire fan insets, deeply desaturated and near-black. Menu neutral dark charcoal, selected row subtle deep slate-blue wash with ivory border. Jewel accents are small; no strong blue glow and no red UI.",
+      "labelPrompt": " Bottom-right label \"C08\"."
+    },
+    {
+      "number": "C09",
+      "name": "Gold leaf air",
+      "file": "C09-gold-leaf-air.png",
+      "direction": "Minimal fine pale-gold botanical outlines around luminous warm ivory title; remove filled petals entirely, only delicate open fan ribs. Menu black translucent interior, single very fine champagne frame with open-line fan corners. Continue gets only slim ivory underline and two tiny gold points, no filled button rectangle.",
+      "labelPrompt": " Bottom-right label \"C09\"."
+    },
+    {
+      "number": "C10",
+      "name": "Frosted crystal",
+      "file": "C10-frosted-crystal.png",
+      "direction": "Ivory-silver title with transparent smoky crystal fan ornaments and narrow glass edge catches, no jewel color. Menu frosted dark grey glass, subtly milky but still dark, slim silver frame. Continue soft neutral white edge-light rectangle. Elegant crisp refraction accents, no huge bright panel.",
+      "labelPrompt": " Bottom-right label \"C10\"."
+    },
+    {
+      "number": "C11",
+      "name": "Soft pewter",
+      "file": "C11-soft-pewter.png",
+      "direction": "Title warm ivory with subtle pewter edges, muted dark silver filigree and soft grey fan insets. Broad clean readable letter bodies. Menu matte charcoal with almost brushed graphite frame, pearl text and simple warm-grey selected bar. Quiet, sophisticated, low metallic sparkle.",
+      "labelPrompt": " Bottom-right label \"C11\"."
+    },
+    {
+      "number": "C12",
+      "name": "Ivory porcelain",
+      "file": "C12-ivory-porcelain.png",
+      "direction": "Creamy porcelain fan motifs and sculptural ivory title with almost imperceptible champagne bevel, muted gold stems. Menu deep neutral black, very thin creamy frame with porcelain corners, Continue subtle translucent ivory wash and pearl underline. Refined smooth ceramics, avoid chunky ornament.",
+      "labelPrompt": " Bottom-right label \"C12\"."
+    },
+    {
+      "number": "C13",
+      "name": "Olive patina",
+      "file": "C13-olive-patina.png",
+      "direction": "Ivory title with understated aged pale gold linework, very tiny desaturated dark olive patina inside fan petals. Menu neutral smoky black, fine antique-gold border, soft muted olive-grey selected-row tint. Palette must be calm and earthy, never saturated green or brown-red.",
+      "labelPrompt": " Bottom-right label \"C13\"."
+    },
+    {
+      "number": "C14",
+      "name": "Lilac ash",
+      "file": "C14-lilac-ash.png",
+      "direction": "Bright soft ivory title, pale silver flowing curves, fan petals in extremely muted lavender-grey like ash, tiny smoky quartz accents. Menu neutral black with faint cool lilac-grey Continue wash and ivory underline. Subtle palette against crimson floor; no purple neon, no large colored areas.",
+      "labelPrompt": " Bottom-right label \"C14\"."
+    },
+    {
+      "number": "C15",
+      "name": "Pearl constellation",
+      "file": "C15-pearl-constellation.png",
+      "direction": "Pure ivory-gold lettering with very thin champagne curves and small sparse pearl dots along the swoops. Replace solid flowers with airy outlines containing one pearl each; no jewel colors. Menu fine open corner ornament and tiny pearls, charcoal backdrop, selected row a double pearl-white underline with no red or colored fill.",
+      "labelPrompt": " Bottom-right label \"C15\"."
+    },
+    {
+      "number": "C16",
+      "name": "Silver engraving",
+      "file": "C16-silver-engraving.png",
+      "direction": "Tall sharp elegant engraved silver-ivory Art Nouveau lettering, delicate hatch-lined fan ornament, dark grey engraved recesses. Frame is fine silver linework with small engraved diamonds, neutral charcoal fill. Selected Continue uses clean thin platinum rectangle and dark grey wash. Precise antique print elegance.",
+      "labelPrompt": " Bottom-right label \"C16\"."
+    },
+    {
+      "number": "C17",
+      "name": "Smoked amber",
+      "file": "C17-smoked-amber.png",
+      "direction": "Soft ivory title, pale gold curves and tiny translucent pale honey/champagne glass fan segments, low saturation, no orange or red. Menu smoky neutral grey with hairline gold border and subtle warm neutral selected-row light. Honey accents stay tiny, title remains mostly ivory.",
+      "labelPrompt": " Bottom-right label \"C17\"."
+    },
+    {
+      "number": "C18",
+      "name": "Nocturne teal",
+      "file": "C18-nocturne-teal.png",
+      "direction": "Warm ivory title with pale champagne edgework; very restrained near-black desaturated petrol-teal fan petals and a few small smoky teal stones. Menu black glass, muted teal-grey selection underline and whisper of neutral grey fill. Dramatic yet elegant, no cyan glow, no extra saturation.",
+      "labelPrompt": " Bottom-right label \"C18\"."
+    },
+    {
+      "number": "C19",
+      "name": "Champagne minimal",
+      "file": "C19-champagne-minimal.png",
+      "direction": "Simplify favorite ornament strongly while retaining flowing S and E: small single open fan crest, one thin underline cradling BABY, no side jewels or pearls. Warm ivory title with champagne hairlines. Tall left menu almost frameless, four curved corner ticks and thin muted-gold side lines; Continue luminous ivory underline. Plenty of negative space.",
+      "labelPrompt": " Bottom-right label \"C19\"."
+    },
+    {
+      "number": "C20",
+      "name": "Opal and onyx",
+      "file": "C20-opal-and-onyx.png",
+      "direction": "Ivory title with delicate champagne filigree; small glossy black onyx fan petals edged in gold with one opal pearl at each center. Black-on-black details visible through controlled highlights. Menu deep charcoal with gold outline and black onyx corners; Continue refined pale pearl-grey selection rectangle. Rich understated luxury, no colored UI accents.",
+      "labelPrompt": " Bottom-right label \"C20\"."
+    }
+  ]
+}

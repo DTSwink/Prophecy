@@ -759,7 +759,7 @@ bool CaptureTerrain(AProphecyAgent* A,const FTransform& Space,TConstArrayView<FS
     };
     for(const auto& Hit:Hits)
     {
-        auto* C=Hit.GetComponent();if(!C||Seen.Contains(C)||Cast<AProphecyAgent>(C->GetOwner()))continue;Seen.Add(C);
+        auto* C=Hit.GetComponent();if(!C||Seen.Contains(C)||ProphecyFootIKCollision::BelongsToAgent(C->GetOwner()))continue;Seen.Add(C);
         const bool Feet=C->ComponentHasTag(TEXT("FootIKFeet")),Root=C->ComponentHasTag(TEXT("FootIKRoot"));
         if((Root&&!Feet)||(!Feet&&C->GetCollisionResponseToChannel(RootChannel)!=ECR_Block))continue;
         if(auto* Box=Cast<UBoxComponent>(C)){AddBox(C,FTransform::Identity,Box->GetUnscaledBoxExtent(),0);continue;}
@@ -826,7 +826,7 @@ bool CaptureSurfaceTerrain(AProphecyAgent* A,const FTransform& Space,TConstArray
     };
     for(const auto& Hit:Hits)
     {
-        auto* C=Hit.GetComponent();if(!C||Seen.Contains(C)||Cast<AProphecyAgent>(C->GetOwner()))continue;Seen.Add(C);
+        auto* C=Hit.GetComponent();if(!C||Seen.Contains(C)||ProphecyFootIKCollision::BelongsToAgent(C->GetOwner()))continue;Seen.Add(C);
         const bool Feet=C->ComponentHasTag(TEXT("FootIKFeet")),Root=C->ComponentHasTag(TEXT("FootIKRoot"));
         if(!Feet&&!Root&&C->GetCollisionResponseToChannel(RootChannel)!=ECR_Block)continue;
         CaptureFeet=Feet||!Root;CaptureRoot=Root||!Feet;

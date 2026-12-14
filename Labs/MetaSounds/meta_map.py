@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import time
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
@@ -48,6 +49,7 @@ class MapView(QWidget):
         self.drag = None
         self.hover = None
         self.fitted = False
+        self.recent = {}
 
     # ------------------------------------------------------------ setup
     def set_project(self, project):
@@ -88,6 +90,12 @@ class MapView(QWidget):
 
     def set_snapshot(self, snapshot):
         self.snapshot = snapshot
+        now = time.monotonic()
+        for x, y, level, bus, virtual, name, owner in snapshot.get('voices', ()):
+            near = math.hypot(x - self.listener[0], y - self.listener[1]) < 150   # body sounds sit under the character
+            if owner != 'emitter' and not virtual and not near:
+                self.recent[(round(x), round(y), name)] = (now, bus)
+        self.recent = {k: v for k, v in self.recent.items() if now - v[0] < 2.5}
         self.update()
 
     # ------------------------------------------------------------ coordinates
@@ -120,9 +128,12 @@ class MapView(QWidget):
         painter.drawRect(bounds)
         weights = self.snapshot.get('zones', {})
         self.labels = []
+        painter.save()
+        painter.setClipRect(bounds)
         for zone in sorted(self.project.zones, key=lambda z: z.priority):
             if not zone.is_default and len(zone.points) >= 3:
                 self.paint_zone(painter, zone, weights.get(zone.id, 0.))
+        painter.restore()
         for emitter in self.project.emitters:
             self.paint_emitter(painter, emitter)
         self.paint_voices(painter)
@@ -160,7 +171,7 @@ class MapView(QWidget):
         color = QColor(zone.color)
         polygon = QPolygonF([self.to_screen(*p) for p in zone.points])
         fill = QColor(color)
-        fill.setAlpha(int(22 + 70 * weight))
+        fill.setAlpha(int(18 + 40 * weight))
         selected = self.selection == ('zone', zone.id)
         painter.setBrush(fill)
         outline = QColor(color)
@@ -173,12 +184,14 @@ class MapView(QWidget):
         if selected:
             painter.setBrush(QColor('#ffffff'))
             painter.setPen(QPen(outline, 1.5))
+            handle = 4.5 if len(polygon) <= 12 else 2.8
             for point in polygon:
-                painter.drawEllipse(point, 4.5, 4.5)
-        cx = sum(p[0] for p in zone.points) / len(zone.points)
-        cy = sum(p[1] for p in zone.points) / len(zone.points)
-        centre = self.to_screen(cx, cy)
-        painter.setPen(QColor(color).lighter(140))
+                painter.drawEllipse(point, handle, handle)
+        w = self.project.world
+        xs = [min(max(p[0], w.min_x), w.max_x) for p in zone.points]
+        ys = [min(max(p[1], w.min_y), w.max_y) for p in zone.points]
+        centre = self.to_screen((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        painter.setPen(readable(color))
         font = QFont(self.font())
         font.setPointSizeF(9)
         font.setBold(True)
@@ -186,6 +199,9 @@ class MapView(QWidget):
         text = zone.name + (f'  {weight * 100:.0f}%' if weight > .005 else '')
         width = painter.fontMetrics().horizontalAdvance(text) + 6
         box = QRectF(centre.x() - width / 2, centre.y() - 9, width, 18)
+        hero = self.to_screen(*self.listener)
+        if box.adjusted(-14, -14, 14, 14).contains(hero):
+            box.moveBottom(hero.y() - 18)
         while any(box.intersects(taken) for taken in self.labels):
             box.translate(0, 15)
         self.labels.append(box)
@@ -248,6 +264,26 @@ class MapView(QWidget):
         painter.drawText(box, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, emitter.name)
 
     def paint_voices(self, painter):
+        now = time.monotonic()
+        live = {(round(v[0]), round(v[1]), v[5]) for v in self.snapshot.get('voices', ())}
+        font = QFont(self.font())
+        font.setPointSizeF(7.5)
+        painter.setFont(font)
+        for (x, y, name), (seen, bus) in self.recent.items():
+            if (x, y, name) in live:
+                continue
+            fade = max(0., 1 - (now - seen) / 2.5)
+            point = self.to_screen(x, y)
+            color = QColor(BUS_COLORS.get(bus, '#8fb3ff'))
+            color.setAlphaF(.75 * fade)
+            painter.setPen(QPen(color, 1.5))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            r = 5 + 10 * (1 - fade)
+            painter.drawEllipse(point, r, r)
+            text = QColor('#e5e7eb')
+            text.setAlphaF(.8 * fade)
+            painter.setPen(text)
+            painter.drawText(QPointF(point.x() + r + 3, point.y() + 3), name)
         for x, y, level, bus, virtual, name, owner in self.snapshot.get('voices', ()):
             if owner == 'emitter':
                 continue
@@ -258,14 +294,18 @@ class MapView(QWidget):
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawEllipse(point, 3, 3)
                 continue
-            radius = 3 + min(14., 60 * level)
+            radius = 4 + min(14., 60 * level)
             glow = QColor(color)
-            glow.setAlpha(70)
-            painter.setPen(Qt.PenStyle.NoPen)
+            glow.setAlpha(90)
+            painter.setPen(QPen(QColor(20, 22, 25, 150), 1))
             painter.setBrush(glow)
             painter.drawEllipse(point, radius + 3, radius + 3)
-            painter.setBrush(color)
-            painter.drawEllipse(point, 3, 3)
+            painter.setPen(QPen(QColor('#1c1e21'), 1.5))
+            painter.setBrush(QColor('#f4f5f7'))
+            painter.drawEllipse(point, 3.5, 3.5)
+            if owner == 'spot':
+                painter.setPen(QColor('#e5e7eb'))
+                painter.drawText(QPointF(point.x() + radius + 5, point.y() + 3), name)
         for x, y, level, bus, virtual, name, owner in self.snapshot.get('voices', ()):
             if owner == 'emitter' and not virtual and level > 1e-4:
                 point = self.to_screen(x, y)
@@ -311,7 +351,7 @@ class MapView(QWidget):
                 lines.append((zone.color, f'{zone.name}  {w * 100:.0f}%'))
         y = 18
         for color, text in lines[:5]:
-            painter.setPen(QColor(color))
+            painter.setPen(readable(QColor(color)))
             painter.drawText(QPointF(12, y), text)
             y += 15
         surface = self.snapshot.get('surface')
@@ -517,6 +557,14 @@ class MapView(QWidget):
             self.camera = math.atan2(y - ly, x - lx)
             self.cameraTurned.emit(self.camera)
             self.update()
+
+
+def readable(color):
+    """Zone colour for text on the dark map; very dark or saturated-blue colours fall back to light grey."""
+    color = QColor(color)
+    if color.lightness() < 140 or (color.blue() > 200 and color.red() < 80 and color.green() < 80):
+        return QColor('#f0f1f3')
+    return color.lighter(130)
 
 
 def _area(points):

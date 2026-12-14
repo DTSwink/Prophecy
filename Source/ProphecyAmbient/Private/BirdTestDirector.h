@@ -11,6 +11,9 @@ class ABirdFlock;
 class ABirdZone;
 class UMaterialInterface;
 
+struct FSkyCam { FVector Loc; FVector Look; float Fov; };
+struct FSkyUndo { TWeakObjectPtr<UObject> Obj; FString Prop, Old; bool bCVar = false; };
+
 /** Headless verification for the birds (-BirdTest=birds|video). Builds a throw-away beach scene, logs BIRDTEST lines,
  *  report.txt, traj.csv and screenshots / video frames into -BeeTestOut, then quits. */
 UCLASS(NotPlaceable, Transient)
@@ -89,11 +92,23 @@ private:
 	FVector GroundAt(const FVector& P) const;
 	void PickLeafTree();
 	void AddWindShots();
-	void SpawnWindGrass(const FVector& Centre, const FVector& Carpet, const FVector& Dir);
+	void SpawnWindGrass(const FVector& Centre, const FVector& Carpet, const FVector& Dir, float Radius = 3000.f, int32 Count = 36000);
 	void SpawnCarpet(const FVector& C, float Half, int32 N, int32 Seed);
 	UPROPERTY() TObjectPtr<class AGlobalWind> WindActor;
 	int32 BaseSpawned = 0;
 	void AddPerfWindow(const FString& Name, float Seconds);
+	// sky (BirdTestDirector_Sky.cpp)
+	void BuildSkyScene();
+	TArray<FSkyCam> SkyCams;
+	UPROPERTY() TObjectPtr<class AProphecySky> SkyActor;
+	void SpawnSkyStage();
+	void SpawnProphecySky();
+	/** -SkyParams=<file>: tuning lines (see BirdTestDirector_Sky.cpp), so the look can iterate without a rebuild. */
+	TArray<FString> SkyLines;
+	TArray<FSkyUndo> SkyUndo;
+	void SkyCommand(const FString& Cmd, bool bActorPhase, bool bRecordUndo);
+	void SkySection(const FString& Section, bool bActorPhase);
+	void SkyRestore();
 	double PerfGT = 0, PerfRT = 0, PerfGPU = 0, PerfFrame = 0, PerfFlock = 0, PerfParts[6] = { 0, 0, 0, 0, 0, 0 };
 	int32 PerfFrames = 0, PerfSamples = 0;
 	bool bEndRecord = false;

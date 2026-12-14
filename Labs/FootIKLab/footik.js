@@ -273,6 +273,12 @@ function clearanceCurve(reference, floor, fixed, strength, ceiling=null){
  }
  return y;
 }
+// Keep the playback closure outside prepare's context. That context also holds
+// the live boundary callbacks, which reference the preceding plan; retaining it
+// here chains every supposedly expired prediction into the current one.
+function frameSampler(frames,fps){
+ return t=>frames[Math.max(0,Math.min(frames.length-1,Math.round(t*fps)))];
+}
 function prepare(run,input,host={}){
  const settings=sanitize(input),terrain=host.terrain||T.create(settings),fps=120,count=Math.round(run.duration*fps)+1;
  const descendingTerrain=host.rootAtTime?host.rootAtTime(run.duration)[1]<host.rootAtTime(0)[1]-.005:terrain.rootHeight(terrain.end)<terrain.rootHeight(terrain.start)-.005;
@@ -1139,8 +1145,8 @@ function prepare(run,input,host={}){
   metrics.maxPelvis=Math.max(metrics.maxPelvis,Math.abs(pelvisOffset));
   frames.push({pose,raw:base[i],feet,pelvisOffset,pelvisTransfer:pelvisTransfers[i],root:base[i].points[0],influence:w});
  }
- return {frames,terrain,settings,metrics,speed,duration:run.duration,fps,...(host.capture?{checkpoint:{plans,planned,legs,base,raw}}:{}),sample:t=>frames[clamp(Math.round(t*fps),0,count-1)]};
+ return {frames,terrain,settings,metrics,speed,duration:run.duration,fps,...(host.capture?{checkpoint:{plans,planned,legs,base,raw}}:{}),sample:frameSampler(frames,fps)};
 }
-const api={defaults,sanitize,commandYaw,rootHeading,decode,travelAt,at,prepare,geometry,stableLeg,solve,yawPose,createPinYaw,softReach};
+const api={defaults,sanitize,commandYaw,rootHeading,decode,travelAt,at,prepare,frameSampler,geometry,stableLeg,solve,yawPose,createPinYaw,softReach};
 if(typeof module!=='undefined')module.exports=api;else root.FootIK=api;
 })(globalThis);

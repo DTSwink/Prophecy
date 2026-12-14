@@ -1,6 +1,7 @@
 """Measured spectrum and waveform views with directly editable parametric EQ."""
 from __future__ import annotations
 import math
+import time
 import weakref
 from dataclasses import replace
 import numpy as np
@@ -8,7 +9,7 @@ from scipy.signal import freqz
 from scipy.fft import rfft as fast_rfft
 from PySide6.QtCore import Qt, Signal, QRectF, QPointF, QTimer
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QLinearGradient, QFont
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QWidget, QApplication
 from audio_engine import Settings, EQ_FREQUENCIES, EQ_CUT, edge_eq_response, peaking_sos
 from source_timeline import SourceTimeline,mapped_waveform
 
@@ -103,6 +104,8 @@ def playback_analysis(samples, rate, index, view_seconds=2., view_start=None):
 
 
 class AudioDisplay(QWidget):
+    TRIM_HANDLE_WIDTH=9.  # Previous 6px handle × 1.5.
+    TRIM_HANDLE_HIT=7.
     trimChanged=Signal(float,float)
     seekRequested=Signal(float)
     bandChanged=Signal(int,float,float,float)
@@ -120,6 +123,8 @@ class AudioDisplay(QWidget):
         self.settings=Settings()
         self.pending=False
         self.drag=None
+        self.double_reset=None
+        self.pin_press=None;self.last_pin_click=None
         self.selected=2
         self.hover=None
         self.zoom=64.
@@ -137,6 +142,7 @@ class AudioDisplay(QWidget):
         self.render_maps={}
         self.render_settings=Settings()
         self.wave_cache=None
+        self.processed_overview=None;self.overview_colors=None
         self.scrub_x=0.
         self.edge_timer=QTimer(self)
         self.edge_timer.setInterval(25)
@@ -147,11 +153,14 @@ class AudioDisplay(QWidget):
         self.render_maps.clear()
         self.render_settings=Settings()
         self.wave_cache=None
+        self.processed_overview=None;self.overview_colors=None
         self.source_data=(samples,rate)
         self.source_mono_data=(samples.mean(axis=1,keepdims=True),rate) if samples.shape[1]>1 else self.source_data
         self.processed_data=None
         self.source=analysis if analysis is not None else analyze(samples,rate)
         self.duration=self.source['duration']
+        self.view_seconds=self.duration
+        self.view_start=0.
         self.start,self.end=0,self.duration
         self.processed=None
         self.cursor=None
@@ -164,6 +173,7 @@ class AudioDisplay(QWidget):
         if samples is not None:
             self.processed_data=(samples,rate)
             self.remember_render(samples,settings)
+            self.remember_waveform(samples,rate,settings,analysis)
         self.render_settings=settings
         self.settings=settings
         self.pending=False
@@ -176,6 +186,23 @@ class AudioDisplay(QWidget):
     def remember_render(self,samples,settings):
         self.render_maps={key:value for key,value in self.render_maps.items() if value[0]() is not None}
         self.render_maps[id(samples)]=(weakref.ref(samples),settings)
+
+    def remember_waveform(self,samples,rate,settings,analysis):
+        # A bounded source-time min/max overview retains already-processed
+        # regions when trim excludes them. Never replace those regions by dry
+        # audio merely because they are no longer in the playback buffer.
+        if self.source_data is None:return
+        source=self.source_mono_data if samples.shape[1]==1 else self.source_data
+        timeline=self.timeline(settings=settings)
+        peaks,centers=mapped_waveform(*source,samples,rate,timeline,0,self.duration,
+                                     bins=65536,background=self.processed_overview)
+        if self.overview_colors is None or len(self.overview_colors)!=len(centers):
+            palette=np.asarray(self.source['colors'])
+            self.overview_colors=palette[np.clip((centers/self.duration*len(palette)).astype(int),0,len(palette)-1)]
+        selected=timeline.contains(centers);palette=np.asarray(analysis['colors'])
+        positions=timeline.output_positions(centers[selected])
+        self.overview_colors[selected]=palette[np.clip((positions/analysis['duration']*len(palette)).astype(int),0,len(palette)-1)]
+        self.processed_overview=peaks;self.wave_cache=None
 
     def timeline(self,samples=None,settings=None):
         if settings is None:
@@ -190,30 +217,32 @@ class AudioDisplay(QWidget):
 
     def waveform_analysis(self):
         start,span,_=self.time_window()
-        original=self.playback_mode=='original' if self.playback else self.original_view
-        data=(self.playback_args[:2] if self.playback_args else self.processed_data) if not original else None
+        # Audition changes what reaches the speakers, never the editing canvas.
+        data=self.processed_data
         samples,rate=data if data else (None,self.source['rate'])
         timeline=self.timeline(samples)
-        reference=(self.source if original else self.processed) or self.source
-        key=(id(samples),timeline.settings,start,span,id(reference),id(self.source_data[0]))
+        reference=self.processed or self.source
+        key=(id(samples),timeline.settings,start,span,id(reference),id(self.source_data[0]),id(self.processed_overview))
         if self.wave_cache is None or self.wave_cache[0]!=key:
             source=self.source_mono_data if samples is not None and samples.shape[1]==1 else self.source_data
-            peaks,centers=mapped_waveform(*source,samples,rate,timeline,start,span)
+            peaks,centers=mapped_waveform(*source,samples,rate,timeline,start,span,background=self.processed_overview)
             colors=[]
             for position in centers:
                 if samples is not None and timeline.contains(position):
                     t=timeline.output_position(position)/reference['duration']
                     palette=reference['colors']
                 else:
-                    t=position/self.duration;palette=self.source['colors']
+                    t=position/self.duration;palette=self.overview_colors if self.overview_colors is not None else self.source['colors']
                 colors.append(palette[min(len(palette)-1,max(0,int(t*len(palette))))])
             self.wave_cache=(key,dict(peaks=peaks,colors=colors,duration=self.duration))
         return self.wave_cache[1]
 
     def show_playback(self,samples,rate,index,mode,offset=0,paused=False,follow=True):
+        starting=self.playback_args is None or (self.playback_args[-1] and not paused)
+        if starting:self.hold_view=True
         self.playback_args=(samples,rate,index,mode,offset,paused)
         span=min(self.duration,self.view_seconds)
-        position=index/rate if mode=='original' else self.timeline(samples).source_position(index/rate)
+        position=index/rate if mode=='original' and id(samples) not in self.render_maps else self.timeline(samples).source_position(index/rate)
         if self.view_start is None:
             self.view_start=max(0,position-span*.35)
         elif follow and self.drag not in ('scrub','start','end') and not self.hold_view:
@@ -235,8 +264,9 @@ class AudioDisplay(QWidget):
     def clear_playback(self):
         self.edge_timer.stop()
         self.drag=None
+        self.double_reset=None
+        self.pin_press=None;self.last_pin_click=None
         self.playback_args=None
-        self.view_start=None
         self.hold_view=False
         self.playback=None
         self.playback_mode=None
@@ -245,7 +275,8 @@ class AudioDisplay(QWidget):
 
     def reset_navigation(self):
         self.clear_playback()
-        self.view_seconds=2.
+        self.view_start=0.
+        self.view_seconds=self.duration or 2.
 
     def refresh_view(self):
         if self.playback_args:
@@ -256,19 +287,27 @@ class AudioDisplay(QWidget):
                 self.show_playback(*data,0,'original' if self.original_view else 'processed',paused=True,follow=False)
 
     def time_window(self):
-        if self.playback:
-            return self.playback['view_start'],self.playback['view_duration'],self.duration
-        return 0.,self.duration,self.duration
+        # One viewport for stopped, paused and playing states. Transport must
+        # never substitute a different time scale for the one already visible.
+        return self.view_start or 0.,min(self.view_seconds,self.duration),self.duration
 
     def scrub_to(self,x):
         _,wave,_=self.geometry_parts()
         start,span,duration=self.time_window()
         self.scrub_x=x
         position=min(duration,start+float(np.clip((x-wave.left())/wave.width(),0,1))*span)
+        self.seek_source(position)
+
+    def scrub_trim_to(self,x):
+        _,_,trim=self.geometry_parts()
+        position=float(np.clip((x-trim.left())/trim.width(),0,1))*self.duration
+        self.seek_source(position)
+
+    def seek_source(self,position):
         original=self.playback_mode=='original' if self.playback else self.original_view
         data=self.playback_args[0] if self.playback_args else (self.processed_data[0] if self.processed_data else None)
         self.hold_view=False
-        self.seekRequested.emit(position if original else self.timeline(data).output_position(position))
+        self.seekRequested.emit(position if original and id(data) not in self.render_maps else self.timeline(data).output_position(position))
 
     def scroll_scrub(self):
         if self.drag!='scrub':
@@ -403,11 +442,11 @@ class AudioDisplay(QWidget):
             self.text(p,QRectF(x-12,y-9,24,18),'L' if i==0 else ('H' if i==4 else str(i+1)),'#252a31',Qt.AlignmentFlag.AlignCenter)
         analysis=self.waveform_analysis() if self.source else None
         duration=analysis['duration'] if analysis else 0
-        view_start=self.playback['view_start'] if self.playback else 0
-        view_duration=self.playback['view_duration'] if self.playback else duration
+        view_start,view_duration,_=self.time_window()
         original = self.playback_mode=='original' if self.playback else self.original_view
-        title='ORIGINAL WAVEFORM · EFFECTS BYPASSED' if original else 'PROCESSED WAVEFORM · SOURCE TIME'
-        if not original and self.settings.granular:title='GRANULAR WAVEFORM · SELECTION PROGRESS'
+        title='PROCESSED WAVEFORM · SOURCE TIME'
+        if self.settings.granular:title='GRANULAR WAVEFORM · SELECTION PROGRESS'
+        if original:title+=' · LISTENING TO ORIGINAL'
         self.text(p,QRectF(18,wave.top()-25,self.width()-36,22),title, '#c8cdd5')
         time_text=f'{self.source_cursor:.3f} / ' if self.cursor is not None else ''
         self.text(p,QRectF(18,wave.top()-25,self.width()-36,22),f'{time_text}{duration:.3f} s  ·  View {view_duration:.2f}s  ·  64×',
@@ -454,8 +493,8 @@ class AudioDisplay(QWidget):
             for a,b in ranges:p.fillRect(QRectF(a,trim.top(),b-a,trim.height()),QColor(209,221,238,28))
             self.paint_excluded(p,trim,0,self.duration)
             for x,title in [(left,'IN'),(right,'OUT')]:
-                p.setPen(QPen(QColor('#d7dde6'),2));p.drawLine(QPointF(x,trim.top()-3),QPointF(x,trim.bottom()+3))
-                p.setBrush(QColor('#d7dde6'));p.drawRoundedRect(QRectF(x-3,trim.top(),6,trim.height()),2,2)
+                p.setPen(QPen(QColor('#d7dde6'),3));p.drawLine(QPointF(x,trim.top()-3),QPointF(x,trim.bottom()+3))
+                p.setBrush(QColor('#d7dde6'));p.drawRoundedRect(QRectF(x-self.TRIM_HANDLE_WIDTH/2,trim.top(),self.TRIM_HANDLE_WIDTH,trim.height()),3,3)
                 self.text(p,QRectF(max(0,min(x-22,self.width()-45)),trim.bottom()+1,45,17),title,'#b6beca',Qt.AlignmentFlag.AlignCenter)
             if self.cursor is not None:
                 x=self.xpos(self.source_cursor)
@@ -481,17 +520,27 @@ class AudioDisplay(QWidget):
     def mousePressEvent(self,event):
         if event.button()!=Qt.MouseButton.LeftButton:
             event.ignore();return
+        self.double_reset=None
+        self.pin_press=None
         pos=event.position();spectrum,wave,trim=self.geometry_parts()
-        if spectrum.contains(pos):
+        if spectrum.adjusted(-12,-12,12,12).contains(pos):
             distances=[math.hypot(self.frequency_x(min(f,self.max_frequency()))-pos.x(),self.gain_y(g)-pos.y()) for f,g in zip(self.settings.eq_frequencies,self.settings.eq)]
             near=int(np.argmin(distances))
             self.selected=near if distances[near]<25 else int(np.argmin([abs(math.log(self.x_frequency(pos.x())/f)) for f in self.settings.eq_frequencies]))
-            self.drag='band';self.change_band(pos)
+            self.drag='band'
+            i=self.selected
+            self.begin_pin_press(event,('eq',i),lambda:self.bandChanged.emit(i,min(EQ_FREQUENCIES[i],self.max_frequency()),0,.85))
+            self.change_band(pos);event.accept()
         elif self.source and trim.adjusted(-10,-8,10,8).contains(pos):
             a,b=abs(pos.x()-self.xpos(self.start)),abs(pos.x()-self.xpos(self.end))
-            self.drag=('end' if getattr(self,'last_trim','end')=='start' else 'start') if abs(a-b)<1 else ('start' if a<b else 'end')
-            self.last_trim=self.drag
-            self.mouseMoveEvent(event)
+            if min(a,b)<=self.TRIM_HANDLE_HIT:
+                self.drag=('end' if getattr(self,'last_trim','end')=='start' else 'start') if abs(a-b)<1 else ('start' if a<b else 'end')
+                self.last_trim=self.drag
+                self.mouseMoveEvent(event)
+            elif trim.contains(pos):
+                self.drag='trim_scrub'
+                self.scrub_trim_to(pos.x())
+            event.accept()
         elif self.source and wave.contains(pos):
             start,span,_=self.time_window()
             self.drag='scrub'
@@ -505,9 +554,11 @@ class AudioDisplay(QWidget):
         self.update()
 
     def mouseMoveEvent(self,event):
+        self.track_double_drag(event.position())
         pos=event.position();self.hover=pos
         if self.drag=='band':self.change_band(pos)
         elif self.drag=='scrub':self.scrub_to(pos.x())
+        elif self.drag=='trim_scrub':self.scrub_trim_to(pos.x())
         elif self.drag in ('start','end'):
             _,_,trim=self.geometry_parts()
             seconds=float(np.clip((pos.x()-trim.left())/trim.width(),0,1))*self.duration
@@ -517,9 +568,15 @@ class AudioDisplay(QWidget):
 
     def mouseReleaseEvent(self,event):
         if event.button()!=Qt.MouseButton.LeftButton:return
+        self.track_double_drag(event.position())
+        reset=self.double_reset;self.double_reset=None
+        self.last_pin_click=self.pin_press if reset is None else None
+        self.pin_press=None
         if self.drag=='scrub':self.scrub_to(event.position().x())
+        elif self.drag=='trim_scrub':self.scrub_trim_to(event.position().x())
         self.edge_timer.stop()
         self.drag=None
+        if reset is not None:reset[1]()
 
     def leaveEvent(self,event):
         self.hover=None;self.update()
@@ -527,7 +584,39 @@ class AudioDisplay(QWidget):
     def hideEvent(self,event):
         self.edge_timer.stop()
         self.drag=None
+        self.double_reset=None
+        self.pin_press=None;self.last_pin_click=None
         super().hideEvent(event)
+
+    def begin_pin_press(self,event,key,reset):
+        # Native double-click recognition can reject modest pointer drift.
+        # Match two clicks on the same pin using the OS time limit and a local
+        # 18 px hit tolerance. Dragging cancels this candidate, never blocks input.
+        stamp=event.timestamp() or time.monotonic()*1000
+        position=QPointF(event.position());previous=self.last_pin_click
+        self.pin_press=(stamp,position,key);self.last_pin_click=None
+        if previous is not None:
+            elapsed=stamp-previous[0];delta=position-previous[1]
+            if previous[2]==key and 0<=elapsed<=QApplication.doubleClickInterval() and max(abs(delta.x()),abs(delta.y()))<=18:
+                self.double_reset=(position,reset)
+
+    def begin_double_drag(self,event,reset):
+        # A rapid second press may arrive as a double-click, including a
+        # touchpad tap-and-drag. Arm the normal drag; only reset on a still release.
+        self.mousePressEvent(event)
+        self.double_reset=(QPointF(event.position()),reset)
+        event.accept()
+
+    def track_double_drag(self,position):
+        # Do not count diagonal jitter twice; small motion during a click is
+        # tolerated, while dragging beyond this radius permanently cancels reset.
+        distance=max(12,QApplication.startDragDistance())
+        if self.pin_press is not None:
+            delta=position-self.pin_press[1]
+            if max(abs(delta.x()),abs(delta.y()))>distance:self.pin_press=None;self.last_pin_click=None
+        if self.double_reset is not None:
+            delta=position-self.double_reset[0]
+            if max(abs(delta.x()),abs(delta.y()))>distance:self.double_reset=None
 
     def wheelEvent(self,event):
         spectrum,wave,_=self.geometry_parts()
@@ -538,6 +627,7 @@ class AudioDisplay(QWidget):
             anchor=float(np.clip((event.position().x()-wave.left())/wave.width(),0,1))
             self.view_seconds=float(np.clip(span*2**(-delta/3),min(.02,duration),duration))
             self.view_start=float(np.clip(start+anchor*(span-self.view_seconds),0,max(0,duration-self.view_seconds)))
+            self.hold_view=True
             self.refresh_view()
             event.accept()
         elif spectrum.contains(event.position()):
@@ -548,7 +638,12 @@ class AudioDisplay(QWidget):
         else:event.ignore()
 
     def mouseDoubleClickEvent(self,event):
+        if event.button()!=Qt.MouseButton.LeftButton:
+            event.ignore();return
         spectrum,_,_=self.geometry_parts()
-        if spectrum.contains(event.position()):
+        if spectrum.adjusted(-12,-12,12,12).contains(event.position()):
+            self.mousePressEvent(event)
             i=self.selected
-            self.bandChanged.emit(i,min(EQ_FREQUENCIES[i],self.max_frequency()),0,.85)
+            self.double_reset=(QPointF(event.position()),lambda:self.bandChanged.emit(i,min(EQ_FREQUENCIES[i],self.max_frequency()),0,.85))
+            event.accept()
+        else:self.mousePressEvent(event)

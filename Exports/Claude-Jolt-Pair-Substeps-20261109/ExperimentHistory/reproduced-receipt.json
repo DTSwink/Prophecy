@@ -1,0 +1,22 @@
+{
+  "source": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\JoltMigration\\Upstream",
+  "candidate": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Intermediate\\PairSubstepLab\\reproduced-source",
+  "input_sha256": {
+    "Jolt/Physics/PhysicsSettings.h": "796b390b39e7bee5fb685a8d07dd24baa61996f817058ac6265e527f4fae2f95",
+    "Jolt/Physics/PhysicsUpdateContext.h": "9090b679b09a558e68da14d33e5c95de2183b16ec243d6cac7feb4ef7fe01729",
+    "Jolt/Physics/Constraints/Constraint.h": "9667917948b16d01aca50711959c5239a05f7b4b122209a93284445a636183cb",
+    "Jolt/Physics/PhysicsSystem.cpp": "70bcf9c4b8d8350c5c5878f229e06d41a9ebda0c333864baa7bbf7b3211b49d3",
+    "Jolt/Physics/Constraints/ConstraintManager.cpp": "9f184127650d0875639cba5f0c53c48323dbd05a3723c950c4641b85b18a7793",
+    "Jolt/Physics/Constraints/ContactConstraintManager.cpp": "2292ba0d5c4bbb9140ee75675de1ded343c226395788bb0e7246a8f5020cdaa4",
+    "Jolt/Physics/Constraints/ContactConstraintManager.h": "703c01395b90f42def8a4ec1a6e79fa9aa07dc64dca862bbba56336bfc995626"
+  },
+  "output_sha256": {
+    "Jolt/Physics/PhysicsSettings.h": "6902615e5ab195aba4116c0bdebe2048d4953e3b9d74e006ce2225d0d072cec6",
+    "Jolt/Physics/PhysicsUpdateContext.h": "3e8dd1e67c2849aea79e501b891fa22640c249081814fc8226e1c4333ca628c6",
+    "Jolt/Physics/PhysicsSystem.cpp": "97198c05f1dfebdfe4a397131dd78c6a081f85942d138b390ed4576018968e0e",
+    "Jolt/Physics/Constraints/Constraint.h": "fbe5c8e32a86f1f22b9c251742f562808b783d5c0988d4bd07893e29b6040e3e",
+    "Jolt/Physics/Constraints/ConstraintManager.cpp": "54564d688fb74f43f5d85f1d98c5048d9aa4a2399ef85d9ca3535af9386fdc77",
+    "Jolt/Physics/Constraints/ContactConstraintManager.cpp": "0736fabcc0932bc2d78b8f223ab12fab77da3961ffb7f07fc6cede0e8705cc1e",
+    "Jolt/Physics/Constraints/ContactConstraintManager.h": "ea0f225ddf2ac3397237a87a9902a2283a74fd7914b0c57d2bc1f8f3ae641e64"
+  }
+}

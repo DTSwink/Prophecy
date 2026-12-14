@@ -1,8 +1,11 @@
 """Single-agent CPU inference using the pinned locomotion policy and native physics."""
-import os,sys,json,io,zipfile,time
+import os,sys,json,io,zipfile,time,importlib.util
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'Saved/MimicKitIdleLive';SOURCE=OUT/'source'
+OUT=ROOT/'Saved/MimicKitIdleLive'
+active=json.loads((OUT/'active.json').read_text()) if (OUT/'active.json').exists() else {}
+SNAPSHOT=Path(os.environ.get('MIMICKIT_IDLE_SNAPSHOT',active.get('snapshot',str(OUT)))).resolve()
+SOURCE=SNAPSHOT/'source'
 os.environ['PYGLET_HEADLESS']='true'
 os.environ['OMP_NUM_THREADS']='1'
 sys.path[:0]=[str(ROOT/'Saved/MimicKitUEFN/dependencies'),str(SOURCE/'pipeline'),str(SOURCE/'MimicKit/mimickit')]
@@ -14,8 +17,7 @@ from engines.newton_engine import NewtonEngine
 from native_uefn_engine import configure_native_model
 from torque_envelope import apply_torque_envelope
 import omni_walk
-from omni_policy import OmniPPOAgent
-from learning.base_agent import AgentMode
+from omni_policy import OmniPPOModel
 from envs.base_env import EnvMode
 from util import mp_util
 
@@ -52,6 +54,10 @@ class CpuEngine(NewtonEngine):
         gains=-m.actuator_biasprm[motors,2]
         caps=np.array([m.actuator_forcerange[a,1] if m.actuator_forcelimited[a] else m.jnt_actfrcrange[m.actuator_trnid[a,0],1] for a in motors])
         self._uefn_motors=SimpleNamespace(gains=wp.array(gains.astype(np.float32),device='cpu'),upper=wp.array(caps.astype(np.float32),device='cpu'))
+        # Use the checkpoint's production velocity reconstruction on CPU too.
+        spec=importlib.util.spec_from_file_location('idle_body_velocity',Path(self.config['uefn_asset_directory'])/'body_velocity.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        self._body_velocity=module.BodyVelocity(SimpleNamespace(mj_model=m,model=self._sim_model,mjw_data=SimpleNamespace(nworld=1)))
     def _build_dof_force_tensors(self):self._dof_forces=[torch.zeros((1,34))]
     def _build_graphs(self):self._graph=None
     def _to_native(self):
@@ -71,8 +77,8 @@ class CpuEngine(NewtonEngine):
         for a,r in self.balls:d.qpos[a:a+4]=np.roll((r.inv()*R.from_quat(np.roll(d.qpos[a:a+4],-1))).as_quat(),1)
         s._update_newton_state(self._sim_model,state,d,state)
         d.qpos[:]=original
-        self._sim_state.post_step_update();self._sim_step_count+=1
-    def refresh_body_velocities(self):pass
+        self._sim_state.post_step_update();self.refresh_body_velocities();self._sim_step_count+=1
+    def refresh_body_velocities(self):self._body_velocity.update(self._sim_state.raw_state)
 
 class IdleEnv(omni_walk.OmniWalkEnv):
     def _build_engine(self,config,*args,**kwargs):return CpuEngine(config,*args,**kwargs)
@@ -89,11 +95,15 @@ class Simulation:
         original=omni_walk.row_motion_weights
         omni_walk.row_motion_weights=lambda g,w,f,n:(1,original(g,w,1.,2)[1])
         cfg['rand_reset']=False;cfg['idle_row_fraction']=1.;cfg['adaptive_motion_rows']=None
+        # Training cohort quotas do not apply to this single manually pushed idle.
+        cfg['perturbed_motion'].update(fraction=0.,idle_minus_min_fraction=0.,normal_idle_min_fraction=0.)
         self.env=IdleEnv(cfg,ec,1,'cpu',False)
-        self.agent=OmniPPOAgent(ac,self.env,'cpu')
-        with zipfile.ZipFile(OUT/'checkpoint.zip') as z:
-            self.agent.load_state_dict(torch.load(io.BytesIO(z.read('model.pt')),map_location='cpu',weights_only=True))
-        self.agent.eval();self.agent.set_mode(AgentMode.TEST);self.env.set_mode(EnvMode.TEST)
+        with zipfile.ZipFile(SNAPSHOT/'checkpoint.zip') as z:
+            self.checkpoint=torch.load(io.BytesIO(z.read('model.pt')),map_location='cpu',weights_only=True)
+        # Inference needs no PPO optimizer, exploration cohorts or training hooks.
+        self.model=OmniPPOModel(ac['model'],self.env)
+        self.model.load_state_dict({k[7:]:v for k,v in self.checkpoint.items() if k.startswith('_model.')})
+        self.model.eval();self.env.set_mode(EnvMode.TEST)
         self.names=list(self.env._engine.get_obj_body_names(0));self.engine=self.env._engine
         self.m=self.engine._solver.mj_model
         self.body_ids=[next(i for i in range(1,self.m.nbody) if self.m.body(i).name.endswith(name)) for name in self.names]
@@ -111,11 +121,11 @@ class Simulation:
         if not np.isfinite(strength) or not 0<strength<=10 or vec.shape!=(3,) or not np.isfinite(vec).all() or np.linalg.norm(vec)<1e-6:raise ValueError('Invalid impulse')
         self.engine.pending_kick=(self.body_ids[self.names.index(body)],vec.tolist(),strength)
     def tick(self):
-        start=time.perf_counter();e=self.env;a=self.agent
+        start=time.perf_counter();e=self.env;s=self.checkpoint
         with torch.inference_mode():
-            obs=e._compute_obs();normalized=a._obs_norm.normalize(obs)
-            action=a._a_norm.unnormalize(a._model.eval_actor(normalized).mode)
-            phase=a._model.eval_phase(normalized)
+            obs=e._compute_obs();normalized=((obs-s['_obs_norm._mean'])/s['_obs_norm._std']).clamp(-10.,10.)
+            action=self.model.eval_actor(normalized).mode*s['_a_norm._std']+s['_a_norm._mean']
+            phase=self.model.eval_phase(normalized)
             # Training converts prediction through atan2 and back to a unit phase.
             angle=torch.atan2(phase[:,1],phase[:,0]);phase=torch.stack((angle.cos(),angle.sin()),-1)
             e._apply_action(action);self.engine.step();e._time_buf.add_(1/30);e.live_phase=phase
@@ -133,7 +143,7 @@ class Simulation:
         for name in self.names:
             b=tree.find(f".//body[@name='{name}']")
             bodies.append(dict(name=name,shapes=[dict(type=g.get('type','sphere'),size=list(map(float,g.get('size').split())),pos=list(map(float,g.get('pos','0 0 0').split())),quat=list(map(float,g.get('quat','1 0 0 0').split()))) for g in b.findall('geom')]))
-        return dict(bodies=bodies,checkpoint=json.loads((OUT/'checkpoint.json').read_text()),physics_hz=240,policy_hz=30)
+        return dict(bodies=bodies,checkpoint=json.loads((SNAPSHOT/'checkpoint.json').read_text()),physics_hz=240,policy_hz=30)
 
 if __name__=='__main__':
     s=Simulation();print('INITIAL',s.state(),flush=True)

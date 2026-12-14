@@ -1,12 +1,36 @@
 """Compact studio layout: the audio canvas owns the workspace."""
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import Qt,QTimer,QRectF,QSize,QPointF
+from PySide6.QtGui import QIcon,QPainter,QPen,QColor,QPixmap,QPolygonF
 from PySide6.QtWidgets import (QWidget,QFrame,QLabel,QVBoxLayout,QHBoxLayout,QGridLayout,
     QSlider,QDoubleSpinBox,QLineEdit,QComboBox,QCheckBox,QSplitter,QDialog,QScrollArea,
     QProgressBar,QSizePolicy,QSpinBox)
 from audio_engine import HERE,Settings,DEFAULT_SOURCE,DEFAULT_TARGET,EQ_FREQUENCIES,EQ_CUT
 from visual_audio import frequency_color
 from envelope_display import EnvelopeDisplay
+
+
+class LoadingRing(QWidget):
+    """Reserve a small fixed slot so loading never shifts the title controls."""
+    def __init__(self):
+        super().__init__();self.setFixedSize(18,18);self.angle=0
+        self.timer=QTimer(self);self.timer.setInterval(40);self.timer.timeout.connect(self.advance)
+        self.setAccessibleName('Cleaning audio')
+
+    def set_running(self,running):
+        if running and not self.timer.isActive():self.timer.start()
+        elif not running:self.timer.stop()
+        self.update()
+
+    def advance(self):
+        self.angle=(self.angle+16)%360;self.update()
+
+    def paintEvent(self,event):
+        if not self.timer.isActive():return
+        p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        circle=QRectF(2,2,14,14)
+        p.setPen(QPen(QColor('#626a74'),2));p.drawEllipse(circle)
+        pen=QPen(QColor('#deeee9'),2);pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        p.setPen(pen);p.drawArc(circle,-self.angle*16,100*16)
 
 
 def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabel):
@@ -22,14 +46,18 @@ def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabe
     w.reset_button=button('Reset all',w.reset_all,'resetAll');header.addWidget(w.reset_button)
     outer.addLayout(header)
     w.split=QSplitter(Qt.Orientation.Horizontal);w.split.setChildrenCollapsible(False)
-    w.source=FolderPane('SOURCE',source or state.get('source',str(DEFAULT_SOURCE)))
-    w.target=FolderPane('SAVED MIXES',target or state.get('target',str(DEFAULT_TARGET)),True)
+    w.source=FolderPane('SOURCE',source or state.get('source',str(DEFAULT_SOURCE)),order_path=w.state_dir/'folder-order.json')
+    w.target=FolderPane('SAVED MIXES',target or state.get('target',str(DEFAULT_TARGET)),True,order_path=w.state_dir/'folder-order.json')
     for pane in (w.source,w.target):
         pane.setMinimumWidth(170);pane.setMaximumWidth(360)
         pane.list.setMinimumWidth(130)
         pane.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         pane.list.setTextElideMode(Qt.TextElideMode.ElideMiddle)
-        pane.chosen.connect(lambda path:w.creative.choose_file(path));pane.directoryChanged.connect(w.save_preferences)
+        pane.chosen.connect(lambda path:w.creative.choose_file(path,autoplay=True));pane.directoryChanged.connect(w.save_preferences)
+        pane.directoryChanged.connect(w.history_changed);pane.directoryChanged.connect(w.update_replace)
+        pane.orderAboutToChange.connect(lambda:w.history.flush() if hasattr(w,'history') else w.ensure_history())
+        pane.orderChanged.connect(w.history_changed);pane.orderError.connect(w.show_error)
+        pane.recycleRequested.connect(lambda path,pane=pane:w.delete_sound(path,compact=pane.output))
     w.split.addWidget(w.source)
     middle=QWidget();middle.setObjectName('canvas')
     main=QVBoxLayout(middle);main.setContentsMargins(0,0,0,0);main.setSpacing(6)
@@ -40,15 +68,24 @@ def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabe
     w.clip_title=label('Choose a sound');w.clip_title.setObjectName('clipTitle')
     w.clip_title.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
     title_row.addWidget(w.clip_title,0,0)
-    w.clean_button=button('Clean',lambda:None,'clean');w.clean_button.setCheckable(True);w.clean_button.setFixedWidth(70)
-    title_row.addWidget(w.clean_button,0,1,Qt.AlignmentFlag.AlignCenter)
+    clean_group=QWidget();clean_group_row=QHBoxLayout(clean_group)
+    clean_group_row.setContentsMargins(0,0,0,0);clean_group_row.setSpacing(5)
+    clean_group_row.addSpacing(18)
+    w.clean_button=button('Clean',lambda:None,'clean');w.clean_button.setCheckable(True);w.clean_button.setFixedSize(82,30)
+    clean_group_row.addWidget(w.clean_button)
+    w.clean_spinner=LoadingRing();clean_group_row.addWidget(w.clean_spinner)
+    title_row.addWidget(clean_group,0,1,Qt.AlignmentFlag.AlignCenter)
     info=QWidget();info.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
     info_layout=QHBoxLayout(info);info_layout.setContentsMargins(0,0,0,0);info_layout.addStretch()
     w.metadata=label('WAV  /  LOCAL PROCESSING','muted');info_layout.addWidget(w.metadata)
     w.clean_controls=QWidget();clean_row=QHBoxLayout(w.clean_controls);clean_row.setContentsMargins(0,0,0,0);clean_row.setSpacing(5)
-    clean_row.addWidget(label('Amount','muted'))
+    w.clean_mode=QComboBox();w.clean_mode.setFixedWidth(102)
+    for title,value in (('Hiss + gaps','hiss'),('Hiss only','spectral'),('Voice / Clear','voice')):w.clean_mode.addItem(title,value)
+    w.clean_mode.currentIndexChanged.connect(w.edited);clean_row.addWidget(w.clean_mode)
+    w.clean_learn=button('Learn noise',w.learn_noise);clean_row.addWidget(w.clean_learn)
+    w.clean_auto=button('Use auto',w.auto_noise);w.clean_auto.setFixedWidth(80);clean_row.addWidget(w.clean_auto);w.clean_auto.hide()
     w.clean_amount=QSlider(Qt.Orientation.Horizontal);w.clean_amount.setRange(0,100);w.clean_amount.setValue(100)
-    w.clean_amount.setFixedWidth(95);clean_row.addWidget(w.clean_amount)
+    w.clean_amount.setFixedWidth(60);clean_row.addWidget(w.clean_amount)
     w.clean_spin=QSpinBox();w.clean_spin.setRange(0,100);w.clean_spin.setValue(100);w.clean_spin.setSuffix(' %')
     w.clean_spin.setFixedWidth(58);w.clean_spin.setKeyboardTracking(False);clean_row.addWidget(w.clean_spin)
     w.clean_reset=button('↺',lambda:w.clean_spin.setValue(100),'knobReset');clean_row.addWidget(w.clean_reset)
@@ -56,6 +93,20 @@ def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabe
     w.clean_spin.valueChanged.connect(w.edited);w.clean_amount.mouseDoubleClickEvent=lambda event:w.clean_spin.setValue(100)
     info_layout.addWidget(w.clean_controls);w.clean_controls.hide();title_row.addWidget(info,0,2)
     w.clean_button.toggled.connect(w.clean_toggled)
+    w.clean_gate=QWidget();gate_row=QHBoxLayout(w.clean_gate);gate_row.setContentsMargins(0,2,0,2)
+    gate_row.setSpacing(5)
+    threshold_label=label('Threshold');threshold_label.setFixedWidth(80);gate_row.addWidget(threshold_label)
+    w.clean_gate_slider=QSlider(Qt.Orientation.Horizontal);w.clean_gate_slider.setRange(-48,48);w.clean_gate_slider.setFixedWidth(60)
+    gate_row.addWidget(w.clean_gate_slider)
+    w.clean_gate_spin=QDoubleSpinBox();w.clean_gate_spin.setRange(-24,24);w.clean_gate_spin.setDecimals(1)
+    w.clean_gate_spin.setSingleStep(.5);w.clean_gate_spin.setSuffix(' dB');w.clean_gate_spin.setFixedWidth(58)
+    w.clean_gate_spin.setKeyboardTracking(False);gate_row.addWidget(w.clean_gate_spin)
+    w.clean_gate_reset=button('↺',lambda:w.clean_gate_spin.setValue(0),'knobReset');gate_row.addWidget(w.clean_gate_reset)
+    w.clean_gate_slider.valueChanged.connect(lambda v:w.clean_gate_spin.setValue(v*.5))
+    w.clean_gate_spin.valueChanged.connect(lambda v:w.clean_gate_slider.setValue(round(v*2)))
+    w.clean_gate_spin.valueChanged.connect(w.edited)
+    w.clean_gate_slider.mouseDoubleClickEvent=lambda event:w.clean_gate_spin.setValue(0)
+    title_row.addWidget(w.clean_gate,1,2,Qt.AlignmentFlag.AlignRight);w.clean_gate.hide()
     surface_layout.addLayout(title_row)
     eq_strip=QFrame();eq_strip.setObjectName('eqStrip');eq_row=QHBoxLayout(eq_strip)
     w.eq_strip=eq_strip
@@ -81,6 +132,7 @@ def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabe
         gain.valueChanged.connect(lambda value,s=slider:s.setValue(round(value*10)))
         gain.valueChanged.connect(w.edited);frequency.valueChanged.connect(w.edited)
         slider.mouseDoubleClickEvent=lambda event,spin=gain:spin.setValue(0)
+        slider.wheelEvent=lambda event,index=index:w.eq_wheel(index,event)
         slider_row=QHBoxLayout();slider_row.setSpacing(3);slider_row.addWidget(slider,1);slider_row.addWidget(reset);column.addLayout(slider_row)
         width=QDoubleSpinBox();width.setRange(.2,8);width.setSingleStep(.1);width.setDecimals(2)
         width.setValue(.85);width.setPrefix('Q ');width.setFixedWidth(76);width.setKeyboardTracking(False)
@@ -112,26 +164,44 @@ def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabe
     pitch_layout.addWidget(semis);graph_row.addWidget(pitch_box)
     surface_layout.addLayout(graph_row,1)
     transport=QHBoxLayout();transport.setSpacing(7)
-    w.play_button=button('▶  Play',w.toggle_play,'preview')
+    w.play_button=button('▶',w.play_edit,'preview')
     w.stop_button=button('■',w.stop);w.stop_button.setFixedWidth(33)
     for b in (w.play_button,w.stop_button):transport.addWidget(b)
-    w.play_original_check=button('Play original',lambda:None,'original');w.play_original_check.setCheckable(True)
-    w.play_original_check.toggled.connect(w.bypass_changed);transport.addWidget(w.play_original_check)
+    w.play_original_button=button('▶',w.play_original,'original')
+    for control,name in ((w.play_button,'Play or pause edited sound'),(w.play_original_button,'Play or pause original sound')):
+        control.setFixedSize(54,36);control.setAccessibleName(name)
+        control.setStyleSheet('padding:0;');control.setText('');control.setIconSize(QSize(24,24))
+        control.transport_icons={}
+        for playing in (False,True):
+            pixmap=QPixmap(48,48);pixmap.setDevicePixelRatio(2);pixmap.fill(Qt.GlobalColor.transparent)
+            painter=QPainter(pixmap);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor('#f0e8fa' if control is w.play_original_button else '#252a31'))
+            if playing:
+                painter.drawRect(QRectF(5,3,5,18));painter.drawRect(QRectF(14,3,5,18))
+            else:painter.drawPolygon(QPolygonF([QPointF(6,3),QPointF(21,12),QPointF(6,21)]))
+            painter.end();control.transport_icons[playing]=QIcon(pixmap)
+        control.setProperty('playing',False);control.setIcon(control.transport_icons[False])
+    transport.addWidget(w.play_original_button)
     w.loop=QCheckBox('Loop');w.loop.toggled.connect(lambda x:setattr(w.player,'loop',x));transport.addWidget(w.loop)
+    w.loop.toggled.connect(w.history_changed)
+    w.loop.clicked.connect(w.loop_clicked)
     transport.addStretch()
     transport.addWidget(label('Space  pause / resume    ← →  0.25 s','muted'))
     surface_layout.addLayout(transport)
     main.addWidget(surface,1);w.wave_panel=surface
     # Compact always-present effects, freeing the canvas above.
     w.editor=QFrame();w.editor.setObjectName('strip');control_grid=QGridLayout(w.editor)
-    control_grid.setContentsMargins(10,6,10,7);control_grid.setHorizontalSpacing(12)
-    descriptors=[('fade_in_ms','Fade in',0,2000,0,1,' ms'),('fade_out_ms','Fade out',0,2000,0,1,' ms'),
+    control_grid.setContentsMargins(10,6,10,7);control_grid.setHorizontalSpacing(6)
+    descriptors=[('fade_in_ms','Fade in',0,2000,20,1,' ms'),('fade_out_ms','Fade out',0,2000,20,1,' ms'),
                  ('speed','Speed',50,200,100,1,' %'),('reverb','Reverb',0,50,0,1,' %'),
                  ('polish','Polish',0,100,0,1,' %'),('compression','Compression',0,100,0,1,' %'),
-                 ('gain_db','Gain',-24,18,0,.5,' dB')]
+                 ('gain_db','Gain',-24,18,0,.5,' dB'),('beautify','Beautify',0,100,0,1,' %')]
     for col,(key,*args) in enumerate(descriptors):
-        control=Control(*args);control.spin.setFixedWidth(66)
-        if key=='compression':control.spin.setSpecialValueText('Off')
+        control=Control(*args)
+        control.spin.setFixedWidth(66 if key in ('fade_in_ms','fade_out_ms','gain_db') else 60)
+        control.layout().itemAt(0).layout().setSpacing(3)
+        if key in ('compression','beautify'):control.spin.setSpecialValueText('Off')
         control.setStyleSheet('QLabel {font-size:11px;color:#bec5cf;} QDoubleSpinBox {font-size:11px;padding:2px;}')
         control.changed.connect(w.edited);w.controls[key]=control;control_grid.addWidget(control,0,col)
     main.addWidget(w.editor)
@@ -159,6 +229,8 @@ def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabe
     export.setContentsMargins(10,7,10,7);export.setSpacing(6)
     output=QHBoxLayout();output.setSpacing(6)
     w.output_name=QLineEdit();w.output_name.setPlaceholderText('Name your mix')
+    w.output_name.returnPressed.connect(w.generate)
+    w.output_name.textChanged.connect(w.history_changed);w.output_name.textChanged.connect(w.update_replace)
     output.addWidget(w.output_name,1)
     w.generate_button=button('Generate  →',w.generate,'primary');output.addWidget(w.generate_button);export.addLayout(output)
     options=QHBoxLayout();options.setSpacing(9)
@@ -169,10 +241,18 @@ def build(w,state,source,target,label,button,panel,Control,FolderPane,StatusLabe
     w.normalize_target.setSuffix(' dB');w.normalize_target.setDecimals(1);w.normalize_target.setSingleStep(.5)
     w.normalize_target.setFixedWidth(77);w.normalize_target.setKeyboardTracking(False)
     w.normalize_target.valueChanged.connect(w.edited);options.addWidget(w.normalize_target)
-    options.addStretch();options.addWidget(button('Trim / extra effects',w.details.show));export.addLayout(options)
+    options.addStretch();options.addWidget(button('Trim / extra effects',w.details.show))
+    w.replace_button=button('Replace',lambda:w.generate(replace_existing=True));w.replace_button.setEnabled(False)
+    w.replace_button.setFixedWidth(w.generate_button.sizeHint().width());options.addWidget(w.replace_button)
+    export.addLayout(options)
     main.addWidget(w.export_panel)
     w.split.addWidget(middle);w.split.addWidget(w.target);w.split.setStretchFactor(1,1);w.split.setSizes([190,1120,190])
     outer.addWidget(w.split,1)
     w.refresh_app_button=button('↻  Refresh app',w.refresh_app);w.source.layout().addWidget(w.refresh_app_button)
     from creative_tools import CreativeTools
     w.creative=CreativeTools(w,main,header,surface_layout,button,Control)
+    # The first hot update may still be running an older refresh function which
+    # cannot initialize newly introduced services. Run after the rebuild and
+    # session restoration finish, regardless of the caller's version.
+    QTimer.singleShot(0,lambda:w.ensure_history()
+                      if hasattr(w,'ensure_history') and not w.closing else None)

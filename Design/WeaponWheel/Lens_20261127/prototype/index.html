@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prophecy weapon wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE game HUD prototype, quiet and readable over a sunny scene
+   IDEA the Far Cry 3 radial selector, rebuilt for Prophecy: a dark glass lens over the forest
+   PICTURE the scene full-bleed; a black ring that swirls and blurs the world behind it, a bright glassy rim,
+           a clear hole with a thin white circle, full-colour weapon renders, a pale blue comet arc on the selection
+   COLOUR scene colours, near-black ring, the weapons' own colours, white counts, one pale steel blue
+   TYPE Barlow Semi Condensed, light weights like the reference
+   LAYOUT the wheel plus the Tune panel top-right (closes on an outside click); drag the wheel to move it, drag its rim or scroll to resize, it remembers where you left it */
+:root{color-scheme:dark;--ro:216px;--ri:99px;--u:1;--dur:140ms;--dim:0;--accent:#74aed6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0b0d0c;color:#f2f2ee;font:16px/1.4 'Barlow Semi Condensed',system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#scene{position:fixed;inset:0;background:#2a3a22 url(bg.jpg) center/cover no-repeat}
+#dim{position:fixed;inset:0;background:rgba(6,8,10,var(--dim));opacity:0;transition:opacity var(--dur);pointer-events:none}
+body.open #dim{opacity:1}
+#wheel{position:fixed;left:var(--cx,50vw);top:var(--cy,50vh);width:calc(var(--ro)*2);height:calc(var(--ro)*2);margin:calc(var(--ro)*-1) 0 0 calc(var(--ro)*-1);opacity:0;transform:scale(.9);transition:opacity var(--dur) ease-out,transform var(--dur) cubic-bezier(.2,.9,.3,1.12);pointer-events:none}
+body.open #wheel{opacity:1;transform:scale(1);pointer-events:auto}
+#lens{position:absolute;left:50%;top:50%;width:calc(var(--ro)*2.6);height:calc(var(--ro)*2.6);translate:-50% -50%;pointer-events:none}
+.core{position:absolute;left:50%;top:50%;width:calc(var(--ri)*2);height:calc(var(--ri)*2);translate:-50% -50%;border-radius:50%;background:radial-gradient(circle closest-side,rgba(0,0,0,.06) 55%,rgba(0,0,0,.26) 100%);pointer-events:none}
+#ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#arc{transition:opacity 120ms;filter:drop-shadow(0 0 3px var(--arcglow,rgba(120,180,225,.45)))}
+.slot{position:absolute;translate:-50% -50%;display:grid;place-items:center;transition:scale 110ms ease-out,filter 110ms,translate 60ms,opacity 110ms;opacity:var(--idleop,1);filter:brightness(var(--idle,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.75));cursor:pointer}
+.slot.hot{opacity:1;filter:brightness(1.15) drop-shadow(0 0 9px rgba(255,244,220,.45)) drop-shadow(0 2px 3px rgba(0,0,0,.75));scale:var(--zoom,1.15)}
+.slot.locked .icon{opacity:.55;filter:grayscale(.9) brightness(.5)}
+.slot .lock{position:absolute;width:calc(22px*var(--u));filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.slot .cnt{position:absolute;left:calc(100% + var(--cntx,8)*1px*var(--u));top:calc(100% + var(--cnty,3)*1px*var(--u));translate:0 -100%;white-space:nowrap;font-size:calc(15.5px*var(--u));font-weight:400;line-height:1;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92)}
+.slot .cnt.zero{color:rgba(255,255,255,.82)}
+.icon{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;transition:filter 110ms,opacity 110ms}
+.i-sword{width:calc(140px*var(--u))}.i-spear{width:calc(150px*var(--u))}.i-bomb{height:calc(42px*var(--u))}.i-oil{height:calc(52px*var(--u))}
+.slot.empty .icon{filter:grayscale(.7) brightness(.55)}
+.slot.hot.empty .icon{filter:grayscale(.5) brightness(.75)}
+.slot.no{animation:no .3s}
+@keyframes no{25%{translate:calc(-50% - 5px) -50%}50%{translate:calc(-50% + 4px) -50%}75%{translate:calc(-50% - 2px) -50%}}
+body.drag,body.drag *{cursor:grabbing!important}
+#tune summary:focus-visible,#tune input:focus-visible,#tune select:focus-visible,#tune button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#tune{position:fixed;z-index:5;right:max(12px,2vw);top:max(12px,2vh);width:250px;max-width:calc(100vw - 24px);background:rgba(10,14,14,.78);border:1px solid rgba(255,255,255,.18);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px}
+#tune summary{cursor:pointer;padding:9px 14px;font-weight:600;font-size:15px;list-style:none;text-align:right}
+#tune summary::-webkit-details-marker{display:none}
+#tune summary::after{content:' ▾';color:#9fb0ad}
+#tune[open] summary::after{content:' ▴'}
+#tune .rows{padding:2px 14px 14px;display:grid;gap:9px;max-height:calc(100vh - 70px);overflow:auto;overscroll-behavior:contain}
+#tune label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+#tune label output{font-variant-numeric:tabular-nums;color:#bfe3f7}
+#tune input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);height:22px}
+#tune .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tune .saved-note{font-size:12.5px;color:#9fb0ad;margin-top:-4px;font-variant-numeric:tabular-nums}
+#tune button:disabled{opacity:.45;cursor:default}
+#tune select,#tune button{font:inherit;font-size:15px;color:#fff;background:#1b2424;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 8px;min-height:36px}
+#tune select{width:100%}
+#tune label.colour{grid-template-columns:1fr auto}
+#tune input[type=color]{width:52px;height:30px;padding:0 2px;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:#1b2424;cursor:pointer}
+#tune .note{font-size:13px;color:#b9c4c1;line-height:1.35}
+@media(max-width:700px){#tune{width:220px}}
+@media(prefers-reduced-motion:reduce){#wheel{transition:opacity 60ms;transform:none!important}.slot{transition:none}}
+</style>
+</head>
+<body tabindex="-1">
+<div id="scene" role="img" aria-label="Forest clearing with the mannequin player character"></div>
+<div id="dim"></div>
+<div id="wheel" aria-label="Weapon wheel">
+  <canvas id="lens" aria-hidden="true"></canvas>
+  <div class="core"></div>
+  <svg id="ov"><defs><linearGradient id="arcG"><stop offset="0" stop-color="#7fb4da" stop-opacity=".35"/><stop offset=".5" stop-color="#7fb4da" stop-opacity=".86"/><stop offset="1" stop-color="#7fb4da" stop-opacity=".35"/></linearGradient></defs><path id="arc" fill="url(#arcG)" opacity="0"/></svg>
+  <div id="slots"></div>
+</div>
+<details id="tune">
+  <summary>Tune wheel</summary>
+  <div class="rows">
+    <label for="t-size">Wheel size <output id="o-size"></output><input id="t-size" type="range" min=".18" max="1.8" step=".01"></label>
+    <label for="t-blur">Lens swirl and blur <output id="o-blur"></output><input id="t-blur" type="range" min="0" max="30" step="1"></label>
+    <label for="t-dark">Ring darkness <output id="o-dark"></output><input id="t-dark" type="range" min="0" max="1" step=".01"></label>
+    <label for="t-ringCol" class="colour">Ring colour <input id="t-ringCol" type="color"></label>
+    <label for="t-hazeCol" class="colour">Rim haze colour <input id="t-hazeCol" type="color"></label>
+    <label for="t-dim">World dim while open <output id="o-dim"></output><input id="t-dim" type="range" min="0" max=".8" step=".01"></label>
+    <label for="t-idle">Unselected weapon brightness <output id="o-idle"></output><input id="t-idle" type="range" min=".1" max="1" step=".01"></label>
+    <label for="t-zoom">Hovered weapon zoom <output id="o-zoom"></output><input id="t-zoom" type="range" min="1" max="1.6" step=".01"></label>
+    <label for="t-cntX">Count position, sideways <output id="o-cntX"></output><input id="t-cntX" type="range" min="-60" max="40" step="1"></label>
+    <label for="t-cntY">Count position, up and down <output id="o-cntY"></output><input id="t-cntY" type="range" min="-60" max="40" step="1"></label>
+    <label for="t-arcW">Arc thickness <output id="o-arcW"></output><input id="t-arcW" type="range" min="2" max="30" step=".5"></label>
+    <label for="t-arcLen">Arc length <output id="o-arcLen"></output><input id="t-arcLen" type="range" min="20" max="180" step="1"></label>
+    <label for="t-arcCol" class="colour">Arc colour <input id="t-arcCol" type="color"></label>
+    <label for="t-dz">Dead zone <output id="o-dz"></output><input id="t-dz" type="range" min=".05" max=".45" step=".01"></label>
+    <label for="t-dur">Open speed <output id="o-dur"></output><input id="t-dur" type="range" min="40" max="400" step="10"></label>
+    <select id="t-mode" aria-label="Open mode"><option value="hold">Q, Tab, right mouse: hold</option><option value="toggle">Q, Tab, right mouse: toggle</option></select>
+    <label for="t-round">Outer edge roundness <output id="o-round"></output><input id="t-round" type="range" min="0" max="1" step=".01"></label>
+    <label for="t-idleOp">Unselected weapon opacity <output id="o-idleOp"></output><input id="t-idleOp" type="range" min="0" max="1" step=".01"></label>
+    <label for="t-nudge">Nudge diagonal items toward the sides <output id="o-nudge"></output><input id="t-nudge" type="range" min="0" max="20" step=".5"></label>
+    <div class="pair"><button id="t-save" type="button">Save</button><button id="t-back" type="button">Reset to save</button></div>
+    <div class="saved-note" id="t-savednote"></div>
+    <button id="t-place" type="button">Put the wheel back in the middle (R)</button>
+    <button id="t-reset" type="button">Reset to defaults</button>
+    <div class="note">Drag the wheel to move it, drag its rim or scroll to resize. Slots 5 to 8 are duplicates of your four weapons, shown locked and empty.</div>
+  </div>
+</details>
+<script>
+{
+const icon = k => `<img class="icon i-${k}" src="icons/${k}.webp" alt="" draggable="false">`;
+const LOCK = '<svg class="lock" viewBox="0 0 24 28"><path d="M6.5 12.5V8.5a5.5 5.5 0 0 1 11 0v4" fill="none" stroke="#fff" stroke-width="3"/><rect x="3" y="12" width="18" height="14" rx="2.6" fill="#fff"/><circle cx="12" cy="18" r="2.1" fill="#222"/><rect x="11" y="19" width="2" height="4.2" rx="1" fill="#222"/></svg>';
+const SLOTS = [
+  {n:'Sword', t:'Melee', ic:'sword'},
+  {n:'Bomb', t:'Throwable', ic:'bomb', c:3},
+  {n:'Spear', t:'Melee, long reach', ic:'spear'},
+  {n:'Oil bottle', t:'Throwable, sets fire', ic:'oil', c:2},
+  {n:'Sword', t:'Melee', ic:'sword', lock:true},
+  {n:'Bomb', t:'Throwable', ic:'bomb', c:0},
+  {n:'Spear', t:'Melee, long reach', ic:'spear', lock:true},
+  {n:'Oil bottle', t:'Throwable, sets fire', ic:'oil', c:0}
+];
+const DEF = {v:3, size:1, blur:16, dark:.86, dim:0, dz:.22, dur:140, mode:'hold', zoom:1.15, idle:.5, cx:.5, cy:.5, arcW:11, arcLen:70, arcCol:'#7fb4da', ringCol:'#030605', hazeCol:'#cedecc', cntX:8, cntY:3, round:0, idleOp:1, nudge:0};
+const LOOK = ['size', 'blur', 'dark', 'dim', 'idle'];   // reset once when the look changed (v2)
+let S = {...DEF, v:1}, equipped = 0, hover = -1, open = false, Ro = 216, Ri = 99, U = 1, px = innerWidth / 2, py = innerHeight / 2;
+let ang = 0, angT = 0, CX = innerWidth / 2, CY = innerHeight / 2, drag = null;
+let hadLocal = false;
+try { const o = JSON.parse(localStorage.getItem('prophecy-wheel') || '{}'); hadLocal = Object.keys(o).length > 0; Object.assign(S, o); if (o.v == null) S.v = 1; } catch (e) {}
+const $ = s => document.querySelector(s);
+const body = document.body, wheelEl = $('#wheel'), slotsEl = $('#slots');
+
+function start(data) {
+  if (data && data.S) { Object.assign(S, data.S); if (data.S.v == null) S.v = 1; }
+  const migrated = S.v !== DEF.v;
+  if (migrated) { if (S.v < 2) for (const k of LOOK) S[k] = DEF[k]; else S.idle = DEF.idle; S.v = DEF.v; }
+  for (const k in DEF) if (typeof S[k] !== typeof DEF[k] || (typeof DEF[k] === 'number' && !isFinite(S[k]))) S[k] = DEF[k];
+  for (const k in S) if (!(k in DEF)) delete S[k];
+  for (const k of ['arcCol', 'ringCol', 'hazeCol']) if (!/^#[0-9a-f]{6}$/i.test(S[k])) S[k] = DEF[k];
+  if (data && Number.isInteger(data.equipped)) equipped = data.equipped;
+  if (data && Array.isArray(data.counts)) data.counts.forEach((c, i) => { if (SLOTS[i] && c != null) SLOTS[i].c = c; });
+  bindTune(); buildSlots(); layout(); renderAll();
+  if (migrated) save();
+  hookDb();
+  openW();
+  requestAnimationFrame(loop);
+}
+
+function buildSlots() {
+  slotsEl.innerHTML = SLOTS.map((w, i) => `<div class="slot${w.lock ? ' locked' : ''}" data-i="${i}">${icon(w.ic)}${w.lock ? LOCK : ''}${w.c != null ? `<span class="cnt${w.c ? '' : ' zero'}">${w.c}</span>` : ''}</div>`).join('');
+}
+
+function save() { try { localStorage.setItem('prophecy-wheel', JSON.stringify(S)); } catch (e) {} pushDb(); }
+
+/* a separate saved snapshot: Save stores the current settings, Reset to save brings them back.
+   Kept in this browser and in the artifact's store (doc settings/saved). */
+let SAVED = null;
+try { const o = JSON.parse(localStorage.getItem('prophecy-wheel-saved') || 'null'); if (o && typeof o === 'object') SAVED = o; } catch (e) {}
+function clean(o) {
+  const out = {...DEF};
+  for (const k in DEF) if (o && typeof o[k] === typeof DEF[k] && (typeof DEF[k] !== 'number' || isFinite(o[k]))) out[k] = o[k];
+  for (const k of ['arcCol', 'ringCol', 'hazeCol']) if (!/^#[0-9a-f]{6}$/i.test(out[k])) out[k] = DEF[k];
+  out.v = DEF.v; return out;
+}
+function savedNote() {
+  const b = $('#t-back'), n = $('#t-savednote'); if (!b) return;
+  b.disabled = !SAVED;
+  n.textContent = SAVED && SAVED.at ? 'Saved ' + new Date(SAVED.at).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : 'Nothing saved yet';
+}
+function saveSnapshot() {
+  SAVED = {...S, at: new Date().toISOString()};
+  try { localStorage.setItem('prophecy-wheel-saved', JSON.stringify(SAVED)); } catch (e) {}
+  if (dbRef) dbBusy = dbBusy.then(() => dbRef.doc('settings/saved').set({...SAVED, viewport: [innerWidth, innerHeight]})).catch(() => {});
+  savedNote();
+  const b = $('#t-save'); b.textContent = 'Saved ✓'; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Save'; }, 1200);
+}
+function backToSaved() {
+  if (!SAVED) return;
+  S = clean(SAVED); sync(); buildSlots(); layout(); renderAll(); save();
+}
+
+/* settings are also kept in the artifact's own store (doc settings/current), so they follow you to other devices
+   and can be read back to build the Unreal version. This browser's copy wins when it has one. */
+let dbRef = null, dbT = 0, dbBusy = Promise.resolve(), dbLast = '';
+function pushDb() {
+  if (!dbRef) return;
+  clearTimeout(dbT);
+  dbT = setTimeout(() => {
+    const body = JSON.stringify(S); if (body === dbLast) return;   // write only on a real change, one write at a time
+    dbLast = body;
+    dbBusy = dbBusy.then(() => dbRef.doc('settings/current').set({...S, savedAt: new Date().toISOString(), viewport: [innerWidth, innerHeight]})).catch(() => {});
+  }, 600);
+}
+async function hookDb() {
+  try {
+    const db = await window.claude?.use?.('db'); if (!db) return;
+    dbRef = db;
+    if (!SAVED) {   // another device may hold a saved snapshot
+      const sn = await db.doc('settings/saved').get().catch(() => null);
+      const sd = sn && sn.exists ? sn.data() : null;
+      if (sd && typeof sd === 'object') { SAVED = {...sd}; delete SAVED.viewport; try { localStorage.setItem('prophecy-wheel-saved', JSON.stringify(SAVED)); } catch (e) {} savedNote(); }
+    }
+    if (!hadLocal) {
+      const snap = await db.doc('settings/current').get().catch(() => null);
+      const d = snap && snap.exists ? snap.data() : null;
+      if (d && typeof d === 'object') {
+        for (const k in DEF) if (typeof d[k] === typeof DEF[k]) S[k] = d[k];
+        for (const k of ['arcCol', 'ringCol', 'hazeCol']) if (!/^#[0-9a-f]{6}$/i.test(S[k])) S[k] = DEF[k];
+        try { localStorage.setItem('prophecy-wheel', JSON.stringify(S)); } catch (e) {}
+        sync(); buildSlots(); layout(); renderAll(); return;
+      }
+    }
+    pushDb();
+  } catch (e) {}
+}
+
+/* reference proportions (Far Cry 3 at 720p): rim radius 216, inner circle 99, icons near 165 */
+const LONGW = {sword: 140, spear: 150};
+function layout() {
+  S.size = Math.max(.18, Math.min(1.8, S.size));
+  Ro = Math.min(innerWidth * .36, innerHeight * .30) * S.size;
+  Ri = Ro * .458; U = Ro / 216;
+  S.cx = Math.max(0, Math.min(1, S.cx)); S.cy = Math.max(0, Math.min(1, S.cy));   // the centre always stays on screen
+  CX = S.cx * innerWidth; CY = S.cy * innerHeight;
+  const r = document.documentElement.style;
+  r.setProperty('--cx', CX + 'px'); r.setProperty('--cy', CY + 'px');
+  r.setProperty('--ro', Ro + 'px'); r.setProperty('--ri', Ri + 'px'); r.setProperty('--u', U.toFixed(3));
+  r.setProperty('--dur', S.dur + 'ms'); r.setProperty('--dim', S.dim); r.setProperty('--idle', S.idle); r.setProperty('--zoom', S.zoom); r.setProperty('--cntx', S.cntX); r.setProperty('--cnty', S.cntY); r.setProperty('--idleop', S.idleOp);
+  slotsEl.querySelectorAll('.slot').forEach(el => {
+    const i = +el.dataset.i, w = SLOTS[i], a = slotDeg(i) * Math.PI / 180;
+    let Rs = Ro * .765;
+    if (i % 4 === 2 && LONGW[w.ic]) Rs = Math.max(Rs, Ri + (6 + LONGW[w.ic] / 2) * U);   // long weapons clear the inner circle
+    el.style.left = (Ro + Rs * Math.sin(a)) + 'px'; el.style.top = (Ro - Rs * Math.cos(a)) + 'px';
+  });
+  const ov = $('#ov'); ov.setAttribute('viewBox', `0 0 ${2 * Ro} ${2 * Ro}`);
+  // arc hugging the inside of the circle, built pointing up: thickest in the middle, fading to nothing at both ends
+  const p = (rr, a) => { a *= Math.PI / 180; return `${(Ro + rr * Math.sin(a)).toFixed(2)} ${(Ro - rr * Math.cos(a)).toFixed(2)}`; };
+  const R1 = Ri - .9 * U, T = S.arcW * U, a1 = S.arcLen / 2, a0 = -a1, F = S.arcLen * .37, st = S.arcLen / 60;
+  let d = `M${p(R1, a0)} A${R1} ${R1} 0 0 1 ${p(R1, a1)}`;
+  for (let a = a1; a >= a0 - 1e-6; a -= st) d += ` L${p(R1 - T * Math.pow(Math.min(1, (a - a0) / F, (a1 - a) / F), .75), a)}`;
+  $('#arc').setAttribute('d', d + 'Z');
+  document.querySelectorAll('#arcG stop').forEach(el => el.setAttribute('stop-color', S.arcCol));
+  r.setProperty('--arcglow', S.arcCol + '73');
+  paintLens();
+}
+
+/* ---------------- the lens: swirled scene, smoky dark ring, broken glass-edge arcs ---------------- */
+const lens = $('#lens'), bgImg = new Image(), off1 = document.createElement('canvas'), off2 = document.createElement('canvas');
+let bgOK = false;
+bgImg.onload = () => { bgOK = true; paintLens(); };
+bgImg.src = 'bg.jpg';
+const KL = 1.3;   // canvas half-size, in rim radii
+/* GMAP is measured from the reference screenshot: how much the wheel darkens (below 1) or lightens (above 1) the scene,
+   by radius (rows, .46 to 1.30 rim radii in steps of .02) and angle (36 columns, 10 degrees, clockwise from the top).
+   It carries the reference's lopsidedness: blackest across the top, a pale glow round the hole that is strongest low and left,
+   an outer edge that dissolves at a different radius all the way round. */
+const GMAP = '423f4454615a4d4f545255606568655e59525151545859595a564c48474957625f58524a423f4454615a4d4f545255606568655e59525151545859595a564c48474957625f58524a444043525e574c4f545357646a6d6a635c535252565a5b5a5b574d484749555f5c56524b4a44445059544c4f5657606e75767570645a57575b606160615d524a4749545c575354515a504b53595652565e626e7b7e7f807c716865666b70706e6f6b5f534e515c6058545c606a5d55595e5e5d61696e7b8788888b877d7473777c807f7d7d7a6c5e585d696a5e59656f77675c5d6266686d757b89959594989489808085898d8c898985776862697775635c6b7a7b685c5b616b71767d82909fa2a2a29d9389888c8f9292908f897a6c6972807d645a697c736154535a6871767e818e9fa6a39f9a928a898a8c8f8e8d8d85776b6973807b5f54607266564a4a51616c737b7f8a9aa39995908b87868788898785857e726867717c74584d5462544940414756646b737a8391988884817e7d7f8282827f7978746c65646d756c4f43464e473f3a3c41505c62686f78878c7d7a76727276797b7c79726d6a655f5d677067483c3d423c3634383d4a55595d616a787f76726c65656a6e7175746c63605d56545f6a6140363539302c2c313743494d515258646c6e6a6057555a535f6a6c635754524b48546059382e2d2f2825262c313a404349484b555f6863564c49473c4d5f645d4e4a4943404b585332272628221e20262b32363a403e3f4856635d4d4341383440545d564541413c3944504b2c2120221d1a1c21262a2f323735363e506158463d3d342f384b564f3d383936323c4743261b1b1d1717191d2023272b2e2c2e374c5d53413738322c31424d45332f302e2d353e3a221616171516181b1d1f242829272a344b5b503f3536322b2f3d463d2d282a292a3137331f1413141617181a1b1d2327272529334c5a503f3636332d2f3a413728242425292f322c1d1312131a1b1a1b1c1d2529272429354e5b55483c37353234393c32272220222a302e261b1513131f21201f1f202b2e29262c39515e5d56473b36393d3e3c322a241f222e332e231a171616282b2926232634372e2a333f515e656759413b4650493f36322b2226353a31221c1c1c1c36403d342e3244483b36434f5c6874807a514a6475624a4242392b2e43483926222628293d4f5144393e53584a4353637281909f99635c839c7e5950534836385258452e2a313534415861534448626c5d5465788b9db0c3bb786ea1c4a1706366594444646d583b3740443e4c5d675c4f5574877c6d7d92a8bdd2e7e09589beeccf9885837158597f8c73514b55594f5a5f635d555d7f9a94818d9eb0c1d2e3dfa599c0e5d5ae9f9a83696b94a388615b656c636864615c596185a7a69197a3aeb9c4cfceada2b2c1b9a8a5a48f7678a1b1946e69747e767e73685f5a5f83a9ae999ba3aab1b8bfc0aca09f9b96949a9e907b7da1ae927576828f8c8d827363595b7ca4ac98969ca1a6abb0b09d918c8582848c938b7a7c9da4876f748193998f8478675a58769da8948e9194979a9d9a867c77727172798381767b999d7d686e7a909b7f767268635e70929f8d82848687898b86746b68636261646c706d78969777666d778a906e6664626d6b70879384797c7e818385827068645f5d5b5c60646574939272656e7480805f57555a747c747e877b75797c7f8285817069635e5b58595c5c5c6e8e8b6c6269696e6d574f4d55798f7f7b8076777b7e818487847269615a5856595b5855668884665f6057575d58514e5679988d838276797d8084878a87746860595655595d5956658481645e5e5150595c565358779c9c9187767a7f83868a8e8b77675f5a56555b605d5d678080635e5e53525c625f5d5d769ca6a08b767d82878c9196937c69615d5a595f6665676c7d80645f61595a626d6b696a7e979c9b8b7a8085898d92969482736b6866666a717172747f806c696b66676d7473727585929192897e8285888b8e9190857c76727171737879797a81827472737172767b79797b8489878986808283858687898884807d7a797a7b7c7d7e7e82837c7a7a7a7b7d808080808080808080808080808080808080808080808080808080808080808080808080';
+const GR0 = .46, GDR = .02, GNR = 43, GNT = 36, GV = new Float32Array(GNR * GNT);
+for (let i = 0; i < GV.length; i++) GV[i] = parseInt(GMAP.substr(2 * i, 2), 16) / 127.5;
+const GAVG = new Float32Array(GNR);
+for (let i = 0; i < GNR; i++) { let t = 0; for (let j = 0; j < GNT; j++) t += GV[i * GNT + j]; GAVG[i] = t / GNT; }
+function gainAvg(r) {   // the same ring, averaged round the circle: a perfect disk
+  const q = Math.max(0, Math.min(GNR - 1.001, (r - GR0) / GDR)), i = Math.floor(q), fi = q - i;
+  return GAVG[i] * (1 - fi) + GAVG[i + 1] * fi;
+}
+function gain(r, th) {
+  let a = th * 18 / Math.PI; a = ((a % GNT) + GNT) % GNT;
+  const j = Math.floor(a), fj = a - j, j1 = (j + 1) % GNT, q = Math.max(0, Math.min(GNR - 1.001, (r - GR0) / GDR)), i = Math.floor(q), fi = q - i;
+  const g0 = GV[i * GNT + j] * (1 - fj) + GV[i * GNT + j1] * fj, g1 = GV[(i + 1) * GNT + j] * (1 - fj) + GV[(i + 1) * GNT + j1] * fj;
+  return g0 * (1 - fi) + g1 * fi;
+}
+/* the edge is not one circle either: a faint arc along the bottom, another further out top-left, wisps elsewhere, nothing on the right
+   [from deg, to deg, radius at start, radius at end, peak alpha, width px]; peak alphas are the measured line contrast */
+const EDGES = [[112, 250, .992, 1.018, .2, 1], [244, 272, 1.045, 1.085, .05, .8], [290, 374, 1.058, 1.046, .14, .9],
+  [12, 42, .958, .964, .035, .8], [18, 40, 1.04, 1.046, .04, .8], [54, 80, 1.082, 1.09, .03, .8], [150, 176, 1.03, 1.024, .03, .8]];
+/* the inner white circle is a faint 1px line whose strength changes round the ring (measured every 20 degrees from the top) */
+const INNER = [.54, .57, .575, .52, .44, .465, .55, .58, .52, .45, .44, .435, .44, .445, .44, .46, .475, .5];
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lin = (tab, r) => { for (let i = 1; i < tab.length; i++) if (r <= tab[i][0]) { const [r0, v0] = tab[i - 1], [r1, v1] = tab[i]; return v0 + (v1 - v0) * (r - r0) / (r1 - r0 || 1); } return 0; };
+/* smooth, uneven, spiralling variation around the ring: a few sines whose phase drifts with radius. Roughly -1..1 */
+const wob = (th, r, p) => .5 * Math.sin(th + p + 1.5 * r) + .3 * Math.sin(2 * th + 2.7 * p - 2.2 * r) + .2 * Math.sin(3 * th + 4.1 * p + 3 * r) + .14 * Math.sin(5 * th + 1.9 * p - 4 * r) + .1 * Math.sin(8 * th + 3.3 * p + 6 * r);
+const MAPN = 360, maps = {dark: null, key: null, mask: null};
+function fieldCanvas(fn) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = MAPN;
+  const x = cv.getContext('2d'), im = x.createImageData(MAPN, MAPN), d = im.data;
+  for (let j = 0, o = 0; j < MAPN; j++) for (let i = 0; i < MAPN; i++, o += 4) {
+    const X = (i + .5 - MAPN / 2) / (MAPN / 2) * KL, Y = (j + .5 - MAPN / 2) / (MAPN / 2) * KL;
+    const c = fn(Math.hypot(X, Y), Math.atan2(X, -Y));
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = Math.round(clamp01(c[3]) * 255);
+  }
+  x.putImageData(im, 0, 0); return cv;
+}
+/* the ring's shape (opacity, and how much of each pixel is pale haze rather than dark) depends only on darkness;
+   its colours are applied afterwards, so the colour pickers stay instant */
+const field = {key: null, A: null, K: null};
+function overlayField(dark, round) {
+  const fkey = dark + '|' + round;
+  if (field.key === fkey) return field;
+  const A = new Float32Array(MAPN * MAPN), K = new Float32Array(MAPN * MAPN);
+  for (let j = 0, o = 0; j < MAPN; j++) for (let i = 0; i < MAPN; i++, o++) {
+    const X = (i + .5 - MAPN / 2) / (MAPN / 2) * KL, Y = (j + .5 - MAPN / 2) / (MAPN / 2) * KL, r = Math.hypot(X, Y), th = Math.atan2(X, -Y);
+    // Outer edge roundness lerps only the outer edge (from about .74 Ro out) towards the angle-averaged ring
+    const e = round * sstep(.74, .86, r);
+    const w = sstep(.7, .96, r), rr = r - (1 - e) * w * .012 * wob(th, r, .4);   // a little extra wander on the outer side only
+    const core = sstep(.68, .75, rr) * (1 - sstep(.9, .95, rr));
+    // the reference scene is dim jungle; on a sunlit scene the same map reads washed out, so the body of the ring gets a further
+    // even darkening (the Ring darkness slider) that leaves the measured light and dark parts in proportion and lets go at the rim
+    const body = 1 - sstep(.92, 1.07, rr), kd = 1 - Math.min(1, .56 * dark) * body;
+    const g0 = gain(rr, th), G = Math.min(e > 0 ? g0 + (gainAvg(rr) - g0) * e : g0, 1.35 - .79 * core) * kd;
+    let da = G < 1 ? 1 - G : 0;
+    let fa = G > 1 ? Math.min(.3, (G - 1) * .28) : 0;
+    fa += (1 - e) * .04 * sstep(.84, .93, r) * (1 - sstep(.95, 1, r)) * Math.max(0, wob(th, r, 6.3)) ** 2;
+    da = clamp01(da); fa = clamp01(fa);
+    const a = fa + da * (1 - fa) || 1e-6;
+    A[o] = a; K[o] = fa / a;
+  }
+  field.key = fkey; field.A = A; field.K = K;
+  return field;
+}
+const hexRGB = h => [1, 3, 5].map(k => parseInt(h.substr(k, 2), 16));
+function overlayMap(dark, ringCol, hazeCol, round) {
+  const key = dark + ringCol + hazeCol + '|' + round;
+  if (maps.key === key) return maps.dark;
+  const f = overlayField(dark, round), [r0, g0, b0] = hexRGB(ringCol), [r1, g1, b1] = hexRGB(hazeCol);
+  const cv = maps.dark || document.createElement('canvas'); cv.width = cv.height = MAPN;
+  const x = cv.getContext('2d'), im = x.createImageData(MAPN, MAPN), d = im.data;
+  for (let o = 0, p = 0; o < f.A.length; o++, p += 4) {
+    const k = f.K[o];
+    d[p] = r0 + (r1 - r0) * k; d[p + 1] = g0 + (g1 - g0) * k; d[p + 2] = b0 + (b1 - b0) * k; d[p + 3] = Math.round(f.A[o] * 255);
+  }
+  x.putImageData(im, 0, 0);
+  maps.key = key; return maps.dark = cv;
+}
+function maskMap(round) {
+  if (maps.maskKey === round) return maps.mask;
+  maps.maskKey = round; const k = 1 - round;
+  return maps.mask = fieldCanvas((r, th) => {
+    const s0 = .985 + k * .04 * wob(th, 0, 1.1), e0 = 1.225 + k * .06 * wob(th, 0, 4.4), t = sstep(s0, e0, r);
+    return [0, 0, 0, (1 - t) * (1 - k * .35 * t * (.5 + .5 * wob(th, r, 7.7)))];
+  });
+}
+function paintLens() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), D = 2 * KL * Ro, n = Math.max(64, Math.round(D * dpr));
+  if (lens.width !== n) lens.width = lens.height = n;
+  const g = lens.getContext('2d'), c = n / 2, R = n / (2 * KL);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
+  g.clearRect(0, 0, n, n); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  // 1. the scene behind the wheel, dragged round in a loose spiral about a slightly off-centre point (few samples, so it stays streaky)
+  if (bgOK) {
+    const q = Math.max(64, Math.round(n * .75)); off1.width = off1.height = off2.width = off2.height = q;
+    const W = innerWidth, H = innerHeight, s = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight);
+    const ox = (W - bgImg.naturalWidth * s) / 2, oy = (H - bgImg.naturalHeight * s) / 2;
+    const a = off1.getContext('2d'); a.fillStyle = '#2f3d28'; a.fillRect(0, 0, q, q);
+    a.drawImage(bgImg, (CX - D / 2 - ox) / s, (CY - D / 2 - oy) / s, D / s, D / s, 0, 0, q, q);
+    const b = off2.getContext('2d'); b.fillStyle = '#2f3d28'; b.fillRect(0, 0, q, q);
+    const N = S.blur > 0 ? 20 : 1, spin = S.blur * .56 * Math.PI / 180, zoom = S.blur * .0019, px0 = q * (.5 - .016), py0 = q * (.5 + .012);
+    for (let i = 0; i < N; i++) {
+      const t = N > 1 ? 2 * (i + .5) / N - 1 : 0, z = 1 + zoom * t;
+      b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1 / (i + 1);
+      b.translate(px0, py0); b.rotate(spin * t); b.scale(z, z); b.drawImage(off1, -px0, -py0);
+    }
+    g.save(); if (S.blur > 0) g.filter = `blur(${(S.blur * .03 * U * dpr).toFixed(2)}px)`;
+    g.drawImage(off2, 0, 0, n, n); g.restore();
+  } else { g.fillStyle = '#2f3d28'; g.fillRect(0, 0, n, n); }
+  // 2. the dark ring with its uneven outer edge, fog and shade
+  g.drawImage(overlayMap(S.dark / .86, S.ringCol, S.hazeCol, S.round), 0, 0, n, n);
+  // 3. let the swirl die away unevenly past the rim, and cut the clear hole exactly
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(maskMap(S.round), 0, 0, n, n);
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.arc(c, c, R * .458, 0, 7); g.fill();
+  // 4. the inner circle, faint and uneven, then the thin broken edge arcs
+  g.globalCompositeOperation = 'source-over'; g.lineCap = 'butt';
+  let ring = 'rgba(255,255,255,.48)';
+  if (g.createConicGradient) {
+    ring = g.createConicGradient(-Math.PI / 2, c, c);
+    INNER.forEach((al, i) => ring.addColorStop(i / INNER.length, `rgba(255,255,255,${al})`)); ring.addColorStop(1, `rgba(255,255,255,${INNER[0]})`);
+  }
+  g.strokeStyle = ring; g.lineWidth = Math.max(1, dpr); g.beginPath(); g.arc(c, c, R * .458, 0, 7); g.stroke();
+  const pt = (rr, deg) => [c + rr * R * Math.sin(deg * Math.PI / 180), c - rr * R * Math.cos(deg * Math.PI / 180)];
+  for (const [a0, a1, q0, q1, peak, wd] of EDGES) {
+    const r0 = q0 + (1 - q0) * S.round, r1 = q1 + (1 - q1) * S.round;   // roundness pulls the rim lines onto one circle
+    // one continuous path per arc; its brightness swells and fades along the length through a conic gradient
+    let ink = `rgba(228,238,230,${(peak * .6).toFixed(3)})`, glow = `rgba(228,238,230,${(peak * .13).toFixed(3)})`;
+    if (g.createConicGradient) {
+      const span = (a1 - a0) / 360, mk = k => { const cg = g.createConicGradient((a0 - 90) * Math.PI / 180, c, c);
+        for (let i = 0; i <= 12; i++) cg.addColorStop(span * i / 12, `rgba(228,238,230,${(k * peak * Math.pow(Math.sin(Math.PI * i / 12), .8)).toFixed(3)})`);
+        cg.addColorStop(Math.min(1, span + .002), 'rgba(228,238,230,0)'); cg.addColorStop(1, 'rgba(228,238,230,0)'); return cg; };
+      ink = mk(1); glow = mk(.22);
+    }
+    g.beginPath();
+    for (let i = 0, steps = Math.ceil(a1 - a0); i <= steps; i++) { const t = i / steps, [x, y] = pt(r0 + (r1 - r0) * t, a0 + (a1 - a0) * t); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = glow; g.lineWidth = wd * 3.4 * dpr; g.stroke();
+    g.strokeStyle = ink; g.lineWidth = wd * dpr; g.stroke();
+  }
+}
+
+function renderAll() {
+  slotsEl.querySelectorAll('.slot').forEach(el => {
+    const i = +el.dataset.i, w = SLOTS[i];
+    el.classList.toggle('hot', i === hover);
+    const c = el.querySelector('.cnt'); if (c) { c.textContent = w.c; c.classList.toggle('zero', !w.c); }
+    el.classList.toggle('empty', w.c === 0);
+  });
+}
+
+function nope(i) {   // a locked or empty weapon gives a little shake instead of a message
+  const el = slotsEl.querySelector(`.slot[data-i="${i}"]`); if (!el) return;
+  el.classList.remove('no'); void el.offsetWidth; el.classList.add('no');
+}
+
+function aim() {
+  if (!open) return;
+  const dx = px - CX, dy = py - CY, d = Math.hypot(dx, dy), dz = S.dz * Ro;
+  let h = -1;
+  if (d >= dz) { angT = Math.atan2(dx, -dy) * 180 / Math.PI; h = ((Math.round(angT / 45) % 8) + 8) % 8; }
+  if (h !== hover) {
+    hover = h;
+    slotsEl.querySelectorAll('.slot').forEach(el => el.classList.toggle('hot', +el.dataset.i === hover));
+  }
+}
+
+/* diagonal slots (1, 3, 5, 7) move toward the side slots (spears), whose long icons point inward and leave a wider gap */
+function slotDeg(i) { return i * 45 + (i % 2 ? (i % 4 === 1 ? 1 : -1) * S.nudge : 0); }
+function loop() {
+  if (hover >= 0) ang = slotDeg(hover);
+  const arc = $('#arc');
+  arc.setAttribute('transform', `rotate(${ang} ${Ro} ${Ro})`);
+  arc.setAttribute('opacity', open && hover >= 0 ? 1 : 0);
+  requestAnimationFrame(loop);
+}
+
+function openW() {
+  if (open) return;
+  open = true; body.classList.add('open');
+  aim();
+}
+
+function closeW(commit) {
+  if (!open) return;
+  open = false; body.classList.remove('open');
+  if (commit && hover >= 0 && hover !== equipped) equip(hover);
+  hover = -1; renderAll();
+}
+
+function equip(i) {
+  const w = SLOTS[i];
+  if (w.lock || w.c === 0) {
+    nope(i);
+    return false;
+  }
+  equipped = i; renderAll();
+  return true;
+}
+
+function useThrowable() {
+  const w = SLOTS[equipped];
+  if (w.c == null || !w.c) return;
+  w.c--; renderAll();
+}
+
+/* ---------------- input ---------------- */
+const isOpenKey = e => e.code === 'KeyQ' || e.code === 'Tab';
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('#tune') && !isOpenKey(e)) return;
+  if (isOpenKey(e)) {
+    e.preventDefault(); if (e.repeat) return;
+    if (S.mode === 'toggle') { open ? closeW(true) : openW(); } else openW();
+  } else if (e.code === 'Escape') closeW(false);
+  else if (/^Digit[1-8]$/.test(e.code)) { const i = +e.code.slice(5) - 1; if (open) { hover = i; closeW(true); } else equip(i); }
+  else if (e.code === 'KeyF') useThrowable();
+  else if (e.code === 'KeyR') { S.size = DEF.size; S.cx = DEF.cx; S.cy = DEF.cy; layout(); sync(); save(); }   // put the wheel back
+});addEventListener('keyup', e => { if (isOpenKey(e) && S.mode === 'hold') { e.preventDefault(); closeW(true); } });
+/* drag the wheel to move it, drag its rim to resize it; a press that does not move is an ordinary click */
+const RIM0 = .9, RIM1 = 1.14;
+const zone = (x, y) => { const d = Math.hypot(x - CX, y - CY) / Ro; return d > RIM1 ? 'out' : d >= RIM0 ? 'rim' : 'in'; };
+function cursorFor(x, y) {
+  if (drag) return;
+  if (document.elementFromPoint(x, y)?.closest?.('#tune')) { body.style.cursor = ''; return; }
+  const z = open ? zone(x, y) : 'out', d = Math.hypot(x - CX, y - CY);
+  const over = open && z === 'in' && d >= S.dz * Ro && hover >= 0 && document.elementFromPoint(x, y)?.closest?.('.slot');
+  body.style.cursor = z === 'rim' ? (Math.abs((x - CX) * (y - CY)) < .2 * d * d ? ((Math.abs(x - CX) > Math.abs(y - CY)) ? 'ew-resize' : 'ns-resize') : ((x - CX) * (y - CY) > 0 ? 'nwse-resize' : 'nesw-resize')) : z === 'in' && !over ? 'grab' : '';
+}
+addEventListener('pointermove', e => {
+  px = e.clientX; py = e.clientY;
+  if (drag) {
+    const dx = px - drag.x, dy = py - drag.y;
+    if (!drag.live && Math.hypot(dx, dy) > 6) { drag.live = true; body.classList.add('drag'); }
+    if (drag.live) {
+      if (drag.kind === 'rim') {
+        const d = Math.max(4, Math.hypot(px - CX, py - CY));
+        S.size = drag.size * d / drag.d;
+      } else { S.cx = (drag.cx + dx) / innerWidth; S.cy = (drag.cy + dy) / innerHeight; }
+      if (!drag.raf) drag.raf = requestAnimationFrame(() => { if (drag) drag.raf = 0; layout(); });
+      return;
+    }
+  }
+  aim(); cursorFor(px, py);
+});
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pointerdown', e => {
+  if (e.target.closest('#tune')) return;
+  $('#tune').open = false;
+  px = e.clientX; py = e.clientY;
+  if (e.button === 2) { if (S.mode === 'toggle' && open) closeW(true); else openW(); return; }
+  if (e.button !== 0) return;
+  if (!open) { openW(); cursorFor(px, py); return; }
+  const z = zone(px, py);
+  drag = {kind: z, x: px, y: py, cx: CX, cy: CY, size: S.size, d: Math.max(4, Math.hypot(px - CX, py - CY)), live: false, raf: 0};
+  try { body.setPointerCapture(e.pointerId); } catch (err) {}
+});
+addEventListener('pointerup', e => {
+  if (e.button === 2 && S.mode === 'hold') { closeW(true); return; }
+  if (e.button !== 0 || !drag) return;
+  const was = drag; drag = null; body.classList.remove('drag');
+  if (was.live) { layout(); sync(); save(); aim(); cursorFor(px, py); return; }
+  aim();   // a plain click equips the weapon under the pointer; the wheel stays open
+  if (hover >= 0) equip(hover);
+  cursorFor(px, py);
+});
+addEventListener('pointercancel', () => { if (drag) { drag = null; body.classList.remove('drag'); layout(); save(); } });
+addEventListener('wheel', e => {   // scroll to resize, around its centre
+  if (!open || e.target.closest('#tune')) return;
+  e.preventDefault();
+  S.size *= Math.exp(-e.deltaY * .0012);
+  layout(); sync(); save(); aim();
+}, {passive: false});
+addEventListener('resize', layout);
+
+/* ---------------- tune panel ---------------- */
+const FMT = {nudge: v => (+v).toFixed(1) + '°', idleOp: v => Math.round(v * 100) + '%', round: v => Math.round(v * 100) + '%', cntX: v => (v > 0 ? '+' : '') + Math.round(v), cntY: v => (v > 0 ? '+' : '') + Math.round(v), size: v => Math.round(v * 100) + '%', blur: v => Math.round(v / 16 * 100) + '%', dark: v => Math.round(v * 100) + '%', dim: v => Math.round(v * 100) + '%', dz: v => Math.round(v * 100) + '%', dur: v => v + ' ms', idle: v => Math.round(v * 100) + '%', zoom: v => Math.round(v * 100) + '%', arcW: v => (+v).toFixed(1) + ' px', arcLen: v => Math.round(v) + '°'};
+function sync() {
+  for (const k in FMT) { $('#t-' + k).value = S[k]; $('#o-' + k).textContent = FMT[k](S[k]); }
+  $('#t-mode').value = S.mode; $('#t-arcCol').value = S.arcCol; $('#t-ringCol').value = S.ringCol; $('#t-hazeCol').value = S.hazeCol;
+}
+function bindTune() {
+  for (const k in FMT) $('#t-' + k).addEventListener('input', e => { S[k] = +e.target.value; $('#o-' + k).textContent = FMT[k](S[k]); layout(); save(); });
+  $('#t-mode').addEventListener('change', e => { S.mode = e.target.value; sync(); save(); });
+  for (const k of ['arcCol', 'ringCol', 'hazeCol']) $('#t-' + k).addEventListener('input', e => { S[k] = e.target.value; layout(); save(); });
+  $('#t-place').addEventListener('click', () => { S.size = DEF.size; S.cx = DEF.cx; S.cy = DEF.cy; layout(); sync(); save(); });
+  $('#t-reset').addEventListener('click', () => { S = {...DEF}; sync(); buildSlots(); layout(); renderAll(); save(); });
+  $('#t-save').addEventListener('click', saveSnapshot);
+  $('#t-back').addEventListener('click', backToSaved);
+  savedNote();
+  sync();
+}
+
+window.claude?.hot?.snapshot?.(() => ({S, equipped, counts: SLOTS.map(w => w.c)}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

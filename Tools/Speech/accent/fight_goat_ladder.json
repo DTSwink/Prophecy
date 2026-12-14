@@ -1,0 +1,229 @@
+{
+ "name": "fight_goat_ladder",
+ "voices": {
+  "S1": {
+   "name": "Marcel_FR",
+   "voice_id": "kENkNtk0xyzG09WW40xE"
+  },
+  "S2": {
+   "name": "Victor_FR",
+   "voice_id": "GPAQQPp9dazaB2bl4zg9"
+  }
+ },
+ "defaults": {
+  "model_id": "eleven_v4",
+  "seed": 1234
+ },
+ "requests": [
+  {
+   "id": "00_S2_L1_s1234",
+   "speaker": "S2",
+   "line": "00",
+   "level": 1,
+   "seed": 1234,
+   "classical": "Ei! Ta cabra èra encara dins mon òrt. Agacha mos cauls!",
+   "english": "Hey! Your goat was in my garden again. Look at my cabbages!",
+   "text": "[heavy southern French accent] [annoyed] Ei! To cabro èro encaro dins moun òrt. Agacho mou cauls!"
+  },
+  {
+   "id": "00_S2_L1_s77",
+   "speaker": "S2",
+   "line": "00",
+   "level": 1,
+   "seed": 77,
+   "classical": "Ei! Ta cabra èra encara dins mon òrt. Agacha mos cauls!",
+   "english": "Hey! Your goat was in my garden again. Look at my cabbages!",
+   "text": "[heavy southern French accent] [annoyed] Ei! To cabro èro encaro dins moun òrt. Agacho mou cauls!"
+  },
+  {
+   "id": "00_S2_L2_s1234",
+   "speaker": "S2",
+   "line": "00",
+   "level": 2,
+   "seed": 1234,
+   "classical": "Ei! Ta cabra èra encara dins mon òrt. Agacha mos cauls!",
+   "english": "Hey! Your goat was in my garden again. Look at my cabbages!",
+   "text": "[heavy southern French accent] [annoyed] Ei! Te cabre ère encare dins moun òrt. Agache mou cauls!"
+  },
+  {
+   "id": "01_S1_L1_s1234",
+   "speaker": "S1",
+   "line": "01",
+   "level": 1,
+   "seed": 1234,
+   "classical": "Ma cabra? Ma cabra dormís tota la jornada darrièr la granja.",
+   "english": "My goat? My goat sleeps all day behind the barn.",
+   "text": "[heavy southern French accent] [calm, dismissive] Mo cabro? Mo cabro dourmís touto la journado darrié la granjo."
+  },
+  {
+   "id": "01_S1_L1_s77",
+   "speaker": "S1",
+   "line": "01",
+   "level": 1,
+   "seed": 77,
+   "classical": "Ma cabra? Ma cabra dormís tota la jornada darrièr la granja.",
+   "english": "My goat? My goat sleeps all day behind the barn.",
+   "text": "[heavy southern French accent] [calm, dismissive] Mo cabro? Mo cabro dourmís touto la journado darrié la granjo."
+  },
+  {
+   "id": "01_S1_L2_s1234",
+   "speaker": "S1",
+   "line": "01",
+   "level": 2,
+   "seed": 1234,
+   "classical": "Ma cabra? Ma cabra dormís tota la jornada darrièr la granja.",
+   "english": "My goat? My goat sleeps all day behind the barn.",
+   "text": "[heavy southern French accent] [calm, dismissive] Me cabre? Me cabre dourmís toute la journade darrié la granje."
+  },
+  {
+   "id": "02_S2_L1_s1234",
+   "speaker": "S2",
+   "line": "02",
+   "level": 1,
+   "seed": 1234,
+   "classical": "Alara un fantauma amb de banas a manjat mos cauls. L'ai vist amb mos uèlhs!",
+   "english": "Then a ghost with horns ate my cabbages. I saw it with my own eyes!",
+   "text": "[heavy southern French accent] [angry] Alaro un fantaumo amb dé bano a manjat mou cauls. L'aï vist amb mou uèills!"
+  },
+  {
+   "id": "02_S2_L1_s77",
+   "speaker": "S2",
+   "line": "02",
+   "level": 1,
+   "seed": 77,
+   "classical": "Alara un fantauma amb de banas a manjat mos cauls. L'ai vist amb mos uèlhs!",
+   "english": "Then a ghost with horns ate my cabbages. I saw it with my own eyes!",
+   "text": "[heavy southern French accent] [angry] Alaro un fantaumo amb dé bano a manjat mou cauls. L'aï vist amb mou uèills!"
+  },
+  {
+   "id": "02_S2_L2_s1234",
+   "speaker": "S2",
+   "line": "02",
+   "level": 2,
+   "seed": 1234,
+   "classical": "Alara un fantauma amb de banas a manjat mos cauls. L'ai vist amb mos uèlhs!",
+   "english": "Then a ghost with horns ate my cabbages. I saw it with my own eyes!",
+   "text": "[heavy southern French accent] [angry] Alare un fantaume amb dé banes a manjat mou cauls. L'aï vist amb mou uèills!"
+  },
+  {
+   "id": "03_S1_L1_s1234",
+   "speaker": "S1",
+   "line": "03",
+   "level": 1,
+   "seed": 1234,
+   "classical": "Tos uèlhs? La setmana passada, tos uèlhs vegèron un lop. Èra ton pròpri can!",
+   "english": "Your eyes? Last week your eyes saw a wolf. It was your own dog!",
+   "text": "[heavy southern French accent] [mocking laugh] Tou uèills? La setmano passado, tou uèills vegèroun un loup. Èro toun pròpri can!"
+  },
+  {
+   "id": "03_S1_L1_s77",
+   "speaker": "S1",
+   "line": "03",
+   "level": 1,
+   "seed": 77,
+   "classical": "Tos uèlhs? La setmana passada, tos uèlhs vegèron un lop. Èra ton pròpri can!",
+   "english": "Your eyes? Last week your eyes saw a wolf. It was your own dog!",
+   "text": "[heavy southern French accent] [mocking laugh] Tou uèills? La setmano passado, tou uèills vegèroun un loup. Èro toun pròpri can!"
+  },
+  {
+   "id": "03_S1_L2_s1234",
+   "speaker": "S1",
+   "line": "03",
+   "level": 2,
+   "seed": 1234,
+   "classical": "Tos uèlhs? La setmana passada, tos uèlhs vegèron un lop. Èra ton pròpri can!",
+   "english": "Your eyes? Last week your eyes saw a wolf. It was your own dog!",
+   "text": "[heavy southern French accent] [mocking laugh] Tou uèills? La setmane passade, tou uèills vegèroun un loup. Ère toun pròpri can!"
+  },
+  {
+   "id": "07_S1_L1_s1234",
+   "speaker": "S1",
+   "line": "07",
+   "level": 1,
+   "seed": 1234,
+   "classical": "Vai-i, alara. E diga-li qual m'a vendut aquela cabra. Ton paire.",
+   "english": "Go on, then. And tell him who sold me that goat. Your father.",
+   "text": "[heavy southern French accent] [low, threatening] Vaï-i, alaro. É digo-li qual m'a vendut aquelo cabro. Toun paire."
+  },
+  {
+   "id": "07_S1_L1_s77",
+   "speaker": "S1",
+   "line": "07",
+   "level": 1,
+   "seed": 77,
+   "classical": "Vai-i, alara. E diga-li qual m'a vendut aquela cabra. Ton paire.",
+   "english": "Go on, then. And tell him who sold me that goat. Your father.",
+   "text": "[heavy southern French accent] [low, threatening] Vaï-i, alaro. É digo-li qual m'a vendut aquelo cabro. Toun paire."
+  },
+  {
+   "id": "07_S1_L2_s1234",
+   "speaker": "S1",
+   "line": "07",
+   "level": 2,
+   "seed": 1234,
+   "classical": "Vai-i, alara. E diga-li qual m'a vendut aquela cabra. Ton paire.",
+   "english": "Go on, then. And tell him who sold me that goat. Your father.",
+   "text": "[heavy southern French accent] [low, threatening] Vaï-i, alare. É digue-li qual m'a vendut aquele cabre. Toun paire."
+  },
+  {
+   "id": "10_S2_L1_s1234",
+   "speaker": "S2",
+   "line": "10",
+   "level": 1,
+   "seed": 1234,
+   "classical": "O qué? O qué, lo vièlh?!",
+   "english": "Or what? Or what, old man?!",
+   "text": "[heavy southern French accent] [yelling] Ou qué? Ou qué, lou vièill?!"
+  },
+  {
+   "id": "10_S2_L1_s77",
+   "speaker": "S2",
+   "line": "10",
+   "level": 1,
+   "seed": 77,
+   "classical": "O qué? O qué, lo vièlh?!",
+   "english": "Or what? Or what, old man?!",
+   "text": "[heavy southern French accent] [yelling] Ou qué? Ou qué, lou vièill?!"
+  },
+  {
+   "id": "10_S2_L2_s1234",
+   "speaker": "S2",
+   "line": "10",
+   "level": 2,
+   "seed": 1234,
+   "classical": "O qué? O qué, lo vièlh?!",
+   "english": "Or what? Or what, old man?!",
+   "text": "[heavy southern French accent] [yelling] Ou qué? Ou qué, lou vièill?!"
+  },
+  {
+   "id": "11_S1_L1_s1234",
+   "speaker": "S1",
+   "line": "11",
+   "level": 1,
+   "seed": 1234,
+   "classical": "Ara basta!",
+   "english": "That's enough!",
+   "text": "[heavy southern French accent] [furious roar] Aro basto!"
+  },
+  {
+   "id": "11_S1_L1_s77",
+   "speaker": "S1",
+   "line": "11",
+   "level": 1,
+   "seed": 77,
+   "classical": "Ara basta!",
+   "english": "That's enough!",
+   "text": "[heavy southern French accent] [furious roar] Aro basto!"
+  },
+  {
+   "id": "11_S1_L2_s1234",
+   "speaker": "S1",
+   "line": "11",
+   "level": 2,
+   "seed": 1234,
+   "classical": "Ara basta!",
+   "english": "That's enough!",
+   "text": "[heavy southern French accent] [furious roar] Are baste!"
+  }
+ ]
+}

@@ -19,19 +19,20 @@ import traceback
 import numpy as np
 import sounddevice as sd
 from scipy.signal import resample_poly
-from PySide6.QtCore import Qt, QObject, Signal, QRunnable, QThreadPool, QTimer, QUrl, QLockFile, QRectF, QPointF, QEvent
-from PySide6.QtGui import QColor, QPainter, QPen, QPainterPath, QFont, QIcon, QDesktopServices, QShortcut, QKeySequence
+from PySide6.QtCore import Qt, QObject, Signal, QRunnable, QThreadPool, QTimer, QUrl, QLockFile, QRectF, QPointF, QEvent,QPoint,QModelIndex
+from PySide6.QtGui import QColor, QPainter, QPen, QPainterPath, QFont, QIcon, QDesktopServices, QShortcut, QKeySequence, QWindow
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QFrame, QLabel, QPushButton,
     QVBoxLayout, QHBoxLayout, QGridLayout, QSlider, QDoubleSpinBox, QLineEdit, QListWidget,
     QListWidgetItem, QFileDialog, QComboBox, QCheckBox, QScrollArea, QSplitter, QMessageBox,
-    QProgressBar, QSizePolicy, QTabWidget, QToolTip)
+    QProgressBar, QSizePolicy, QTabWidget, QToolTip,QAbstractSpinBox,QTextEdit,QPlainTextEdit,QAbstractItemView,QMenu)
 
 from audio_engine import (APP_ID, HERE, DEFAULT_SOURCE, DEFAULT_TARGET, DATA_DIR, Settings,
-                          load_audio, render, save_render, atomic_json, output_stem, Cancelled, RenderCache)
+                          load_audio, render, save_render, atomic_json, output_stem, generation_stem, Cancelled, RenderCache)
 from visual_audio import analyze, frequency_color
-from creative_audio import trim_duration
+from creative_audio import trim_duration,trim_samples
 
 from studio_theme import STYLE, MUTED
+from audio_player import Player
 
 
 
@@ -171,157 +172,116 @@ class Worker(QRunnable):
             self.signals.error.emit(str(error))
 
 
-class Player:
-    """Callback playback; monitor gain never changes rendered/exported samples."""
+class SoundFileList(QListWidget):
+    orderAboutToChange=Signal()
+    orderChanged=Signal()
+
     def __init__(self):
-        self.stream = None
-        self.samples = None
-        self.index = 0
-        self.rate = 48000
-        self.volume = 1.
-        self.loop = True
-        self.finished = False
-        self.underflow = False
-        self.paused = False
-        self.anchors = deque(maxlen=128)
-        self.pending = None
-        self.seek_requests = deque(maxlen=1)
+        super().__init__()
+        # Capture a local reorder gesture instead of an OS file drop. The mouse
+        # stays captured outside the list/window, where Qt's drop target ended.
+        self.setDragDropMode(QAbstractItemView.DragDropMode.NoDragDrop)
+        self.drag_path=None;self.drag_active=False;self.drop_row=None;self.drag_position=QPoint()
+        self.drag_scroll=QTimer(self);self.drag_scroll.setInterval(35)
+        self.drag_scroll.timeout.connect(self.scroll_drag)
 
-    def snapshot(self):
-        """Follow the device's DAC clock, rather than its queued write position."""
-        try:
-            return self.samples,self.rate,self.seek_requests[-1]
-        except IndexError:
-            pass
-        if not self.stream or self.paused or not self.anchors:
-            return self.samples, self.rate, self.index
-        now = self.stream.time
-        anchors = list(self.anchors)
-        anchor = anchors[0]
-        for candidate in anchors:
-            if candidate[0] > now:
-                break
-            anchor = candidate
-        when, start, samples, rate = anchor
-        index = start + max(0, round((now-when)*rate))
-        index = index % len(samples) if self.loop else min(index, len(samples)-1)
-        return samples, rate, index
+    def paths(self):
+        return [self.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.count())]
 
-    def position(self):
-        _, rate, index = self.snapshot()
-        return index/rate
+    def mousePressEvent(self,event):
+        super().mousePressEvent(event)
+        if event.button()==Qt.MouseButton.LeftButton:
+            item=self.itemAt(event.position().toPoint())
+            self.drag_path=item.data(Qt.ItemDataRole.UserRole) if item else None
+            self.drag_origin=event.position().toPoint()
 
-    def close_stream(self):
-        if self.stream:
-            self.stream.abort()
-            self.stream.close()
-            self.stream = None
-        self.anchors.clear()
-        self.seek_requests.clear()
-        self.finished = False
-        self.pending = None
+    def mouseMoveEvent(self,event):
+        position=event.position().toPoint()
+        if self.drag_path and event.buttons() & Qt.MouseButton.LeftButton:
+            if not self.drag_active and (position-self.drag_origin).manhattanLength()>=QApplication.startDragDistance():
+                self.drag_active=True;self.viewport().grabMouse()
+                self.viewport().setCursor(Qt.CursorShape.ClosedHandCursor);self.drag_scroll.start()
+            if self.drag_active:
+                self.update_drop_position(position);event.accept();return
+        super().mouseMoveEvent(event)
 
-    def stop(self):
-        self.close_stream()
-        self.samples = None
-        self.index = 0
-        self.paused = False
-
-    def pause(self):
-        position = self.position()
-        samples = self.samples
-        pending=self.pending
-        if pending is not None:
-            samples,index=pending
-            if index is not None:position=index/self.rate
-        self.close_stream()
-        self.samples = samples
-        self.index = min(len(self.samples)-1, round(position*self.rate))
-        self.paused = True
-
-    def resume(self):
-        self.play(self.samples, self.rate, self.index/self.rate)
-
-    def seek(self, seconds):
-        seconds = min(max(0, seconds), (len(self.samples)-1)/self.rate)
-        if self.paused:
-            self.index = round(seconds*self.rate)
-        elif self.stream and self.stream.active:
-            # Coalesce mouse drags; consume the latest position on the existing
-            # device callback instead of aborting/reopening the stream per pixel.
-            self.seek_requests.append(round(seconds*self.rate))
-            self.finished = False
+    def update_drop_position(self,position):
+        self.drag_position=position
+        # Horizontal aim is deliberately irrelevant. Outside the window still
+        # means first/last; within a row its upper/lower half chooses the gap.
+        if position.y()<0:
+            self.drop_row=0;self.scrollToTop()
+        elif position.y()>=self.viewport().height():
+            self.drop_row=self.count();self.scrollToBottom()
         else:
-            self.play(self.samples, self.rate, seconds)
+            index=self.indexAt(QPoint(self.viewport().width()//2,position.y()))
+            if index.isValid():
+                rect=self.visualRect(index)
+                self.drop_row=index.row()+int(position.y()>=rect.center().y())
+            else:self.drop_row=self.count()
+        self.viewport().update()
 
-    def replace_samples(self, samples, rate, seconds=None):
-        if self.stream:
-            if rate != self.rate:
-                divisor = math.gcd(rate,self.rate)
-                samples = resample_poly(samples,self.rate//divisor,rate//divisor,axis=0).astype(np.float32)
-            # Applied atomically at the next callback, without stopping the device.
-            index=None if seconds is None else min(len(samples)-1,max(0,round(seconds*self.rate)))
-            if index is not None:self.seek_requests.clear()
-            self.pending = (samples,index)
-        else:
-            position, paused = self.position(), self.paused
-            self.play(samples, rate, position if seconds is None else seconds, paused)
-        return samples
+    def scroll_drag(self):
+        if not self.drag_active:return
+        bar=self.verticalScrollBar();y=self.drag_position.y();height=self.viewport().height()
+        direction=-1 if 0<=y<32 else (1 if height-32<y<height else 0)
+        if direction:
+            bar.setValue(bar.value()+direction*max(1,bar.singleStep()))
+            self.update_drop_position(self.drag_position)
 
-    def play(self, samples, rate, seconds=0, paused=False):
-        self.close_stream()
-        self.samples, self.rate = samples, rate
-        self.index = min(len(samples)-1,max(0,round(seconds*rate)))
-        self.paused = paused
-        self.underflow = False
-        if paused:
-            return
+    def finish_drag(self,commit=False):
+        path,row=self.drag_path,self.drop_row
+        self.drag_scroll.stop();self.drag_path=None;self.drag_active=False;self.drop_row=None
+        if QWidget.mouseGrabber() is self.viewport():self.viewport().releaseMouse()
+        self.viewport().unsetCursor();self.viewport().update()
+        if commit and path in self.paths() and row is not None:
+            source=self.paths().index(path)
+            if row not in (source,source+1):
+                self.orderAboutToChange.emit()
+                if self.model().moveRows(QModelIndex(),source,1,QModelIndex(),row):self.orderChanged.emit()
 
-        def callback(outdata, frames, timing, status):
-            if status.output_underflow:
-                self.underflow = True
-            if self.pending is not None:
-                replacement,self.pending=self.pending,None
-                self.samples,index=replacement
-                if index is not None:self.index=index
-                self.index = self.index % len(self.samples) if self.loop else min(self.index,len(self.samples)-1)
-            try:
-                self.index = min(len(self.samples)-1,self.seek_requests.popleft())
-                self.anchors.clear()
-            except IndexError:
-                pass
-            self.anchors.append((timing.outputBufferDacTime,self.index,self.samples,self.rate))
-            outdata.fill(0)
-            filled = 0
-            while filled < frames:
-                remaining = len(self.samples)-self.index
-                n = min(remaining, frames-filled)
-                outdata[filled:filled+n] = self.samples[self.index:self.index+n]*self.volume
-                self.index += n
-                filled += n
-                if self.index >= len(self.samples):
-                    if self.loop:
-                        self.index = 0
-                    else:
-                        raise sd.CallbackStop()
+    def mouseReleaseEvent(self,event):
+        if event.button()==Qt.MouseButton.LeftButton and self.drag_active:
+            self.update_drop_position(event.position().toPoint());self.finish_drag(commit=True)
+            event.accept();return
+        self.drag_path=None;super().mouseReleaseEvent(event)
 
-        def finished():
-            self.finished = True
+    def keyPressEvent(self,event):
+        if event.key()==Qt.Key.Key_Escape and self.drag_active:
+            self.finish_drag();event.accept();return
+        super().keyPressEvent(event)
 
-        self.stream = sd.OutputStream(samplerate=rate, channels=2, dtype='float32',
-                                      callback=callback, finished_callback=finished, latency='low')
-        self.stream.start()
+    def hideEvent(self,event):
+        self.finish_drag();super().hideEvent(event)
+
+    def focusOutEvent(self,event):
+        if self.drag_active:self.finish_drag()
+        super().focusOutEvent(event)
+
+    def paintEvent(self,event):
+        super().paintEvent(event)
+        if self.drag_active and self.drop_row is not None:
+            rect=self.visualItemRect(self.item(min(self.drop_row,self.count()-1)))
+            y=rect.bottom()+1 if self.drop_row==self.count() else rect.top()
+            y=max(3,min(self.viewport().height()-4,y))
+            painter=QPainter(self.viewport());painter.setPen(QPen(QColor('#e0e6f0'),3))
+            painter.drawLine(5,y,self.viewport().width()-6,y)
 
 
 class FolderPane(QFrame):
     chosen = Signal(object)
+    recycleRequested=Signal(object)
     directoryChanged = Signal()
+    orderAboutToChange=Signal()
+    orderChanged=Signal()
+    orderError=Signal(str)
 
-    def __init__(self, title, folder, output=False):
+    def __init__(self, title, folder, output=False, order_path=None):
         super().__init__()
         self.setObjectName('panel')
         self.folder = Path(folder)
         self.output = output
+        self.order_path=Path(order_path) if order_path else None
         self.files = []
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 16, 14, 14)
@@ -351,18 +311,18 @@ class FolderPane(QFrame):
         refresh.setFixedWidth(36)
         row.addWidget(refresh)
         layout.addLayout(row)
-        self.list = QListWidget()
+        self.list = SoundFileList()
         self.list.setMinimumWidth(165)
         self.list.setTextElideMode(Qt.TextElideMode.ElideMiddle)
-        if output:
-            self.list.itemDoubleClicked.connect(self.activate)
-        else:
-            self.list.currentItemChanged.connect(lambda current, previous: self.activate(current) if current else None)
+        self.list.itemDoubleClicked.connect(self.activate)
+        self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.list.customContextMenuRequested.connect(self.show_file_menu)
+        self.list.orderAboutToChange.connect(self.orderAboutToChange)
+        self.list.orderChanged.connect(self.save_order)
         layout.addWidget(self.list, 1)
         self.count = label('', 'muted')
         layout.addWidget(self.count)
-        note = label('Double-click a saved WAV to remix it.\nEvery loaded sound starts with fresh controls.' if output
-                     else 'Select a WAV to edit.\nGenerating preserves the source audio.', 'muted')
+        note = label('Double-click to play and edit.\nDrag sounds to reorder.', 'muted')
         note.setWordWrap(True)
         layout.addWidget(note)
         self.refresh()
@@ -370,6 +330,17 @@ class FolderPane(QFrame):
     def activate(self, item):
         if item:
             self.chosen.emit(Path(item.data(Qt.ItemDataRole.UserRole)))
+
+    def show_file_menu(self,position):
+        item=self.list.itemAt(position)
+        if item is None:return
+        self.list.setCurrentItem(item)
+        path=Path(item.data(Qt.ItemDataRole.UserRole))
+        menu=QMenu(self.list);self.context_menu=menu
+        action=menu.addAction('Delete → Recycle Bin')
+        action.triggered.connect(lambda checked=False:self.recycleRequested.emit(path))
+        menu.aboutToHide.connect(menu.deleteLater)
+        menu.popup(self.list.viewport().mapToGlobal(position))
 
     def choose(self):
         selected = QFileDialog.getExistingDirectory(self, 'Choose WAV folder', str(self.folder))
@@ -381,6 +352,40 @@ class FolderPane(QFrame):
     def reveal(self):
         if self.folder.exists():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.folder)))
+
+    def read_orders(self):
+        try:
+            data=json.loads(self.order_path.read_text(encoding='utf-8')) if self.order_path else {}
+            return data if isinstance(data,dict) else {}
+        except (OSError,ValueError):return {}
+
+    def order_key(self):return str(self.folder.resolve()).casefold()
+
+    def write_orders(self,orders):
+        if self.order_path:atomic_json(self.order_path,orders)
+
+    def save_order(self):
+        visible=[Path(p) for p in self.list.paths()];selected=set(visible);iterator=iter(visible)
+        # Reorder only visible slots: hidden/filter-excluded files keep theirs.
+        ordered=[next(iterator) if p in selected else p for p in self.files]
+        orders=self.read_orders();key=self.order_key()
+        # Retain hidden subfolder entries too when Subfolders is switched off.
+        relative=[str(p.relative_to(self.folder)) for p in ordered]
+        previous=orders.get(key,[]);known=set(relative);remaining=iter(relative)
+        merged=[next(remaining) if name in known else name for name in previous]
+        merged.extend(remaining);orders[key]=merged
+        try:self.write_orders(orders)
+        except OSError as error:
+            self.filter();self.orderError.emit('Could not save sound order: '+str(error));return
+        self.files=ordered;self.orderChanged.emit()
+
+    def rename_order(self,old,new):
+        orders=self.read_orders();changed=False
+        for root,names in orders.items():
+            try:a=str(old.relative_to(Path(root)));b=str(new.relative_to(Path(root)))
+            except ValueError:continue
+            if a in names:names[names.index(a)]=b;changed=True
+        if changed:self.write_orders(orders)
 
     def refresh(self):
         self.show_path()
@@ -394,6 +399,9 @@ class FolderPane(QFrame):
                 return created, str(path.relative_to(self.folder)).casefold()
             self.files = sorted((p for p in iterator if p.suffix.lower() == '.wav' and p.is_file()),
                                 key=creation_order)
+            order=self.read_orders().get(self.order_key(),[])
+            rank={str(name).casefold():i for i,name in enumerate(order)}
+            self.files.sort(key=lambda p:rank.get(str(p.relative_to(self.folder)).casefold(),len(rank)))
             self.filter()
         except OSError as error:
             self.files = []
@@ -422,6 +430,7 @@ class FolderPane(QFrame):
             name = str(path.relative_to(self.folder))
             if query in name.casefold():
                 item = QListWidgetItem(name)
+                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsDropEnabled)
                 item.setData(Qt.ItemDataRole.UserRole, str(path))
                 self.list.addItem(item)
                 visible += 1
@@ -447,9 +456,14 @@ class Studio(QMainWindow):
         self.player = Player()
         self.controls = {}
         self.play_mode = None
+        self.requested_audition = None
         self.play_start = 0
         self.closing = False
         self.restart_session = None
+        self.refresh_pending = False
+        self.refresh_session_path = None
+        from hot_reload import fingerprints
+        self.code_fingerprints = fingerprints()
         state = {}
         try:
             state = json.loads((self.state_dir/'preferences.json').read_text(encoding='utf-8'))
@@ -481,6 +495,48 @@ class Studio(QMainWindow):
         self.reset_controls()
         self.update_enabled()
         QApplication.instance().installEventFilter(self)
+        self.refresh_timer=QTimer(self)
+        self.refresh_timer.setInterval(25)
+        self.refresh_timer.timeout.connect(self.finish_refresh)
+        self.ensure_history()
+
+    def ensure_history(self):
+        from studio_history import StudioHistory
+        if not hasattr(self,'history'):self.history=StudioHistory(self)
+        else:
+            self.history.__class__=StudioHistory
+            self.history.timer.timeout.disconnect();self.history.timer.timeout.connect(self.history.flush)
+        if not hasattr(self,'replace_timer'):
+            self.replace_timer=QTimer(self);self.replace_timer.setInterval(750)
+        else:self.replace_timer.timeout.disconnect()
+        self.replace_timer.timeout.connect(self.update_replace);self.replace_timer.start()
+        self.update_replace()
+
+        if (self.state_dir/'external-rename.json').exists():
+            def adopt():
+                try:
+                    from saved_rename import adopt_renames
+                    adopt_renames(self)
+                except Exception as error:self.show_error(str(error))
+            QTimer.singleShot(0,adopt)
+
+    def history_changed(self,*args):
+        if hasattr(self,'history'):self.history.touch()
+
+    def undo_change(self):
+        if not hasattr(self,'history'):self.ensure_history()
+        self.history.undo()
+
+    def update_replace(self,*args):
+        if not hasattr(self,'replace_button'):return
+        try:path=self.target.folder/(output_stem(self.output_name.text())+'.wav')
+        except ValueError:path=None
+        self.replace_button.setEnabled(bool(self.audio is not None and not self.busy and path is not None and path.is_file() and not path.is_symlink()))
+
+    def eq_wheel(self,index,event):
+        delta=event.angleDelta().y()/120 if event.angleDelta().y() else event.pixelDelta().y()/60
+        self.eq_widths[index].setValue(float(np.clip(self.eq_widths[index].value()+delta*.1,.2,8)))
+        event.accept()
 
     def add_control(self, layout, row, column, key, *args):
         control = Control(*args)
@@ -494,7 +550,7 @@ class Studio(QMainWindow):
     def current_settings(self):
         v = {key: control.value() for key, control in self.controls.items()}
         v['speed'] /= 100
-        for key in ('reverb', 'room', 'polish', 'compression'):
+        for key in ('reverb', 'room', 'polish', 'compression', 'beautify'):
             v[key] /= 100
         if self.audio and abs(v['end']-self.audio.duration) <= .0011:
             v['end'] = self.audio.duration
@@ -504,15 +560,20 @@ class Studio(QMainWindow):
                         protect=self.protect.isChecked(), auto_protect=True, sample_rate=48000,
                         subtype='PCM_16', channels='Mono',
                         clean=self.clean_button.isChecked(),clean_amount=self.clean_spin.value()/100,
+                        clean_mode=self.clean_mode.currentData(),clean_profile=self.clean_profile,clean_gate_db=self.clean_gate_spin.value(),
                         reverse=self.reverse.isChecked(), formants=self.formants.isChecked())
 
-    def reset_controls(self):
+    def reset_controls(self,preserve_loop=False,preserve_name=False):
+        loop=self.loop.isChecked()
+        self.clean_profile=None
+        self.requested_audition=None
         self.resetting = True
         self.wave.reset_navigation()
         defaults = Settings()
         for key, control in self.controls.items():
             value = getattr(defaults, key)
-            if key in ('speed', 'reverb', 'room', 'polish', 'compression'):
+            if key in ('fade_in_ms','fade_out_ms'):value=20
+            if key in ('speed', 'reverb', 'room', 'polish', 'compression', 'beautify'):
                 value *= 100
             if key in ('start', 'end'):
                 duration = self.audio.duration if self.audio else 1
@@ -529,15 +590,16 @@ class Studio(QMainWindow):
             spin.setValue(.85)
         self.pitch_spin.setValue(0)
         self.clean_button.setChecked(False);self.clean_spin.setValue(100)
+        self.clean_gate_spin.setValue(0)
+        self.clean_mode.setCurrentIndex(self.clean_mode.findData('voice'))
         self.reverse.setChecked(False)
         self.formants.setChecked(False)
         self.protect.setChecked(False)
         self.normalize.setChecked(False)
         self.normalize_target.setValue(-3)
-        self.loop.setChecked(True)
-        self.play_original_check.setChecked(False)
+        self.loop.setChecked(loop if preserve_loop else True)
         self.creative.reset()
-        self.output_name.setText(self.audio.path.stem+'_mix' if self.audio else '')
+        if not preserve_name:self.output_name.setText(self.audio.path.stem if self.audio else '')
         self.resetting = False
         self.edited()
 
@@ -552,21 +614,48 @@ class Studio(QMainWindow):
         self.graph_band_changed(index,min(Settings().eq_frequencies[index],self.eq_freqs[index].maximum()),0,.85)
 
     def clean_toggled(self,enabled):
+        self.clean_button.setText('Clean ON' if enabled else 'Clean')
+        if not enabled:self.clean_spinner.set_running(False)
         self.clean_controls.setVisible(enabled);self.metadata.setVisible(not enabled)
+        self.clean_gate.setVisible(enabled and self.clean_mode.currentData()=='hiss')
         if not enabled and not self.resetting:self.cancel_live()
         self.edited()
+
+    def render_progress(self,message):
+        self.status.setText(message)
+        self.clean_spinner.set_running(self.clean_button.isChecked() and
+                                       ('Clear' in message or 'Cleaning' in message) and 'ready' not in message)
+
+    def learn_noise(self):
+        if not self.audio:return
+        s=self.current_settings()
+        if trim_duration(s,self.audio.duration)<.1:
+            self.status.set_problem('Select at least 0.1 seconds of background noise alone.');return
+        self.clean_profile=(s.start,s.end)
+        self.edited()
+        self.status.setText('Noise learned from IN → OUT. Now set the trim to the sound you want to keep.')
+
+    def auto_noise(self):
+        self.clean_profile=None;self.edited()
+        self.status.setText('Clean will learn from a quiet gap automatically.')
 
     def edited(self, *args):
         if self.resetting:
             return
-        self.wave.original_view = self.play_original_check.isChecked()
+        self.history_changed()
         self.result = None
         self.result_settings = None
         self.status.clear_problem()
         self.status.setText('Updating processed audio…' if self.audio else 'Choose a WAV to begin.')
         self.normalize_target.setEnabled(self.normalize.isChecked())
+        voice=self.clean_mode.currentData()=='voice'
+        self.clean_gate.setVisible(self.clean_button.isChecked() and self.clean_mode.currentData()=='hiss')
+        self.clean_learn.setEnabled(not voice);self.clean_auto.setEnabled(not voice and self.clean_profile is not None)
+        self.clean_learn.setVisible(not voice and self.clean_profile is None)
+        self.clean_auto.setVisible(not voice and self.clean_profile is not None)
         if self.audio:
             s = self.current_settings()
+            if self.play_mode=='original':self.update_original_trim()
             self.wave.set_trim(s.start,s.end)
             self.wave.settings = s
             self.wave.pending = True
@@ -604,7 +693,7 @@ class Studio(QMainWindow):
         if hasattr(self,'creative'):self.creative.adapt_layout()
 
     def refresh_live(self):
-        if not self.audio or self.busy or self.closing:
+        if not self.audio or self.busy or self.closing or self.refresh_pending:
             return
         if self.live_worker:
             return
@@ -621,8 +710,10 @@ class Studio(QMainWindow):
 
         worker=Worker(work)
         self.live_worker=worker
+        self.clean_spinner.set_running(s.clean and s.clean_amount>0)
 
         def ready(result):
+            self.clean_spinner.set_running(False)
             if self.audio is audio and not self.busy and not self.closing:
                 self.accept_result(result,s,update_display=False)
                 self.wave.settings=self.current_settings()
@@ -630,6 +721,7 @@ class Studio(QMainWindow):
                 self.wave.update()
 
         def done(value):
+            self.clean_spinner.set_running(False)
             self.live_worker=None
             if self.closing:
                 self.close();return
@@ -644,6 +736,7 @@ class Studio(QMainWindow):
                 self.live_timer.start(0)
 
         def error(message):
+            self.clean_spinner.set_running(False)
             self.live_worker=None
             if self.closing:
                 self.close();return
@@ -659,11 +752,13 @@ class Studio(QMainWindow):
         worker.signals.ready.connect(ready)
         worker.signals.done.connect(done)
         worker.signals.error.connect(error)
-        worker.signals.progress.connect(lambda message:self.status.setText(message)
-                                        if self.audio is audio and revision==self.revision and not self.busy else None)
+        worker.signals.progress.connect(lambda message:self.render_progress(message)
+                                        if self.audio is audio and self.live_worker is worker
+                                        and not worker.cancel.is_set() and not self.busy else None)
         self.pool.start(worker)
 
     def cancel_live(self):
+        self.clean_spinner.set_running(False)
         self.live_timer.stop()
         self.revision+=1
         if self.live_worker:
@@ -692,6 +787,7 @@ class Studio(QMainWindow):
         self.generate_shortcut.setEnabled(available)
         self.progress.setVisible(self.busy)
         self.cancel_button.setVisible(self.busy)
+        self.update_replace()
 
     def job(self, fn, done, stop_playback=True):
         if self.busy:
@@ -704,6 +800,7 @@ class Studio(QMainWindow):
         self.worker = worker
 
         def completed(value):
+            self.clean_spinner.set_running(False)
             self.busy = False
             self.worker = None
             self.update_enabled()
@@ -715,8 +812,13 @@ class Studio(QMainWindow):
             except Exception as error:
                 logging.exception('UI result failed')
                 self.show_error(str(error))
+            self.history_changed()
+            if hasattr(self,'history') and self.history.pending_undo:
+                self.history.pending_undo=False;QTimer.singleShot(0,self.undo_change)
 
         def failed(message):
+            if hasattr(self,'history'):self.history.pending_undo=False
+            self.clean_spinner.set_running(False)
             self.busy = False
             self.worker = None
             self.update_enabled()
@@ -727,7 +829,7 @@ class Studio(QMainWindow):
 
         worker.signals.done.connect(completed)
         worker.signals.error.connect(failed)
-        worker.signals.progress.connect(self.status.setText)
+        worker.signals.progress.connect(self.render_progress)
         self.pool.start(worker)
 
     def cancel_job(self):
@@ -739,7 +841,7 @@ class Studio(QMainWindow):
         if message.startswith('Cancelled'):self.status.setText(message)
         else:self.status.set_problem(message,'error')
 
-    def load(self, path, session=None):
+    def load(self, path, session=None, autoplay=False):
         if self.busy:
             return
         self.status.setText(f'Loading {Path(path).name}…')
@@ -747,6 +849,8 @@ class Studio(QMainWindow):
         def loaded(value):
             audio,analysis=value
             self.install_audio(audio,analysis,session)
+            if autoplay:
+                self.start_audition('processed')
 
         def read(cancel,progress):
             audio=load_audio(path,cancel)
@@ -754,16 +858,69 @@ class Studio(QMainWindow):
         self.job(read,loaded)
 
     def install_audio(self,audio,analysis,session=None):
+        preserve_name=self.audio is not None or bool(self.output_name.text())
         self.audio=audio
         self.clip_title.setText('Stitched sequence' if audio.assembly else audio.path.name)
         self.metadata.setText(('Sequence: ' if audio.assembly else 'Source: ')+f'{audio.duration:.2f}s  ·  {audio.rate/1000:g}kHz  ·  '+
                               ('Mono' if audio.samples.shape[1]==1 else 'Stereo'))
         self.wave.set_audio(audio.samples,audio.rate,analysis)
         self.wave.sequence_markers=audio.assembly['markers'] if audio.assembly else []
-        self.reset_controls()
+        self.reset_controls(preserve_loop=True,preserve_name=preserve_name)
         if session:self.restore_edit(session)
         self.update_enabled()
         self.status.setText('App refreshed. Your edit is restored.' if session else f'Loaded {audio.path.name}. All sound controls reset to defaults.')
+
+    def delete_sound(self,path,compact=None):
+        if self.busy:return
+        if not hasattr(self,'history'):self.ensure_history()
+        self.history.flush();path=Path(path).absolute()
+        if compact is None:compact=path.resolve().is_relative_to(self.target.folder.resolve())
+        compact=compact and path.resolve().is_relative_to(self.target.folder.resolve())
+        def work(cancel,progress):
+            from studio_history import recycle_with_undo
+            progress('Moving '+path.name+' to Recycle Bin…')
+            return recycle_with_undo(path,self.state_dir/'undo-files',cancel,renumber=compact)
+        def done(change):
+            c=self.creative
+            shifts=dict(getattr(change,'renames',[]))
+            if shifts:
+                # Apply the entire name map once, not successive substitutions
+                # that could move a later clip through several earlier slots.
+                orders=self.source.read_orders()
+                for root,names in orders.items():
+                    base=Path(root)
+                    orders[root]=[str(shifts.get(base/name,base/name).relative_to(base))
+                                  for name in names if base/name!=path]
+                try:self.source.write_orders(orders)
+                except Exception:
+                    change.restore_before();change.discard();raise
+            def uses(audio):
+                return audio is not None and (audio.path.resolve()==path.resolve() or any(Path(p).resolve()==path.resolve() for p,_ in audio.sources))
+            c.items=[item for item in c.items if not uses(item['audio'])]
+            if uses(c.edit_audio):c.edit_audio=None;c.edit_session=None
+            if uses(self.audio):
+                self.stop();c.empty_sequence();self.reset_controls(preserve_loop=True)
+            if shifts:
+                seen=set()
+                for audio in [self.audio,c.edit_audio]+[item['audio'] for item in c.items]:
+                    if audio is None or id(audio) in seen:continue
+                    seen.add(id(audio))
+                    audio.path=shifts.get(audio.path,audio.path)
+                    audio.sources=tuple((str(shifts.get(Path(p),Path(p))),digest) for p,digest in audio.sources)
+                    if audio.assembly:
+                        for entry in audio.assembly['clips']:
+                            entry['path']=str(shifts.get(Path(entry['path']),Path(entry['path'])))
+                names={old.stem:new.stem for old,new in shifts.items()}
+                if self.output_name.text() in names:self.output_name.setText(names[self.output_name.text()])
+                if c.edit_session and c.edit_session.get('output_name') in names:
+                    c.edit_session={**c.edit_session,'output_name':names[c.edit_session['output_name']]}
+                if self.audio and not self.audio.assembly:self.clip_title.setText(self.audio.path.name)
+            c.refresh_list(c.sequence.currentRow())
+            self.source.refresh();self.target.refresh();self.update_enabled()
+            self.history.file_done(change,'deletion of '+path.name)
+            detail=f' · Renumbered {len(shifts)} later sounds' if shifts else ''
+            self.status.setText(f'Moved {path.name} to Recycle Bin{detail} · Ctrl+Z to restore.')
+        self.job(work,done,stop_playback=False)
 
     def play_processed_at(self, seconds):
         if self.play_mode:
@@ -774,32 +931,53 @@ class Studio(QMainWindow):
 
     def start_selected(self, seconds=0, paused=False):
         if self.audio and not self.busy:
-            if self.play_original_check.isChecked():
-                self.play_data(self.audio.samples,self.audio.rate,'original',seconds=seconds,paused=paused)
-            elif self.result is not None:
+            if self.result is not None:
                 self.play_data(self.result[0],self.result[1],'processed',seconds=seconds,paused=paused)
 
-    def bypass_changed(self):
-        if self.resetting:
-            return
-        original = self.play_original_check.isChecked()
-        self.wave.original_view = original
-        if not self.play_mode:
-            self.wave.clear_playback()
-            return
-        if original:
-            self.player.replace_samples(self.audio.samples,self.audio.rate)
-            self.play_mode,self.play_start = 'original',0
-        elif self.result is not None and not self.result[2].get('export_blocked'):
-            actual=self.player.replace_samples(self.result[0],self.result[1])
-            self.wave.remember_render(actual,self.result_settings)
-            self.play_mode,self.play_start = 'processed',0
+    def play_original(self):
+        self.start_audition('original')
+
+    def play_edit(self):
+        self.start_audition('processed')
+
+    def loop_clicked(self,enabled):
+        # Only an explicit user toggle starts audio; restoring Loop during a
+        # load, undo, reset or hot refresh must not start playback accidentally.
+        if not enabled or not self.audio or self.busy or self.resetting:return
+        if self.play_mode:
+            if self.player.paused:self.toggle_play()
+        else:self.start_audition('processed')
+
+    def original_settings(self):
+        s=self.current_settings()
+        return Settings(start=s.start,end=s.end)
+
+    def update_original_trim(self):
+        settings=self.original_settings();timeline=self.wave.timeline(settings=settings)
+        if self.player.mapping_key(self.player.timeline)==self.player.mapping_key(timeline):return
+        samples=trim_samples(self.audio,settings)
+        actual=self.player.replace_samples(samples,self.audio.rate,timeline=timeline,mode='original',preserve_source=True)
+        self.wave.remember_render(actual,settings)
+
+    def start_audition(self,mode):
+        if not self.audio or self.busy:return
+        if mode=='processed' and self.result is None:
+            self.requested_audition=mode;self.live_timer.start()
+            self.status.setText('Preparing edited playback…');return
+        self.requested_audition=None
+        if self.play_mode==mode:
+            self.toggle_play();return
+        settings=self.original_settings() if mode=='original' else self.result_settings
+        samples,rate=(trim_samples(self.audio,settings),self.audio.rate) if mode=='original' else self.result[:2]
+        timeline=self.wave.timeline(settings=settings)
+        if self.play_mode:
+            actual=self.player.replace_samples(samples,rate,timeline=timeline,mode=mode,preserve_source=True)
+            self.wave.remember_render(actual,settings)
+            if self.player.paused:self.player.resume()
+            self.play_mode,self.play_start=mode,0
+            self.sync_transport();self.playback_tick()
         else:
-            self.status.setText('Playing original until a valid processed preview is ready.')
-            self.live_timer.start()
-            return
-        self.sync_transport()
-        self.playback_tick()
+            self.play_data(samples,rate,mode)
 
     def play_data(self, data, rate, mode, start=0, seconds=0, paused=False):
         if not len(data):
@@ -808,7 +986,9 @@ class Studio(QMainWindow):
             if mode == 'processed' and self.result and self.result[2].get('export_blocked'):
                 self.status.setText(self.result[2]['export_blocked'])
                 return
-            self.player.play(data, rate, seconds, paused)
+            settings=self.original_settings() if mode=='original' else (self.result_settings or self.current_settings())
+            self.wave.remember_render(data,settings)
+            self.player.play(data,rate,seconds,paused,self.wave.timeline(settings=settings),mode)
             self.play_mode, self.play_start = mode, start
             self.sync_transport()
             self.playback_tick()
@@ -822,18 +1002,21 @@ class Studio(QMainWindow):
             self.timer.start()
         else:
             self.timer.stop()
-        self.play_button.setText(('▶  Play' if paused else 'Ⅱ  Pause') if self.play_mode else '▶  Play')
+        for control,mode in ((self.play_button,'processed'),(self.play_original_button,'original')):
+            playing=self.play_mode==mode and not paused
+            control.setProperty('playing',playing);control.setIcon(control.transport_icons[playing])
         if self.play_mode:
             self.status.setText(('Paused' if paused else 'Playing')+' '+self.play_mode+' · Space pause / resume · ← / → 0.25 s')
 
     def stop(self):
         self.player.stop()
+        self.requested_audition=None
         self.play_mode = None
         if hasattr(self, 'timer'):
             self.timer.stop()
         if hasattr(self, 'wave'):
             self.wave.clear_playback()
-            self.play_button.setText('▶  Play')
+            self.sync_transport()
 
     def toggle_play(self):
         if self.play_mode:
@@ -853,14 +1036,55 @@ class Studio(QMainWindow):
         else:
             self.start_selected(seconds=max(0,delta),paused=True)
 
+    def owns_transport_input(self,watched):
+        # Windows can deliver keyboard events to the native QWindow before
+        # QWidget dispatch (including owned dialogs/popups). Intercept both.
+        target=watched
+        while target is not None:
+            if target is self:return True
+            target=target.parent()
+        if isinstance(watched,QWindow):
+            target=watched
+            while target is not None:
+                if target is self.windowHandle():return True
+                target=target.transientParent()
+        return False
+
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.ToolTip:
             QToolTip.hideText()
             return True
-        # Intercept before sliders, spinboxes, lists, text fields or shortcuts.
-        if (isinstance(watched,QWidget) and (watched is self or self.isAncestorOf(watched))
-                and event.type() in (QEvent.Type.ShortcutOverride,QEvent.Type.KeyPress,QEvent.Type.KeyRelease)
-                and event.key() in (Qt.Key.Key_Space,Qt.Key.Key_Left,Qt.Key.Key_Right)):
+        focus=QApplication.focusWidget()
+        if isinstance(focus,(QLineEdit,QTextEdit,QPlainTextEdit,QAbstractSpinBox)) and self.owns_transport_input(focus):
+            owner=focus.parentWidget() if isinstance(focus.parentWidget(),QAbstractSpinBox) else focus
+            if (event.type()==QEvent.Type.MouseButtonPress and isinstance(watched,QWidget)
+                    and self.owns_transport_input(watched) and watched is not owner and not owner.isAncestorOf(watched)):
+                self.release_text_focus(focus)
+            elif (event.type()==QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Return,Qt.Key.Key_Enter)
+                    and self.owns_transport_input(watched)):
+                # Let Return commit numeric values / run Generate before blurring.
+                QTimer.singleShot(0,lambda editor=focus:self.release_text_focus(editor))
+        if (event.type() in (QEvent.Type.ShortcutOverride,QEvent.Type.KeyPress,QEvent.Type.KeyRelease)
+                and event.key()==Qt.Key.Key_Z and event.modifiers()==Qt.KeyboardModifier.ControlModifier
+                and self.owns_transport_input(watched)):
+            focus=QApplication.focusWidget()
+            if isinstance(focus,(QLineEdit,QTextEdit,QPlainTextEdit)) and focus is not self.output_name:
+                return False
+            if event.type()==QEvent.Type.KeyPress and not event.isAutoRepeat():self.undo_change()
+            event.accept();return True
+        if (event.type()==QEvent.Type.MouseButtonPress and self.owns_transport_input(watched)
+                and hasattr(self,'history') and self.history.timer.isActive()):self.history.flush()
+        # Native-window events still belong to the focused editor. Let typing
+        # and caret movement through before considering transport shortcuts.
+        if (event.type() in (QEvent.Type.ShortcutOverride,QEvent.Type.KeyPress,QEvent.Type.KeyRelease)
+                and event.key() in (Qt.Key.Key_Space,Qt.Key.Key_Left,Qt.Key.Key_Right)
+                and self.owns_transport_input(watched)):
+            focus=QApplication.focusWidget()
+            if (isinstance(focus,(QLineEdit,QTextEdit,QPlainTextEdit,QAbstractSpinBox))
+                    and focus.isEnabled() and not focus.isReadOnly() and self.owns_transport_input(focus)):
+                if event.type()==QEvent.Type.ShortcutOverride:
+                    event.accept();return True
+                return False
             if event.type() == QEvent.Type.KeyPress:
                 try:
                     if event.key() == Qt.Key.Key_Space:
@@ -875,6 +1099,15 @@ class Studio(QMainWindow):
             return True
         return super().eventFilter(watched,event)
 
+    def release_text_focus(self,editor):
+        try:
+            if isinstance(editor,QAbstractSpinBox):editor.interpretText();editor.lineEdit().deselect()
+            elif isinstance(editor,QLineEdit):editor.deselect()
+            else:
+                cursor=editor.textCursor();cursor.clearSelection();editor.setTextCursor(cursor)
+            editor.clearFocus()
+        except RuntimeError:pass  # An accepted rename dialog may already be deleted.
+
     def playback_tick(self):
         if self.player.finished:
             underflow = self.player.underflow
@@ -882,27 +1115,20 @@ class Studio(QMainWindow):
             self.status.setText('Playback finished.' + (' The audio device reported an underrun.' if underflow else ''))
             return
         if self.play_mode:
-            samples, rate, index = self.player.snapshot()
-            self.wave.show_playback(samples,rate,index,self.play_mode,self.play_start,self.player.paused)
+            samples,rate,index,timeline,mode=self.player.snapshot_state()
+            self.wave.show_playback(samples,rate,index,mode or self.play_mode,self.play_start,self.player.paused)
 
     def accept_result(self, result, settings, analysis=None, update_display=True):
-        # Preserve the source position when trim changes, rather than retaining
-        # an elapsed output time that points at a different source sample.
-        position=None
-        if self.play_mode=='processed' and self.player.samples is not None:
-            samples,rate,index=self.player.snapshot()
-            previous=self.wave.timeline(samples)
-            if (previous.start,previous.end)!=(settings.start,settings.end):
-                position=self.wave.timeline(settings=settings).output_position(previous.source_position(index/rate))
         self.wave.remember_render(result[0],settings)
         self.result, self.result_settings = result, settings
         if update_display:
             self.wave.set_result(analysis if analysis is not None else analyze(result[0],result[1]),settings,result[0],result[1])
-        if self.play_mode and not self.play_original_check.isChecked():
+        if self.play_mode=='processed':
             if result[2].get('export_blocked'):
                 self.status.setText('Current settings would clip; playing the last valid preview.')
             else:
-                actual=self.player.replace_samples(result[0],result[1],position)
+                actual=self.player.replace_samples(result[0],result[1],timeline=self.wave.timeline(settings=settings),
+                                                   mode='processed',preserve_source=True)
                 self.wave.remember_render(actual,settings)
                 self.play_mode,self.play_start = 'processed',0
                 self.sync_transport()
@@ -911,20 +1137,21 @@ class Studio(QMainWindow):
         self.status.clear_problem()
         self.status.setText(f'{metrics["duration"]:.2f} s  ·  48 kHz / 16-bit / Mono  ·  Peak {metrics["peak_dbfs"]:.1f} dBFS')
         if settings.clean and settings.clean_amount:
-            self.status.setText(f'Clear strong {settings.clean_amount*100:g}%  ·  '+self.status.message)
+            clean_name={'hiss':'Hiss + silent gaps','spectral':'Hiss reduction','voice':'Clear strong'}[settings.clean_mode]
+            self.status.setText(f'{clean_name} {settings.clean_amount*100:g}%  ·  '+self.status.message)
+            for note in metrics.get('notes',[]):
+                if 'no reliable quiet gap' in note or 'silence gate bypassed' in note:self.status.set_problem(note)
         if metrics.get('export_blocked'):
             self.status.set_problem(metrics['export_blocked'],'error')
         elif metrics['protection_gain_db']:
             self.status.set_problem(f'Level reduced by {-metrics["protection_gain_db"]:.1f} dB to prevent clipping.')
+        if self.requested_audition=='processed':self.start_audition('processed')
 
     def preview(self):
         if self.play_mode:
             self.toggle_play()
             return
         if not self.audio or self.busy:
-            return
-        if self.play_original_check.isChecked():
-            self.start_selected()
             return
         s = self.current_settings()
         if self.result is not None and s == self.result_settings:
@@ -938,11 +1165,16 @@ class Studio(QMainWindow):
 
         self.job(lambda cancel, progress: render(audio, s, cancel, progress,allow_clipping_preview=True,cache=self.render_cache), done)
 
-    def generate(self):
+    def generate(self,replace_existing=False):
         if not self.audio or self.busy:
             return
+        # An older in-place refresher installs this class without invoking its
+        # constructor. Bootstrap the transaction handler before the first save.
+        if not hasattr(self,'history'):self.ensure_history()
+        self.history.flush()
         try:
             name = output_stem(self.output_name.text())
+            if not replace_existing:generation_stem(name)
         except ValueError as error:
             self.show_error(str(error))
             return
@@ -950,23 +1182,29 @@ class Studio(QMainWindow):
         cached = self.result if s == self.result_settings else None
 
         def work(cancel, progress):
+            from studio_history import export_with_undo
             result = cached if cached is not None else render(audio, s, cancel, progress,cache=self.render_cache)
             progress('Saving WAV and processing recipe…')
-            destination = save_render(audio, s, result, target, name, cancel)
-            return result, destination
+            destination,change=export_with_undo(audio,s,result,target,name,self.state_dir/'undo-files',cancel,
+                                               replace_existing=replace_existing,versions=self.history.versions)
+            return result, destination,change
 
         def done(value):
-            result, destination = value
+            result, destination,change = value
             self.accept_result(result, s)
             self.target.refresh()
+            if not replace_existing and generation_stem(name)!=name:self.output_name.setText(destination.stem)
             for i in range(self.target.list.count()):
                 item = self.target.list.item(i)
                 if item.data(Qt.ItemDataRole.UserRole) == str(destination):
                     self.target.list.setCurrentItem(item)
                     self.target.list.scrollToItem(item)
                     break
-            self.status.setText(f'Saved {destination.name} · Double-click it in Your mixes to remix.')
+            action='Replaced' if replace_existing else 'Saved'
+            self.status.setText(f'{action} {destination.name} · Ctrl+Z to undo.')
             self.save_preferences()
+            self.history.file_done(change,('replacement of ' if replace_existing else 'generation of ')+destination.name)
+            self.update_replace()
 
         self.job(work, done,stop_playback=False)
 
@@ -997,28 +1235,47 @@ class Studio(QMainWindow):
     def dropEvent(self, event):
         self.load(Path(event.mimeData().urls()[0].toLocalFile()))
 
-    def refresh_app(self):
-        if self.restart_session is not None:
-            return
+    def refresh_snapshot(self):
         session = {'source':str(self.source.folder),'target':str(self.target.folder),
                    'audio':str(self.audio.path) if self.audio else None,
                    'settings':asdict(self.current_settings()) if self.audio else None,
                    'output_name':self.output_name.text(),'loop':self.loop.isChecked(),
-                   'play_original':self.play_original_check.isChecked(),
+                   'play_original':self.play_mode=='original',
                    'folders_visible':self.source.isVisible(),
+                   'folder_orders':self.source.read_orders(),
                    'size':[self.width(),self.height()],'maximized':self.isMaximized()}
         session.update(self.creative.session_fields())
+        return session
+
+    def refresh_app(self):
+        if self.refresh_pending:return
+        self.refresh_pending=True
+        self.cancel_live()
+        self.centralWidget().setEnabled(False)
+        self.status.setText('Refreshing in place… waiting for current work.')
+        # Allow exports/file loads to finish. Cancel only disposable previews.
+        self.refresh_timer.start()
+
+    def finish_refresh(self):
+        if self.closing:
+            self.refresh_timer.stop();return
+        if self.busy or self.live_worker or self.pool.activeThreadCount():return
+        self.refresh_timer.stop()
+        self.live_timer.stop()
+        session=self.refresh_snapshot()
         path = self.state_dir/'refresh-session.json'
         try:
             atomic_json(path,session)
-        except OSError as error:
-            self.show_error('Could not prepare app refresh: '+str(error))
-            return
-        self.restart_session = path
-        self.refresh_app_button.setEnabled(False)
-        self.status.setText('Refreshing app…')
-        self.stop()
-        self.close()  # Existing close path cancels and waits for pending DSP/save work.
+            self.refresh_session_path=path
+            from hot_reload import apply_refresh
+            apply_refresh(self,session)
+            # Rebind this timer too, so subsequent refreshes use the newest code.
+            self.refresh_timer.timeout.disconnect();self.refresh_timer.timeout.connect(self.finish_refresh)
+        except Exception as error:
+            logging.exception('In-place refresh failed')
+            self.refresh_pending=False
+            self.centralWidget().setEnabled(True);self.update_enabled()
+            self.show_error('Refresh failed; your current window and edit were kept. '+str(error))
 
     def restore_edit(self, session):
         settings = Settings(**session['settings'])
@@ -1027,7 +1284,7 @@ class Studio(QMainWindow):
             for key,control in self.controls.items():
                 value = getattr(settings,key)
                 if key=='end' and value is None:value=self.audio.duration
-                if key in ('speed','reverb','room','polish','compression'):
+                if key in ('speed','reverb','room','polish','compression','beautify'):
                     value *= 100
                 control.set_value(value)
             for widgets,values in ((self.eq_spins,settings.eq),(self.eq_freqs,settings.eq_frequencies),(self.eq_widths,settings.eq_q)):
@@ -1035,13 +1292,15 @@ class Studio(QMainWindow):
                     widget.setValue(value)
             self.pitch_spin.setValue(settings.pitch)
             self.clean_button.setChecked(settings.clean);self.clean_spin.setValue(round(settings.clean_amount*100))
+            self.clean_gate_spin.setValue(settings.clean_gate_db)
+            self.clean_profile=tuple(settings.clean_profile) if settings.clean_profile is not None else None
+            self.clean_mode.setCurrentIndex(self.clean_mode.findData(settings.clean_mode))
             self.reverse.setChecked(settings.reverse)
             self.formants.setChecked(settings.formants)
             self.protect.setChecked(settings.protect)
             self.normalize.setChecked(settings.normalize)
             self.normalize_target.setValue(settings.normalize_db)
             self.loop.setChecked(session['loop'])
-            self.play_original_check.setChecked(session.get('play_original',False))
             self.output_name.setText(session['output_name'])
             self.creative.restore(settings)
             self.creative.restore_session(session)
@@ -1050,6 +1309,10 @@ class Studio(QMainWindow):
         self.edited()
 
     def closeEvent(self, event):
+        if hasattr(self,'replace_timer'):self.replace_timer.stop()
+        if hasattr(self,'history'):self.history.timer.stop()
+        self.refresh_timer.stop()
+        self.refresh_pending=False
         self.live_timer.stop()
         if self.busy or self.live_worker:
             self.closing = True

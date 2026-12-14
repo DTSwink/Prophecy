@@ -80,8 +80,10 @@ QFrame#surface QPushButton#preview {{ background:{SILVER}; color:#252a31; border
 QFrame#surface QPushButton#preview:hover {{ background:#ffffff; }}
 QFrame#surface QPushButton#original {{ background:#514165; border-color:#8b75a5; color:#f0e8fa; }}
 QFrame#surface QPushButton#original:checked {{ background:#9172b3; border-color:#c5acd9; color:white; }}
-QFrame#surface QPushButton#clean {{ background:#363c45; border-color:#87919e; color:#f0f3f7; }}
-QFrame#surface QPushButton#clean:checked {{ background:{SILVER}; border-color:white; color:#242930; }}
+QFrame#surface QPushButton#clean {{ background:{BUTTON}; color:#f0f3f7; border-top:1px solid #9199a5; border-left:1px solid #7a838f; border-bottom:2px solid #202328; border-right:1px solid #202328; padding:4px 7px 6px 7px; }}
+QFrame#surface QPushButton#clean:hover {{ background:#545c67; }}
+QFrame#surface QPushButton#clean:checked, QFrame#surface QPushButton#clean:pressed {{ background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1c2528,stop:1 #354245); color:#d5f1e7; border-top:2px solid #11191c; border-left:2px solid #172024; border-bottom:1px solid #899791; border-right:1px solid #687b74; padding:6px 6px 4px 8px; }}
+QFrame#surface QPushButton#clean:checked:hover {{ background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #222d30,stop:1 #3b4a4d); }}
 QPushButton#resetAll {{ background:#963e51; border-color:#a65162; color:#fff5f7; }}
 QPushButton#resetAll:hover {{ background:#b44a60; }}
 QPushButton#knobReset, QFrame#surface QPushButton#knobReset {{ padding:0; min-width:18px; max-width:18px; min-height:18px; max-height:18px; border:0; background:transparent; color:#b0b8c4; font-size:14px; }}

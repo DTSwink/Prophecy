@@ -1,0 +1,63 @@
+--- hit at tick 114: hand_l -> neck_02 (hookL) diff [-79.153, 116.165, 26.158]
+   -2  dev   0.0   0.0   0.0   0.1   0.0   0.0  phys pelvis moved   0.1  vis pelvis moved   0.1  spine_05 w  0.62
+    1  dev   0.2   0.2   1.6  14.4   0.7   0.5  phys pelvis moved   0.3  vis pelvis moved   0.2  spine_05 w  9.33
+    4  dev   0.9   1.0  10.0  38.7   9.3  11.9  phys pelvis moved   1.0  vis pelvis moved   1.0  spine_05 w 27.16
+    7  dev   1.8   1.6   8.8  29.1   8.6  13.2  phys pelvis moved   2.5  vis pelvis moved   3.9  spine_05 w 11.48
+   10  dev   1.8   2.3   4.6   9.1   8.0  10.5  phys pelvis moved   7.0  vis pelvis moved   8.1  spine_05 w  3.74
+   13  dev   0.2   0.6   2.0   6.1   5.4   5.1  phys pelvis moved  12.8  vis pelvis moved  12.9  spine_05 w  4.53
+   16  dev   0.5   0.3   1.1   4.0   2.7   3.6  phys pelvis moved  17.5  vis pelvis moved  17.3  spine_05 w  6.42
+   19  dev   0.5   0.1   0.9   3.9   3.4   3.3  phys pelvis moved  21.4  vis pelvis moved  21.1  spine_05 w  7.05
+   22  dev   0.4   0.2   0.4   3.9   1.3   1.2  phys pelvis moved  23.8  vis pelvis moved  23.6  spine_05 w  6.83
+   25  dev   0.4   0.1   0.3   3.5   2.1   1.5  phys pelvis moved  24.9  vis pelvis moved  24.6  spine_05 w  6.52
+   28  dev   0.3   0.2   0.2   2.7   1.1   3.3  phys pelvis moved  25.1  vis pelvis moved  25.0  spine_05 w  5.74
+   31  dev   0.3   0.2   0.3   2.1   1.8   4.2  phys pelvis moved  25.3  vis pelvis moved  25.2  spine_05 w  4.55
+   34  dev   0.3   0.2   0.3   1.8   0.6   4.5  phys pelvis moved  25.4  vis pelvis moved  25.3  spine_05 w  3.65
+   37  dev   0.3   0.1   0.3   1.3   1.2   3.0  phys pelvis moved  25.2  vis pelvis moved  25.1  spine_05 w  2.59
+   40  dev   0.3   0.1   0.1   1.1   1.5   2.4  phys pelvis moved  24.8  vis pelvis moved  24.7  spine_05 w  1.98
+   43  dev   0.3   0.1   0.1   1.0   1.8   2.6  phys pelvis moved  24.2  vis pelvis moved  24.1  spine_05 w  1.66
+   46  dev   0.3   0.2   0.2   0.7   2.4   2.5  phys pelvis moved  23.5  vis pelvis moved  23.4  spine_05 w  1.35
+   49  dev   0.3   0.2   0.2   0.7   2.5   2.4  phys pelvis moved  22.7  vis pelvis moved  22.7  spine_05 w  1.02
+   52  dev   0.3   0.1   0.2   0.7   2.0   2.4  phys pelvis moved  22.3  vis pelvis moved  22.3  spine_05 w  0.76
+   55  dev   0.3   0.1   0.2   0.6   1.5   2.4  phys pelvis moved  22.2  vis pelvis moved  22.2  spine_05 w  0.61
+   58  dev   0.3   0.1   0.1   0.6   1.1   2.6  phys pelvis moved  22.4  vis pelvis moved  22.4  spine_05 w  0.47
+--- hit at tick 198: hand_l -> neck_02 (hookL) diff [-262.924, -111.962, 141.443]
+   -2  dev   0.1   0.1   0.1   0.1   0.2   0.8  phys pelvis moved   0.1  vis pelvis moved   0.1  spine_05 w  0.07
+    1  dev   0.3   0.3   1.5  10.8   0.6   0.5  phys pelvis moved   0.1  vis pelvis moved   0.1  spine_05 w  7.25
+    4  dev   0.9   0.9   7.3  28.5   3.0   6.9  phys pelvis moved   0.4  vis pelvis moved   0.6  spine_05 w 20.10
+    7  dev   1.2   1.7   3.0  16.6   9.6   9.5  phys pelvis moved   2.5  vis pelvis moved   3.7  spine_05 w  7.82
+   10  dev   1.1   2.3   2.0  10.0   8.6   4.5  phys pelvis moved   7.5  vis pelvis moved   8.4  spine_05 w  4.43
+   13  dev   0.3   0.4   1.5   5.9   1.1   3.7  phys pelvis moved  13.6  vis pelvis moved  13.6  spine_05 w  3.28
+   16  dev   0.3   0.4   0.8   3.0   2.7   3.1  phys pelvis moved  18.8  vis pelvis moved  18.6  spine_05 w  5.29
+   19  dev   0.3   0.3   1.0   4.4   3.3   4.8  phys pelvis moved  22.7  vis pelvis moved  22.6  spine_05 w  6.13
+   22  dev   0.2   0.1   0.3   3.5   1.2   5.9  phys pelvis moved  25.7  vis pelvis moved  25.6  spine_05 w  6.52
+   25  dev   0.3   0.1   0.3   2.6   1.0   7.5  phys pelvis moved  27.5  vis pelvis moved  27.3  spine_05 w  5.50
+   28  dev   0.3   0.2   0.5   1.7   0.9   8.1  phys pelvis moved  28.3  vis pelvis moved  28.1  spine_05 w  4.21
+   31  dev   0.3   0.1   0.3   1.4   1.0   6.2  phys pelvis moved  28.0  vis pelvis moved  27.8  spine_05 w  3.34
+   34  dev   0.3   0.2   0.2   1.3   0.7   5.3  phys pelvis moved  27.0  vis pelvis moved  26.9  spine_05 w  3.06
+   37  dev   0.3   0.3   0.4   0.6   1.5   5.0  phys pelvis moved  25.8  vis pelvis moved  25.8  spine_05 w  2.10
+   40  dev   0.3   0.2   0.4   0.6   1.5   5.0  phys pelvis moved  24.8  vis pelvis moved  24.8  spine_05 w  1.27
+   43  dev   0.3   0.2   0.3   0.4   0.6   5.0  phys pelvis moved  24.2  vis pelvis moved  24.2  spine_05 w  1.04
+   46  dev   0.3   0.2   0.3   0.2   0.6   4.7  phys pelvis moved  23.8  vis pelvis moved  23.9  spine_05 w  1.01
+   49  dev   0.2   0.2   0.3   0.3   0.5   4.6  phys pelvis moved  23.6  vis pelvis moved  23.6  spine_05 w  0.71
+   52  dev   0.2   0.3   0.7   0.4   0.6  22.4  phys pelvis moved  23.4  vis pelvis moved  23.4  spine_05 w  1.09
+   55  dev   0.4   0.4   0.4   0.5   0.9  27.5  phys pelvis moved  22.8  vis pelvis moved  22.5  spine_05 w  0.97
+   58  dev   0.4   0.7   1.2   1.4   1.1  23.9  phys pelvis moved  18.3  vis pelvis moved  17.9  spine_05 w  2.07
+=== per hit: victim body, peaks pelvis spine_03 spine_05 head hand_l hand_r (cm), head back under 5 cm (ticks)
+    114     hand_l -> neck_02       2.0   2.3  10.3  38.7  10.7  14.7  head<5cm at 16
+    198     hand_l -> neck_02       1.5   2.3   7.3  28.5  11.2  33.2  head<5cm at 14
+    248     hand_l -> hand_r        1.9   1.9  10.9  36.5  11.6  33.2  head<5cm at 82
+    309     hand_l -> hand_r        1.9   2.4  10.9  36.5  11.6   9.8  head<5cm at 21
+    378     hand_l -> neck_02       1.4   2.4   4.8  21.1   9.9  22.8  head<5cm at 72
+    428     hand_l -> hand_r        1.5   2.4   4.8  21.1  11.0  22.8  head<5cm at 22
+    498     hand_l -> neck_02       1.5   4.3  15.3  26.7  11.0  41.8  head<5cm at 75
+    542 lowerarm_l -> hand_r        1.2   4.3  15.3  26.7   8.2  41.8  head<5cm at 31
+    602     foot_l -> foot_r        1.2   1.9  10.6  28.0   7.6  25.1  head<5cm at 90
+    662     foot_l -> foot_r        0.9   1.9  10.6  28.0   7.5  31.5  head<5cm at 30
+    722     foot_l -> foot_r        1.1   1.6   9.6  25.0   9.0  31.5  head<5cm at 90
+    782     foot_l -> foot_r        1.1   1.6   9.6  25.4   9.0  21.1  head<5cm at 89
+    842     hand_l -> hand_r        0.6   1.4   9.6  26.3   5.8  30.4  head<5cm at 90
+    902     foot_l -> foot_r        0.6   1.5   9.6  26.3   6.4  30.4  head<5cm at 30
+    962     foot_l -> foot_r        0.7   1.5   9.0  24.6   6.4  23.4  head<5cm at 29
+   1022     foot_l -> foot_r        0.9   1.4   9.7  27.7   5.9  37.3  head<5cm at 90
+   1082     foot_l -> foot_r        0.8   1.4   9.7  27.7   6.4  37.3  head<5cm at 30
+   1142     foot_l -> foot_r        0.7   0.8   4.9  10.0   6.4  10.9  head<5cm at 25

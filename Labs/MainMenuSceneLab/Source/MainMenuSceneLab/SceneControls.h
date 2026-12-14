@@ -14,7 +14,11 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SUniformGridPanel.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Misc/App.h"
 
 struct FSceneControlsCallbacks
 {
@@ -27,6 +31,7 @@ struct FSceneControlsCallbacks
  TFunction<FText()> StatusText;
  TFunction<void()> ToggleBodyView;
  TFunction<bool()> BodyView;
+ TArray<FSlateBrush> Backdrops; // thumbnails of the painted backgrounds, in Background tab order
  int32 InitialTab=1;
 };
 
@@ -38,7 +43,7 @@ public:
   SLATE_ARGUMENT(FSceneControlsCallbacks, Callbacks)
  SLATE_END_ARGS()
 
- void SetActiveTab(int32 Index){ActiveTab=FMath::Clamp(Index,0,7);Invalidate(EInvalidateWidgetReason::Layout);}
+ void SetActiveTab(int32 Index){ActiveTab=FMath::Clamp(Index,0,9);Invalidate(EInvalidateWidgetReason::Layout);}
  int32 GetActiveTab() const{return ActiveTab;}
 
  void Construct(const FArguments& Args)
@@ -65,7 +70,7 @@ public:
    .SetPressed(FSlateRoundedBoxBrush(FLinearColor(.18f, .023f, .03f, 1.f), 4.f));
 
   auto Rows = SNew(SVerticalBox);
-  // Tabs: 0 Camera, 1 Lights, 2 Smoke, 3 Floor, 4 Body, 5 Menu, 6 Image, 7 Weather.
+  // Tabs: 0 Camera, 1 Lights, 2 Smoke, 3 Floor, 4 Body, 5 Menu, 6 Image, 7 Weather, 8 Perf, 9 Background.
   auto Camera = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==0?EVisibility::Visible:EVisibility::Collapsed;});
   auto Lights = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==1?EVisibility::Visible:EVisibility::Collapsed;});
   auto Smoke = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==2?EVisibility::Visible:EVisibility::Collapsed;});
@@ -77,7 +82,9 @@ public:
   auto Image = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==6?EVisibility::Visible:EVisibility::Collapsed;});
   auto Rain = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==7?EVisibility::Visible:EVisibility::Collapsed;});
   auto Air = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==7?EVisibility::Visible:EVisibility::Collapsed;});
-  for(const auto& Box:{Camera,Lights,Smoke,Ground,Water,Wet,BodyLook,Menu,Image,Rain,Air})Rows->AddSlot().AutoHeight()[Box];
+  auto PerfTab = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==8?EVisibility::Visible:EVisibility::Collapsed;});
+  auto Backdrop = SNew(SVerticalBox).Visibility_Lambda([this](){return ActiveTab==9?EVisibility::Visible:EVisibility::Collapsed;});
+  for(const auto& Box:{Camera,Lights,Smoke,Ground,Water,Wet,BodyLook,Menu,Image,Rain,Air,PerfTab,Backdrop})Rows->AddSlot().AutoHeight()[Box];
   auto AllRows=Rows;Rows=Ground;
   AddSection(Rows, TEXT("GROUND"), TEXT("Scale, shape and dark areas"));
   AddSlider(Rows, TEXT("ground_scale"), TEXT("Pattern size"), .4f, 3.f, 1.f, EValueFormat::Multiplier,
@@ -318,6 +325,39 @@ public:
    TEXT("How much the glow lights the floor smoke and haze."));
   AddSlider(Rows,TEXT("bed_glow"),TEXT("Even floor glow"),0.f,1.5f,.32f,EValueFormat::Number,
    TEXT("Light the red floor gives off everywhere, the same at the edges as at the hot spot. Lower it to let the floor fall off to black."));
+  AddSection(Rows,TEXT("UPPER-LEFT LIGHT"),TEXT("A beam in the haze from the top left"));
+  AddSlider(Rows,TEXT("side_light"),TEXT("Brightness"),0.f,12000.f,0.f,EValueFormat::Number,
+   TEXT("Power of the upper-left light. It lights only the haze, never the floor or the mannequin. Zero switches it off."));
+  AddSlider(Rows,TEXT("side_scatter"),TEXT("Beam in haze"),0.f,80.f,30.f,EValueFormat::Number,
+   TEXT("How strongly the haze shows the beam."));
+  AddSlider(Rows,TEXT("side_outer"),TEXT("Beam width"),1.f,60.f,5.f,EValueFormat::Degrees,
+   TEXT("Width of the beam."));
+  AddSlider(Rows,TEXT("side_inner"),TEXT("Beam edge"),0.f,40.f,0.f,EValueFormat::Degrees,
+   TEXT("Where the beam edge starts to fade. Lower is softer."));
+  AddSlider(Rows,TEXT("side_x"),TEXT("Lamp back / forward"),-1500.f,2500.f,209.f,EValueFormat::Centimetres,
+   TEXT("Lamp position along the view, from the mannequin."));
+  AddSlider(Rows,TEXT("side_y"),TEXT("Lamp left / right"),-3000.f,1000.f,-772.f,EValueFormat::Centimetres,
+   TEXT("Lamp position sideways; negative is to the left."));
+  AddSlider(Rows,TEXT("side_z"),TEXT("Lamp height"),0.f,2000.f,412.f,EValueFormat::Centimetres,
+   TEXT("Lamp height."));
+  AddSlider(Rows,TEXT("side_aim_y"),TEXT("Aim left / right"),-2000.f,2000.f,-302.f,EValueFormat::Centimetres,
+   TEXT("Where the beam points, sideways."));
+  AddSlider(Rows,TEXT("side_aim_x"),TEXT("Aim back / forward"),-1500.f,2500.f,209.f,EValueFormat::Centimetres,
+   TEXT("Where the beam points, along the view. The same as the lamp keeps the beam across the screen."));
+  AddSlider(Rows,TEXT("side_aim_z"),TEXT("Aim height"),-500.f,1500.f,220.f,EValueFormat::Centimetres,
+   TEXT("Where the beam points, in height."));
+  AddSlider(Rows,TEXT("side_g"),TEXT("Tint green"),.3f,1.f,.62f,EValueFormat::Number,
+   TEXT("Beam colour with blue; lower is warmer."));
+  AddSlider(Rows,TEXT("side_b"),TEXT("Tint blue"),.3f,1.f,.5f,EValueFormat::Number,
+   TEXT("Beam colour with green."));
+  AddSlider(Rows,TEXT("side_range"),TEXT("Reach"),100.f,5000.f,600.f,EValueFormat::Centimetres,
+   TEXT("How far the beam carries before it fades out. Shorter fades it sooner across the screen."));
+  AddSlider(Rows,TEXT("side_halo"),TEXT("Halo"),0.f,1.f,0.f,EValueFormat::Percent,
+   TEXT("A soft glow of lit haze around the beam: a second, wider and dimmer cone from the same lamp, as a share of the beam's brightness. Zero turns it off."));
+  AddSlider(Rows,TEXT("side_halo_width"),TEXT("Halo width"),2.f,60.f,18.f,EValueFormat::Degrees,
+   TEXT("How wide the halo spreads around the beam."));
+  AddSlider(Rows,TEXT("side_halo_reach"),TEXT("Halo reach"),.2f,3.f,1.2f,EValueFormat::Multiplier,
+   TEXT("How far the halo carries, relative to the beam's reach."));
   AddSection(Rows,TEXT("MANNEQUIN LIGHTS"),TEXT("Lights that only touch the mannequin"));
   AddSlider(Rows,TEXT("studio_gain"),TEXT("Body lights"),0.f,5.f,1.f,EValueFormat::Multiplier,
    TEXT("The soft lights that shape the mannequin."));
@@ -437,6 +477,50 @@ public:
    TEXT("Only pixels brighter than this are boosted into stars."));
   AddSlider(Rows,TEXT("lens_star_boost"),TEXT("Star boost"),0.f,100.f,15.f,EValueFormat::Number,
    TEXT("How much those brightest pixels are boosted before spreading."));
+  Rows=PerfTab;
+  AddSection(Rows,TEXT("OPTIMISATIONS"),TEXT("Nearly the same picture; the Optimised box ticks all"));
+  AddToggle(Rows,TEXT("opt_smoke_res"),TEXT("Floor smoke at 1/3 resolution"),
+   TEXT("The floor smoke is computed at a third of the resolution and smoothly upscaled. Biggest single saving."),TEXT("perf_optimised"));
+  AddToggle(Rows,TEXT("opt_smoke_steps"),TEXT("Fewer floor smoke samples"),
+   TEXT("The smoke volume uses 48 instead of 96 cells along the view, so each pixel takes half the steps."),TEXT("perf_optimised"));
+  AddToggle(Rows,TEXT("opt_fog_slices"),TEXT("Fog: 112 slices over 10 m"),
+   TEXT("The cone fog covers 10 m with 112 depth slices instead of 18 m with 192: the same spacing at the cone, 40% fewer cells."),TEXT("perf_optimised"));
+  AddToggle(Rows,TEXT("opt_render70"),TEXT("Render at 70% with a finer fog grid"),
+   TEXT("The scene renders at 70% and TSR upscales it; the fog grid goes from 3 to 2 pixels so the light shafts stay as sharp."),TEXT("perf_optimised"));
+  AddToggle(Rows,TEXT("opt_rig_shadows"),TEXT("Shadows on the key studio lights only"),
+   TEXT("Only the pearl rim and the silver edge lights cast shadows on the mannequin."),TEXT("perf_optimised"));
+  AddToggle(Rows,TEXT("opt_haze"),TEXT("Smaller haze sphere"),
+   TEXT("The drifting haze fills a sphere 60% the size; it only shows where the cone lights it."),TEXT("perf_optimised"));
+  AddToggle(Rows,TEXT("opt_tsr"),TEXT("TSR history at 100%"),
+   TEXT("TSR keeps its history at screen resolution instead of twice it."),TEXT("perf_optimised"));
+  AddToggle(Rows,TEXT("opt_occlusion"),TEXT("Occlusion queries off"),
+   TEXT("The renderer stops checking for hidden objects; nothing in this scene hides anything, and the checks made the CPU and GPU wait on each other."),TEXT("perf_optimised"));
+  AddSection(Rows,TEXT("TRADE-OFFS"),TEXT("Faster, but the picture changes"));
+  AddToggle(Rows,TEXT("trade_reflect_smoke"),TEXT("Floor smoke out of the reflection"),
+   TEXT("About 2.5 ms. The mist reflected under the shoes disappears."));
+  AddToggle(Rows,TEXT("trade_fog96"),TEXT("Coarser fog (96 slices)"),
+   TEXT("About 1 ms. The gaps between light shafts soften slightly."));
+  AddToggle(Rows,TEXT("trade_ssr"),TEXT("Screen-space reflections"),
+   TEXT("About 4 ms. Replaces the planar reflection; the reflected legs become grainier and dimmer. Uses a copy of the water material."));
+  AddSection(Rows,TEXT("SCALABILITY"),TEXT("Unreal presets per group; Epic at launch"));
+  AddSlider(Rows,TEXT("scal_effects"),TEXT("Effects"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("Epic uses 64-bit scene colour; High and below 32-bit (less bandwidth, possible banding in smoke and fog). Also particle detail."));
+  AddSlider(Rows,TEXT("scal_postprocess"),TEXT("Post-process"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("Ambient occlusion quality and lens-star bloom resolution (Low 25%, Medium 35%, High and Epic 50%, Cinematic 100%)."));
+  AddSlider(Rows,TEXT("scal_aa"),TEXT("Anti-aliasing"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("TSR history and update quality. TSR history at 100% is also the TSR optimisation above."));
+  AddSlider(Rows,TEXT("scal_shadow"),TEXT("Shadows"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("Shadow filtering and detail. The shadow map size and fog grid are fixed by this lab, so this group changes little here."));
+  AddSlider(Rows,TEXT("scal_reflection"),TEXT("Reflections"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("Screen-space reflection quality (used only with the screen-space reflection trade-off)."));
+  AddSlider(Rows,TEXT("scal_shading"),TEXT("Shading"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("Material shading detail."));
+  AddSlider(Rows,TEXT("scal_texture"),TEXT("Textures"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("Texture resolution and filtering."));
+  AddSlider(Rows,TEXT("scal_viewdistance"),TEXT("View distance"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("How far objects are drawn; the scene is small, so little effect."));
+  AddSlider(Rows,TEXT("scal_gi"),TEXT("Global illumination"),0.f,4.f,3.f,EValueFormat::Level,
+   TEXT("Lumen and light propagation; this lab does not use Lumen."));
   Rows=Menu;
   Rows->AddSlot().AutoHeight().Padding(0,3,0,6)
   [SNew(SCheckBox).IsChecked_Lambda([this](){return Read(TEXT("menu_enabled"),1)>.5f?ECheckBoxState::Checked:ECheckBoxState::Unchecked;})
@@ -479,6 +563,48 @@ public:
   AddMenuNumber(Rows,TEXT("title_y"),TEXT("Title up / down"),0,600,4,TEXT("Top edge of the title in reference pixels."));
   AddMenuNumber(Rows,TEXT("title_width"),TEXT("Title width"),100,1280,551,TEXT("Width of the title in reference pixels."));
   AddMenuNumber(Rows,TEXT("build_tag"),TEXT("Build tag"),0,1,0,TEXT("Shows the small C17 tag in the bottom right corner."));
+  AddMenuNumber(Rows,TEXT("menu_select_glow"),TEXT("Selected glow"),0,3,1,TEXT("Orange glow around the letters of the selected item."));
+  AddMenuNumber(Rows,TEXT("menu_select_bold"),TEXT("Selected weight"),0,3,0,TEXT("Thickens the letters of the selected item. Zero keeps the font's own thin strokes."));
+  Rows=Backdrop;
+  AddSection(Rows,TEXT("BACKGROUND"),TEXT("Your painted backdrops: click one"));
+  {
+   TSharedRef<SUniformGridPanel> Grid=SNew(SUniformGridPanel).SlotPadding(FMargin(3.f));
+   for(int32 I=0;I<Callbacks.Backdrops.Num();++I)
+    Grid->AddSlot(I%2,I/2)
+    [SNew(SBorder).BorderImage(&ThumbFrame).Padding(2.f)
+     .BorderBackgroundColor_Lambda([this,I](){return FMath::RoundToInt(Read(TEXT("amphi_image"),1))==I+1?FLinearColor(.95f,.62f,.3f,1):FLinearColor(.12f,.12f,.14f,1);})
+     [SNew(SButton).ButtonStyle(FCoreStyle::Get(),"NoBorder").ContentPadding(0.f).IsFocusable(false)
+      .ToolTipText(FText::FromString(FString::Printf(TEXT("Background %d"),I+1)))
+      .OnClicked_Lambda([this,I](){if(Callbacks.Set){Callbacks.Set(TEXT("amphi_image"),float(I+1));if(Read(TEXT("amphi_bright"),0)<=0)Callbacks.Set(TEXT("amphi_bright"),1.f);}RestoreViewportFocus();return FReply::Handled();})
+      [SNew(SOverlay)
+       + SOverlay::Slot()[SNew(SBox).HeightOverride(72.f)[SNew(SImage).Image(&Callbacks.Backdrops[I])]]
+       + SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(5.f,3.f)
+       [SNew(STextBlock).Text(FText::AsNumber(I+1)).Font(FCoreStyle::GetDefaultFontStyle("Bold",10)).ColorAndOpacity(Ivory).ShadowOffset(FVector2D(1,1))]]]];
+   Rows->AddSlot().AutoHeight().Padding(0.f,0.f,4.f,6.f)[Grid];
+  }
+  AddSlider(Rows,TEXT("amphi_bright"),TEXT("Brightness"),0.f,4.f,0.f,EValueFormat::Number,
+   TEXT("Brightness of the background. Zero hides it."));
+  AddSlider(Rows,TEXT("amphi_distance"),TEXT("Distance"),1000.f,15000.f,4500.f,EValueFormat::Centimetres,
+   TEXT("How far from the camera the background stands. It always fills the frame the same way; nearer than the background lights, it hides them."));
+  AddSlider(Rows,TEXT("amphi_scale"),TEXT("Size"),.5f,2.f,1.f,EValueFormat::Multiplier,
+   TEXT("1x fills the frame exactly as painted."));
+  AddSlider(Rows,TEXT("amphi_shift_x"),TEXT("Left / right"),-.5f,.5f,0.f,EValueFormat::Percent,
+   TEXT("Slides the background sideways, as a share of its width."));
+  AddSlider(Rows,TEXT("amphi_shift_y"),TEXT("Up / down"),-.5f,.5f,0.f,EValueFormat::Percent,
+   TEXT("Slides the background up or down, as a share of its height."));
+  AddToggle(Rows,TEXT("amphi_reflect"),TEXT("Mirrored in the floor"),
+   TEXT("Shows the background in the floor's reflection. On, the far floor under the horizon carries on the auditorium's dark glow; off, that strip goes black."),NAME_None,1.f);
+  AddSection(Rows,TEXT("COLOUR"),TEXT("Grading of the background only"));
+  AddSlider(Rows,TEXT("amphi_saturation"),TEXT("Saturation"),0.f,3.f,1.f,EValueFormat::Multiplier,
+   TEXT("Colour strength of the background. Zero is black and white."));
+  AddSlider(Rows,TEXT("amphi_contrast"),TEXT("Contrast"),.5f,2.5f,1.f,EValueFormat::Multiplier,
+   TEXT("Spreads the background's darks and lights apart (above 1) or together (below 1), around its dark mid-tones."));
+  AddSlider(Rows,TEXT("amphi_lift"),TEXT("Shadows"),-1.f,1.f,0.f,EValueFormat::Number,
+   TEXT("Lifts the background's blacks toward grey (positive) or crushes them (negative)."));
+  AddSlider(Rows,TEXT("amphi_warmth"),TEXT("Warmth"),-1.f,1.f,0.f,EValueFormat::Number,
+   TEXT("Warmer (positive, toward orange) or cooler (negative, toward blue)."));
+  AddSlider(Rows,TEXT("amphi_tint"),TEXT("Tint"),-1.f,1.f,0.f,EValueFormat::Number,
+   TEXT("Toward green (positive) or magenta (negative)."));
   Rows=AllRows;
 
   SetVisibility(EVisibility::SelfHitTestInvisible);
@@ -527,15 +653,46 @@ public:
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Camera"),0)]
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Lights"),1)]
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Smoke"),2)]
-      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Floor"),3)]
      ]
      + SVerticalBox::Slot().AutoHeight().Padding(0.f, -8.f, 0.f, 10.f)
      [
       SNew(SHorizontalBox)
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Floor"),3)]
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Body"),4)]
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Menu"),5)]
+     ]
+     + SVerticalBox::Slot().AutoHeight().Padding(0.f, -8.f, 0.f, 10.f)
+     [
+      SNew(SHorizontalBox)
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Image"),6)]
       + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Weather"),7)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Perf"),8)]
+     ]
+     + SVerticalBox::Slot().AutoHeight().Padding(0.f, -8.f, 0.f, 10.f)
+     [
+      SNew(SHorizontalBox)
+      + SHorizontalBox::Slot().FillWidth(1.f)[Tab(TEXT("Background"),9)]
+      + SHorizontalBox::Slot().FillWidth(1.f)[SNullWidget::NullWidget]
+      + SHorizontalBox::Slot().FillWidth(1.f)[SNullWidget::NullWidget]
+     ]
+     // Optimised rendering switch and a live frame-rate readout, visible on every tab.
+     + SVerticalBox::Slot().AutoHeight().Padding(0.f, -4.f, 0.f, 8.f)
+     [
+      SNew(SHorizontalBox)
+      + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+      [SNew(SCheckBox).IsFocusable(false)
+       .IsChecked_Lambda([this](){return Read(TEXT("perf_optimised"),0)>.5f?ECheckBoxState::Checked:ECheckBoxState::Unchecked;})
+       .OnCheckStateChanged_Lambda([this](ECheckBoxState State){if(Callbacks.Set){const float V=State==ECheckBoxState::Checked?1.f:0.f;
+        for(const TCHAR* K:{TEXT("opt_smoke_res"),TEXT("opt_smoke_steps"),TEXT("opt_fog_slices"),TEXT("opt_render70"),TEXT("opt_rig_shadows"),TEXT("opt_haze"),TEXT("opt_tsr"),TEXT("opt_occlusion")})Callbacks.Set(K,V);Callbacks.Set(TEXT("perf_optimised"),V);}RestoreViewportFocus();})
+       .ToolTipText(FText::FromString(TEXT("Ticks or unticks every optimisation in the Perf tab: nearly the same picture at about 49 instead of 32 fps. Untick to compare with the original.")))
+       [SNew(STextBlock).Text(FText::FromString(TEXT("Optimised"))).Font(FCoreStyle::GetDefaultFontStyle("Regular",10)).ColorAndOpacity(Ivory)]]
+      + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+      [SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",10)).ColorAndOpacity(Ivory)
+       .Text_Lambda([this](){
+        // Exponentially smoothed so the readout is steady enough to read.
+        const double Delta=FMath::Clamp(FApp::GetDeltaTime(),1e-4,1.0);
+        SmoothedDelta=SmoothedDelta<=0?Delta:FMath::Lerp(SmoothedDelta,Delta,.05);
+        return FText::FromString(FString::Printf(TEXT("%.0f FPS  %.1f ms"),1.0/SmoothedDelta,SmoothedDelta*1000.0));})]
      ]
      + SVerticalBox::Slot().FillHeight(1.f)
      [
@@ -582,11 +739,13 @@ public:
  }
 
 private:
- enum class EValueFormat { Percent, RainPercent, Multiplier, Centimetres, Millimetres, Speed, Number, Number3, Degrees, Seconds };
+ enum class EValueFormat { Percent, RainPercent, Multiplier, Centimetres, Millimetres, Speed, Number, Number3, Degrees, Seconds, Level };
  int32 ActiveTab=1;
+ mutable double SmoothedDelta=0;
  FVector2D PanelPos{938.f,0.f};bool bDragging=false;TSharedPtr<SBorder> Header;
  FSceneControlsCallbacks Callbacks;
  FSlateRoundedBoxBrush PanelBrush{FLinearColor::Black, 9.f};
+ FSlateRoundedBoxBrush ThumbFrame{FLinearColor::White, 4.f};
  FSliderStyle SliderStyle;
  FButtonStyle ButtonStyle, SaveStyle;
  const FLinearColor Ivory{.9f, .865f, .8f, 1.f};
@@ -595,7 +754,7 @@ private:
  float Read(FName Key, float Default) const { return Callbacks.Get ? Callbacks.Get(Key, Default) : Default; }
  TSharedRef<SWidget> Tab(const TCHAR* Label,int32 Index)
  {
-  return SNew(SButton).ButtonStyle(&ButtonStyle).ContentPadding(FMargin(3.f,6.f)).IsFocusable(false).HAlign(HAlign_Center)
+  return SNew(SButton).ButtonStyle(&ButtonStyle).ContentPadding(FMargin(3.f,4.f)).IsFocusable(false).HAlign(HAlign_Center)
    .OnClicked_Lambda([this,Index](){SetActiveTab(Index);RestoreViewportFocus();return FReply::Handled();})
    [SNew(STextBlock).Text(FText::FromString(Label)).Font(FCoreStyle::GetDefaultFontStyle("Bold",9))
     .ColorAndOpacity_Lambda([this,Index](){return ActiveTab==Index?Ivory:Muted;})];
@@ -661,6 +820,16 @@ private:
     .ToolTipText(FText::FromString(Tooltip))]];
  }
 
+ // A checkbox row. Unset keys read DefaultKey's value (or Default), so opt_* toggles follow the Optimised box.
+ void AddToggle(TSharedRef<SVerticalBox> Rows, FName Key, const TCHAR* Label, const TCHAR* Tooltip, FName DefaultKey = NAME_None, float Default = 0.f)
+ {
+  Rows->AddSlot().AutoHeight().Padding(0.f, 1.f, 4.f, 3.f)
+  [SNew(SCheckBox).IsFocusable(false)
+   .IsChecked_Lambda([this, Key, DefaultKey, Default](){const float D=DefaultKey.IsNone()?Default:Read(DefaultKey,Default);return Read(Key,D)>.5f?ECheckBoxState::Checked:ECheckBoxState::Unchecked;})
+   .OnCheckStateChanged_Lambda([this, Key](ECheckBoxState State){if(Callbacks.Set)Callbacks.Set(Key,State==ECheckBoxState::Checked?1.f:0.f);RestoreViewportFocus();})
+   .ToolTipText(FText::FromString(Tooltip))
+   [SNew(STextBlock).Text(FText::FromString(Label)).Font(FCoreStyle::GetDefaultFontStyle("Regular",10)).ColorAndOpacity(Ivory).AutoWrapText(true)]];
+ }
  void AddSlider(TSharedRef<SVerticalBox> Rows, FName Key, const TCHAR* Label,
   float Min, float Max, float Default, EValueFormat Format, const TCHAR* Tooltip)
  {
@@ -678,6 +847,7 @@ private:
       const float V = Read(Key, Default);
       if (Format == EValueFormat::Number) return FText::FromString(FString::Printf(TEXT("%.2f"), V));
       if (Format == EValueFormat::Number3) return FText::FromString(FString::Printf(TEXT("%.3f"), V));
+      if (Format == EValueFormat::Level) { static const TCHAR* Names[]={TEXT("Low"),TEXT("Medium"),TEXT("High"),TEXT("Epic"),TEXT("Cinematic")}; return FText::FromString(Names[FMath::Clamp(FMath::RoundToInt(V),0,4)]); }
       if (Format == EValueFormat::Seconds) return FText::FromString(FString::Printf(TEXT("%.2f s"), V));
       if (Format == EValueFormat::Degrees) return FText::FromString(FString::Printf(TEXT("%.1f deg"), V));
       if (Format == EValueFormat::Speed) return FText::FromString(FString::Printf(TEXT("%.1f cm/s"), V));

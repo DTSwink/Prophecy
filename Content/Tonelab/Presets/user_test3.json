@@ -1,0 +1,320 @@
+{
+	"app": "Tonelab",
+	"version": 1,
+	"profiles": [
+		{
+			"name": "test3",
+			"params":
+			{
+				"contrast": 1,
+				"exposure": 0,
+				"greyMatch": 1,
+				"hl":
+				{
+					"amount": 0,
+					"ev": 0,
+					"hue": 0
+				},
+				"mt":
+				{
+					"amount": 0,
+					"ev": 0,
+					"hue": 0
+				},
+				"op": "lottes",
+				"pp":
+				{
+					"on": 1,
+					"amount": 1,
+					"depth":
+					{
+						"on": 0,
+						"source": 0,
+						"near": 0,
+						"far": 1,
+						"curve": 1,
+						"snap": 0.59999999999999998,
+						"invert": 0
+					},
+					"brush":
+					{
+						"on": 1,
+						"radius": 16,
+						"strength": 1,
+						"farSize": 1,
+						"variant": 1,
+						"sharp": 26,
+						"flat": 0,
+						"res": 1,
+						"stretch": 2.4000000953674316,
+						"flow": 3,
+						"overlap": 0.57999998331069946,
+						"dWhat": 3,
+						"dMax": 1000,
+						"dStart": 0,
+						"dEnd": 0.16099999845027924,
+						"dCurve": 2,
+						"dDir": 0,
+						"depthBlend":
+						{
+							"on": 1,
+							"to": 300,
+							"from": 0,
+							"curve": 4,
+							"near":
+							{
+								"radius": 7,
+								"strength": 0.5,
+								"variant": 1,
+								"sharp": 26,
+								"flat": 0,
+								"stretch": 2.4000000953674316,
+								"flow": 2.9000000953674316,
+								"overlap": 0.14999999105930328
+							},
+							"far":
+							{
+								"radius": 16,
+								"strength": 0.5,
+								"variant": 1,
+								"sharp": 26,
+								"flat": 0,
+								"stretch": 2.4000000953674316,
+								"flow": 3,
+								"overlap": 0.05000000074505806
+							}
+						}
+					},
+					"wobble":
+					{
+						"on": 0,
+						"amount": 1.5,
+						"scale": 24,
+						"source": 0,
+						"detail": 2,
+						"seed": 7
+					},
+					"focus":
+					{
+						"on": 0,
+						"amount": 0.5,
+						"dist": 0.10000000000000001,
+						"range": 0.25,
+						"nearBlur": 0
+					},
+					"bands":
+					{
+						"on": 0,
+						"count": 6,
+						"strength": 1,
+						"soft": 0.34999999999999998,
+						"mode": 0
+					},
+					"gmap":
+					{
+						"on": 0,
+						"strength": 0.59999999999999998,
+						"shadow": "#1d2440",
+						"mid": "#a3685a",
+						"high": "#f5e6c8",
+						"blend": 0,
+						"midpoint": 0.5
+					},
+					"glow":
+					{
+						"on": 0,
+						"intensity": 0.40000000596046448,
+						"spread": 4,
+						"threshold": 0.69999998807907104,
+						"tint": "#ffd8a8",
+						"knee": 0.20000000000000001,
+						"blend": 0
+					},
+					"edges":
+					{
+						"on": 0,
+						"mode": 0,
+						"strength": 0.5,
+						"width": 1.2,
+						"detail": 0.59999999999999998,
+						"farFade": 0,
+						"outline": 0,
+						"ink": "#1b1512",
+						"darkness": 60,
+						"ratio": 1.6000000000000001
+					},
+					"atmo":
+					{
+						"on": 0,
+						"amount": 0.5,
+						"color": "#a9b8de",
+						"start": 0.45000000000000001,
+						"scatter": 0.69999999999999996,
+						"desat": 0.5,
+						"falloff": 1,
+						"warm": 0,
+						"nearColor": "#ffc98f"
+					},
+					"sky":
+					{
+						"on": 0,
+						"amount": 0.80000000000000004,
+						"top": "#4a3a9a",
+						"horizon": "#ffb27a",
+						"height": 0.45000000000000001,
+						"detail": 0.69999999999999996,
+						"threshold": 0.92000000000000004
+					},
+					"rays":
+					{
+						"on": 0,
+						"amount": 0.59999999999999998,
+						"x": 0.62,
+						"y": 1.05,
+						"length": 0.55000000000000004,
+						"threshold": 0.55000000000000004,
+						"color": "#ffe7bd"
+					},
+					"rim":
+					{
+						"on": 0,
+						"amount": 0.80000000000000004,
+						"width": 8,
+						"color": "#ffe3b3",
+						"bgLight": 0.69999999999999996,
+						"gap": 0.29999999999999999
+					},
+					"paper":
+					{
+						"on": 0,
+						"type": 0,
+						"strength": 0.34999999999999998,
+						"relief": 0.14999999999999999,
+						"scale": 1.5,
+						"tint": "#ffffff",
+						"light": 135
+					},
+					"vignette":
+					{
+						"on": 1,
+						"amount": 0.079999998211860657,
+						"color": "#1a1009",
+						"size": 0.55000000000000004,
+						"feather": 0.5,
+						"round": 0.5,
+						"mode": 0
+					}
+				},
+				"ranges":
+				{
+					"highlightsMax": 1,
+					"highlightsMin": 0.5,
+					"shadowsMax": 0.089999999999999997
+				},
+				"saturation": 1,
+				"sh":
+				{
+					"amount": 0,
+					"ev": 0,
+					"hue": 0
+				},
+				"temperature": 6650,
+				"tint": 0,
+				"tm":
+				{
+					"aces_hill":
+					{
+						"bias": 1
+					},
+					"aces_narkowicz":
+					{
+						"bias": 1,
+						"mode": 0
+					},
+					"agx":
+					{
+						"offset": 0,
+						"power": 1,
+						"sat": 1,
+						"slopeB": 1,
+						"slopeG": 1,
+						"slopeR": 1
+					},
+					"hable":
+					{
+						"A": 0.14999999999999999,
+						"B": 0.5,
+						"C": 0.10000000000000001,
+						"D": 0.20000000000000001,
+						"E": 0.02,
+						"F": 0.29999999999999999,
+						"bias": 2,
+						"mode": 0,
+						"white": 11.199999999999999
+					},
+					"hable_pw":
+					{
+						"bias": 2,
+						"gamma": 1,
+						"mode": 0,
+						"shoulderAngle": 0.29999999999999999,
+						"shoulderLength": 2.5,
+						"shoulderStrength": 0.59999999999999998,
+						"toeLength": 0.5,
+						"toeStrength": 0.5
+					},
+					"hejl":
+					{
+					},
+					"linear":
+					{
+					},
+					"lottes":
+					{
+						"contrast": 1.6000000000000001,
+						"hdrMax": 8,
+						"midIn": 0.17999999999999999,
+						"midOut": 0.26700000000000002,
+						"mode": 0,
+						"shoulder": 0.97699999999999998
+					},
+					"pbr_neutral":
+					{
+						"desat": 0.14999999999999999,
+						"start": 0.76000000000000001
+					},
+					"reinhard":
+					{
+						"mode": 0,
+						"white": 100
+					},
+					"uchimura":
+					{
+						"P": 1,
+						"a": 1,
+						"b": 0,
+						"c": 1.3300000000000001,
+						"l": 0.40000000000000002,
+						"m": 0.22,
+						"mode": 0
+					},
+					"ue_filmic":
+					{
+						"blackClip": 0,
+						"shoulder": 0.26000000000000001,
+						"slope": 0.88,
+						"toe": 0.55000000000000004,
+						"whiteClip": 0.040000000000000001
+					},
+					"unity_neutral":
+					{
+					}
+				},
+				"vibrance": 0,
+				"gradeOn": 1,
+				"exposureOn": 1,
+				"gradeAmount": 1
+			}
+		}
+	]
+}

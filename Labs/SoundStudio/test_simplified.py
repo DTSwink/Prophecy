@@ -56,7 +56,7 @@ def test_reset_all_clears_hidden_effects_sequence_and_transport_options(studio,c
     w.controls['gain_db'].set_value(6);w.controls['fade_in_ms'].set_value(30);w.controls['denoise'].set_value(2)
     w.controls['compression'].set_value(50);w.eq_spins[2].setValue(-10);w.reverse.setChecked(True)
     w.formants.setChecked(True);w.protect.setChecked(True);w.normalize.setChecked(True);w.normalize_target.setValue(-7)
-    w.loop.setChecked(False);w.play_original_check.setChecked(True);w.output_name.setText('changed')
+    w.loop.setChecked(False);w.output_name.setText('changed')
     w.wave_trim(.6,.2);settle();w.reset_button.click();settle()
     expected=Settings(end=clip.duration,sample_rate=48000,subtype='PCM_16',channels='Mono',auto_protect=True,
                       eq_frequencies=(80,250,1000,4000,10800))
@@ -65,8 +65,8 @@ def test_reset_all_clears_hidden_effects_sequence_and_transport_options(studio,c
     assert c.crossfade.value()==80 and c.curve.currentIndex()==0 and c.seed==1
     assert not c.grain_panel.isVisible() and not c.sequence_panel.isVisible()
     assert not c.crossfade_button.isChecked() and not c.granular_button.isChecked() and w.wave.view_mode=='eq'
-    assert w.loop.isChecked() and not w.play_original_check.isChecked()
-    assert w.output_name.text()==clip.path.stem+'_mix'
+    assert w.loop.isChecked() and not w.play_original_button.isCheckable()
+    assert w.output_name.text()==clip.path.stem
 
 
 def test_clipped_edit_can_play_save_repeatedly_and_bypass(studio,clip):
@@ -87,9 +87,9 @@ def test_clipped_edit_can_play_save_repeatedly_and_bypass(studio,clip):
     assert len(outputs)==2 and file_hash(outputs[0])!=file_hash(outputs[1])
     assert all(sf.info(path).samplerate==48000 and sf.info(path).channels==1 and sf.info(path).subtype=='PCM_16' for path in outputs)
     assert not w.status.problem and w.player.stream is stream
-    w.play_original_check.click();QTest.qWait(150)
+    w.play_original_button.click();QTest.qWait(150)
     assert w.play_mode=='original' and w.player.stream is stream
-    w.play_original_check.click();QTest.qWait(150)
+    w.play_button.click();QTest.qWait(150)
     assert w.play_mode=='processed' and w.current_settings().gain_db==0
     assert file_hash(clip.path)==clip.sha256
 
@@ -104,7 +104,7 @@ def test_header_buttons_messages_and_removed_ui(studio,monkeypatch):
     Studio.show_error(w,'Example error')
     assert w.status.text()=='Example error' and w.status.mapTo(w,QPoint(0,0)).y()<60
     w.status.setText('Playing');assert w.status.text()=='Example error'
-    assert w.play_original_check.objectName()=='original' and isinstance(w.play_original_check,QPushButton)
+    assert w.play_original_button.objectName()=='original' and isinstance(w.play_original_button,QPushButton)
     assert w.reset_button.objectName()=='resetAll'
     assert w.source.isAncestorOf(w.refresh_app_button)
     forbidden={'Guide','Folders','LIVE PREVIEW','Grain controls','Multiple takes'}

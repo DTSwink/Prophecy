@@ -1,5 +1,7 @@
 # Prophecy â€” current handoff
 
+**December 12 — Grass wind cutoff verified in `mybasic`.** `TreeWindGate_0` now exposes grass **120 m** and tree **15.5 m** sway distances. Runtime census confirmed four `wildgrass2`, four `wildgrass4` and one `SM_FlowerPlanter` component. Grass Rigid shadow caching defaults off. In `ship9` at `u81` (eight pairs per case), the grass cutoff saved **3.81 ms** calm and **6.73 ms** during gusts with trees held still. The full shipped wind state added **0.34 ms** calm and **0.42 ms** in gusts versus still foliage, within the measured spread. See [measurements and restore steps](Saved/ClaudeJobs/bakelab/runs/gi/wake_notes.txt) and `C:/Users/singerie/source/HOW_TO_TUNE.md` for the live console overrides. The grass-level walk showed no obvious pop on that path; individual distant blades could not be resolved at the cutoff.
+
 **November 20 — SHOWTIME menu scene relit in MainMenuSceneLab (scene only).**
 New look `Labs/MainMenuSceneLab/Resources/showtime.json`: overhead show light with
 volumetric cone and rays, red pool with rings, near-mirror liquid, floor smoke,
@@ -12,13 +14,177 @@ ring crests, churning lit floor smoke, drifting beam haze), and a **Show** tab
 of live sliders was added to the studio drawer. Second version (user's call):
 Codex's last floor and Niagara water exactly as in `scene.json` (values and
 material code), kept off the show light and old rig. A hidden ripple driver and
-bed caustics were tried, then removed on November 21 as fake.
+bed caustics were tried, then removed on November 21 as fake. November 21–22: profiled and optimised (Optimised checkbox, about 32 → 49 fps
+with no visible change; 60 fps options documented in the README).
 The painted first version is kept at `Saved/Showtime/showtime-v1-painted.json`.
 Then the title and menu: a Showtime menu style drawn in Slate (gold rules and
 shells, glowing stepped frame on the selected row) and the logo isolated from
 the target as a keyed image; the old panel menu stays at `menu_style` 0.
+November 22 (reference 25): an upper-left beam with a soft halo (real spotlights
+lighting only the haze), the user's six painted backgrounds in a new Background
+tab (fitted to the camera frame, with brightness), an orange glow on the
+selected label with thin strokes, and the C17 tag hidden. November 23
+(reference 27): backgrounds load from PNGs at runtime and were upside down
+until fixed; a background plate solved from the reference (scene lights kept
+out of it), the cone's shafts made settable and fitted, smoke and haze retuned.
 Keys, launch command and known gaps:
 [lab README](Labs/MainMenuSceneLab/README.md#showtime-look-november-20).
+
+**November 9 — runLR60 checkpoint tested in isolated production Jolt.**
+Training continued uninterrupted. Native60Hz physics/30Hz policy evidence and
+the checkpoint's required per-axis export bounds are in
+[RunLR60FineTune](Docs/RunLR60FineTune.md). No gameplay integration, frequency,
+assets, Blueprint, editor session or installed DLL changed. Actual Unreal-world
+validation remains separate from this native Jolt test.
+
+**November 9 — selective stepping performance rejected; continuation handed to Claude.**
+Only two of 100 rigs at four steps still costs **+79.7% over one-step**.
+The cheap localized-stepping objective remains unmet. No phase-by-phase profile
+establishes the bottleneck yet. Consolidated code, baseline, failed approaches,
+and raw evidence: `Exports/Claude-Jolt-Pair-Substeps-20261109/START_HERE.md`.
+Training/checkpoints will be supplied separately later. No production integration.
+
+**November 9 — two-fighter selective stepping native prototype packaged (earlier evidence).**
+Shared world, explicit pair at four steps, outside dynamic contacts/joints at
+60 Hz with real masses. No automatic third-actor promotion. Synthetic 100-rig
+physics means: **3.54 ms one-step / 6.36 ms pair-only / 13.22 ms global four-step**.
+Mass/friction/cadence checks pass; selected-pair trace exactly matches the installed
+Jolt DLL's four-step trace. **Not installed or gameplay-validated in Unreal.**
+Production DLLs/source, assets, wiring and robot minimum unchanged. Code, complete
+isolated source, evidence and handoff: `Exports/JoltPairSubsteps20261109/`.
+[Scope, remaining integration and limitations](Docs/JoltPairSubsteps.md).
+
+**November 9 — one-step benchmark follow-up completed.**
+Unrestricted one-step trials exposed P/E-core placement variance. Repeated all
+1/2/4 variants with the existing benchmark-only performance-core game-thread
+restriction, restoring affinity after each: world means **18.85 / 22.71 / 35.68 ms**;
+Jolt **4.65 / 8.16 / 17.98 ms**. Two trials each, all measured-frame checks passed.
+One versus two saves **3.73–4.01 ms** in adjacent comparisons. Remaining host
+variation documented; do not mix these absolute times with unrestricted results.
+Zero actual steps means physics does not advance; no extra steps means one unless
+another minimum applies. Gameplay's robot minimum remains four. No gameplay
+settings/assets or training changed. [Evidence and limits](Docs/JoltSubstepPerformance20261109.md).
+
+**November 9 — 2 versus 4 Jolt substeps benchmark completed.**
+100 articulated characters / 2,300 active bodies / 2,200 joints, real CPU NN,
+floor contacts and skeletal/query publication. Three trials each: CPU world
+**37.49 → 48.51 ms (+29.4%, +11.01 ms)**; synchronous Jolt step
+**10.48 → 20.53 ms (+95.8%)**. Fixed 60 Hz world, 30 Hz NN; no rendering or
+robot-policy compatibility claim. All measured-frame checks passed. Repaired
+isolated harness startup; explicit timing-only mode excludes a separately failing
+post-measurement callback-restoration test (not claimed fixed). Normal build
+succeeded; no gameplay assets/settings or cloud training changed. Raw reports
+losslessly compressed with hash-verified readback. [Evidence and reproduction](Docs/JoltSubstepPerformance20261109.md).
+
+**November 6 — Foot IK live sword/support and V8 lifetime fixes.**
+Root support and both terrain capture paths now ignore agent-owned/attached
+actors, including swords; unrelated props still support the root. Rolling plan
+samplers no longer retain previous plans through closures. Production heap limits
+unchanged. Normal build and actual Unreal NavigationCarrier/GameLifecycle pass,
+including reverse/forward running and stop. Two-minute walk/run native-V8 endurance
+passes under192MB; stair retirement/pose parity also verified. Slow forecasts can
+still miss publication deadlines; this is not a realtime-performance signoff.
+No user assets/session changed or upload. [Current evidence and remaining limits](Docs/FootIKNative.md).
+
+
+**November 5 — SHOWTIME BABY UI: awaiting feedback on I01–I03.**
+Current work is visual menu refinement, not an Unreal implementation pass. Keep
+the approved title, grading, mannequin and water fixed. User rejected F as only
+outline changes, G as too ornate/title-like, and H as alien/app-like (stopped at
+9/20; do not finish it). Three nuanced corrections retain the reference's fine
+serif type, smoky transparency and restrained metal/light; none is user-approved.
+I01 was the assistant's preference only. Latest durable reference, all three PNGs,
+rejections and next-step guidance: [current UI handoff](Docs/WeaponWheelUI.md).
+Generate sequentially and show images inline; laptop load and inaccessible HTML
+galleries were issues. These concept rounds made no runtime/build/push changes.
+
+**November 7 — Sound Studio abe1–6 synchronized in place:** corresponding first
+and second cry starts moved95% toward group median times, retaining5% variation
+across soldier variants. Onset spreads now4.146ms and21.146ms. Both cry bodies
+sample-identical;48kHz/16-bit/mono, creation dates/order preserved. Six saved WAVs
+and recipes replaced; original source files untouched. Recovery copies/audit in
+`Saved/Diagnostics/SoundStudio20261107/abe-sync95`. User reloads saved clips;
+no production UI operation. [Details](Labs/SoundStudio/README.md).
+
+**November 7 — Sound Studio reverb pop follow-up:** user reports the3ms patch
+still pops; the prior two-sample check was insufficient. Reverb safety blend now
+covers20ms over the roar's abrupt ending. Actual saved-edit render, full Player
+callback parity and Refresh cache invalidation verified;30 focused checks pass.
+Audible resolution still requires listening confirmation; do not claim metrics
+prove it. Comparison WAVs available. Original hash unchanged; production app
+left for user Refresh. [Evidence and details](Labs/SoundStudio/README.md).
+
+**November 7 — Sound Studio envelope wheel:** Pitch/Volume pins now accept wheel
+input across their full area at graph edges. Immediate curvature readout identifies
+the segment and explains flat equal-level endpoints. User Refresh installs;
+production app/session and audio files untouched. Details and checks in
+[Sound Studio](Labs/SoundStudio/README.md).
+
+**November 6 — Sound Studio generation title:** switching source/saved clips now
+preserves the Generate/Replace name (including blank). First load initializes an
+empty initial title; audio controls continue resetting and loaded-clip header
+continues updating. Refresh/undo retain title state. User Refresh installs.
+See [Sound Studio](Labs/SoundStudio/README.md).
+
+**November 6 — Sound Studio defaults/focus/saved filenames:** new edits/reset use
+20ms fades and Voice / Clear as Clean's selected mode. Click outside or Enter
+releases text/numeric focus; output-name Enter still generates. Renamed32 actual
+saved WAVs to motion-hardness order with spaces; all42 saved audio hashes/dates
+unchanged, recipes/order updated. User Refresh adopts the recoverable batch into
+Ctrl+Z and updates loaded paths; current edit values remain preserved. 27 focused
+checks pass. Production app not restarted. Recovery/audit and details in
+[Sound Studio](Labs/SoundStudio/README.md).
+
+**November 6 — Sound Studio Voice / Clear prepared:** all 225 source-folder WAVs
+precomputed using unchanged Clear strong processing. Persistent prepared cache
+(~550 MiB, 223 unique entries) survives the ordinary 256 MiB LRU; content-keyed
+lookup reuses full-source cleanup across trims/EQ/amount. Fixed transient Windows
+request/status/report file-lock errors and retried all five affected clips.
+Fresh-process audit: all225 original hashes unchanged, all225 reuse cache with
+worker creation prohibited; median lookup2.37ms, p95 25.36ms (not total UI latency).
+19 focused checks pass. Evidence under Saved/Diagnostics/SoundStudio20261106.
+Production app stays open; user Refresh installs. New/changed files remain
+on-demand unless batch is rerun. See [Sound Studio](Labs/SoundStudio/README.md).
+
+**November 5 — Sound Studio numbering from one:** Generate adds ` 1` to names
+without a trailing number, increments to the next free numeric slot, and shows
+the first saved numbered name for Replace. Existing numbered names, exact-name
+Replace/rename and source files are preserved; undo restores the entered name.
+40 naming/undo/replace/folder/recycle checks pass. User Refresh installs.
+See [Sound Studio](Labs/SoundStudio/README.md).
+
+**November 4 — Sound Studio numbered deletion / Loop:** deleting a numbered saved
+sound decrements higher siblings in the same filename family; recipes, loaded
+references, custom order and creation dates follow. One Ctrl+Z restores the whole
+operation; source deletions unchanged. Explicit Loop-on starts/resumes playback;
+restoring Loop state does not autoplay. 32 focused checks pass, including rollback,
+external conflicts, native recycling, hot Refresh and transport. Production files
+untouched; user Refresh installs. See [Sound Studio](Labs/SoundStudio/README.md).
+
+**November 4 — Sound Studio EQ double-click follow-up:** added same-pin recognition
+for separate click events, OS timing with pointer-drift tolerance, and visible-rim
+hits at graph boundaries. Diagonal jitter no longer counts twice; actual dragging
+cancels reset without waiting. 41 focused checks pass, including raw click pairs
+missed by the earlier tests. Physical input still needs user retry after Refresh;
+no production restart or OS input changes. See [Sound Studio](Labs/SoundStudio/README.md).
+
+**November 4 — Sound Studio pin drags:** double-click handling swallowed rapid
+second drags. EQ/Volume/Pitch now arm dragging on double-press; only stationary
+release resets. Correct pin selection and non-left-button handling included.
+31 focused input/navigation/live UI checks pass. Production window and OS input
+settings untouched; user Refresh installs. See [Sound Studio](Labs/SoundStudio/README.md).
+
+**November 4 — Sound Studio Clean / trim display:** added a resettable ±24 dB
+learned-gate threshold control; adjustments reuse cached spectral cleanup.
+The compact Threshold row sits directly beneath the right-side Clean controls.
+Fixed RMS-only gating that erased quiet transients in `light hook.wav`; linked
+peak detection now preserves them, with a warning/bypass for unseparable profiles.
+Excluded trim regions retain their last processed shape, including wrapped trims,
+instead of reverting to dry audio. 50 focused checks pass; real-source hash intact;
+1280×800 layout inspected. Production app untouched; user Refresh installs.
+See [Sound Studio](Labs/SoundStudio/README.md) and noise-transients diagnostics.
+
+**November4 — Pee (men only, P key):** new runtime component on every agent: hand to the fly (NN layer; left-hand set while holding a sword), a clear yellow ballistic stream traced with Jolt rays, splashes, and a temporary wet stain (darkened soak, amber mirror puddle) that holds 20s and dries in 40s. Inactive = no tick. Measured: 0.19-0.25ms/tick while flowing. New assets only, in /Game/Prophecy/Pee. Editor crash at 09:40 caused by editing a CDO-referenced material graph in the live editor; no user work lost; never edit those graphs live. Anim-asset creation dirtied PSD_SM_CMC_Idles as a side effect; reverted unsaved. Unused older pee materials listed for later recycling. See [Pee](Docs/Pee.md).
 
 **November4 — accepted Foot IK pushed and ported to Unreal:** lab-only commit
 8fe5a2c5 pushed; no models/captures/unrelated uploads. Current user setup phase0.9,
@@ -32,6 +198,35 @@ pass; realtime limits remain. Owned test processes closed. Auto-review blocked
 removing ~174MB of generated test caches; paths and evidence in
 [Foot IK native handoff](Docs/FootIKNative.md). Earlier lab-only status below is
 superseded by this port.
+
+**November4 — Foot IK F48 slide-entry smoothing (lab):** Phase26 exposed the
+frozen first Slide pose: both feet lost all pelvis-relative velocity. Entry now
+carries and decays leg angular motion through the existing Jolt-constrained
+corridor; first-tick geometry is validated. Passing entry contacts no longer
+wind up a friction target before it controls the leg. Saved Leg blend0.5→1s;
+other tuning, camera and pausedF48 retained; existing viewer reloaded.
+
+62 focused checks/six replays (including fresh backward/walk/turn),237 wall
+approach and2723 shared-isolation checks pass. F48 velocity discontinuity is
+about70% smaller; pre-slide/root/authored pelvis paths exact, trim continuation
+exact. Prior late wall/floor-corner snaps remain outside this fix. The historical
+exit fixture exhausted NN replies; a forced-impulse stress replay was stopped
+at>2min to avoid leaving a CPU-heavy process. No exit stress pass claimed.
+See FootIKLab README/SHARED_API and small slide48-* evidence under
+Saved/Diagnostics/FootIKWall20261103. No NN/native/Blueprint/restart/push.
+
+**November 4 — requested four-folder cleanup complete:** recycled17 exact paths,
+52,590 files /4,184,868,945 bytes; every bin payload matched its pre-move SHA256.
+Diagnostics:2.913GB of inactive NativeHost caches, abandoned dependency downloads
+and intermediate video frames. JoltMigration:1.131GB of frozen-host generated
+caches. Finished videos, fixtures, source, host binaries/symbols/cooked package,
+installed native dependencies and ALL benchmark/performance evidence remain.
+Saved/Benchmarks retained entirely. Small training transport cleanup is in
+TrainingJournal.md. All31,401 non-selected files in the four scopes retained
+their sizes/mtimes; none missing. No user process/editor/Play restart, asset save,
+build or runtime changes. Bin not emptied; no new bulk archive. Exact inventory,
+hashes and bin locations: `Saved/StorageCleanup20261104/`.
+[Restore notes](Docs/Recovery.md).
 
 **November 3 - Foot IK F16-19 thigh continuity follow-up (lab):** The prior
 clearance/impact response still produced a sharp thigh arrival/reversal. Shared
@@ -1462,21 +1657,13 @@ the available existing service in an isolated browser, including undo/Refresh.
 No live state edits, desktop takeover, Unreal work or push. Refresh loads it.
 [Current lab handoff](Labs/ThrowLab/README.md).
 
-**Main-menu scene October30 — native menu implemented / tuning ready:**
-Reference menu now lives in isolated Unreal lab: vector triple borders/corner arcs/
-diamonds, translucent crimson glass, Cormorant SC small caps, selected-row glow
-and hover crossfades. Exact1280-reference frame112/66/400/544; cached licensedfont
-and explicit tracking.18 numeric+slider Menu controls, menu-only reset and Show
-menu use Save/Revert/recovery. Tab opens right-hand studio on Menu; clean menu
-opens by default. Mouse/keyboard/D-pad actions work in scene-preview scope;
-Continue hides menu/Escape returns, New Game confirms mannequin/water reset,
-Load Game has no saves/backend, Settings opens tuning, Quit confirms Save/exit.
-Normal build and native input/hit-target/keyboard/modal/save-revert checks pass;
-1280/960/1920 renders and extreme panel/font bounds inspected. No scene material
-or background tuning changes; prior44168 saved/closed, clean review55888 opened.
-Evidence Saved/MenuUI20261030, menu-*.png, Validation/menu-controls.json. No desktop
-input, main-project wiring changes or push. Read current UI/lab docs before edits.
-[UI handoff](Docs/WeaponWheelUI.md), [controls](Labs/MainMenuSceneLab/README.md).
+**Main-menu scene October30 — native baseline (historical):** isolated Slate menu,
+Cormorant SC, crimson glass,18 Menu tuning controls and preview actions were built
+and checked at1280/960/1920. Evidence: Saved/MenuUI20261030 and menu captures.
+This predates the SHOWTIME BABY image concepts; those designs are not integrated.
+Old review PIDs are historical, not current process evidence. Full implementation
+and validation details: [UI handoff](Docs/WeaponWheelUI.md),
+[controls/save procedure](Labs/MainMenuSceneLab/README.md).
 
 **Main-menu scene October30 — approved finite-card reflection checkpoint:**
 User rejected wavy/flat/wavy distance bands. Removed that extra wave layer and
@@ -5309,6 +5496,60 @@ mutation or new build for this checkpoint. Recovery inventory regenerated from
 the staged tree; Git history/remote identify the final checkpoint. See Recovery
 opening for external dependencies and scope.
 
+**November4 Sound Studio Recycle Bin / retained Loop:** both file panes have
+right-click Delete -> Recycle Bin for the clicked WAV and existing recipe. Native
+Qt trash API, no permanent-delete fallback; private FileChange backups support
+Ctrl+Z with byte-exact contents, creation dates, order and prior edit. Recycled
+copies remain in Bin after backup-based undo. Partial failures restore moved
+partners; external recreation blocks overwrite. Active deleted audio clears;
+unrelated playback continues. New loads/double-clicks keep Loop as-is (off plays
+once; on repeats) while still starting playback and resetting processing. Fresh
+launch/Reset all default stays on. Handles PySide's bool/tuple trash return forms.
+31 recycle/undo/refresh/folder/Loop checks pass. Native recycling used a tiny synthetic WAV only. User Refresh
+installs; production app/files untouched. See Labs/SoundStudio/README.md.
+
+**November4 Sound Studio stable order / forgiving drag / autoplay:** Replace
+and undo now retain WAV creation dates. Both panes select on single click and
+load+play fresh processed audio on double-click, Loop on, including switching
+from playing/paused original/processed clips. Per-folder manual order persists
+in app-state/folder-order.json, keeps hidden filter slots, tracks renames and is
+undoable. Custom pointer capture replaces narrow native drop targets: drag stays
+active outside the list/window, horizontal overshoot accepted, above/below clamps
+to first/last, row halves choose insertion, bright guide and edge autoscroll.
+Escape/focus loss/hide cancel capture. No filesystem movement from reordering.
+Prior28 focused checks passed;11 follow-up folder/gesture checks pass in
+Labs/SoundStudio/test_folder_workflow.py. User interrupted prior hands-on CUA
+check; no subsequent production UI actions. User Refresh installs; no restart.
+See Labs/SoundStudio/README.md. No Unreal changes.
+
+**November4 Sound Studio Replace first-refresh correction:** reproduced missing
+history AttributeError when pre-undo hot-refresh code installed new class/layout
+without running the new constructor/finally. Replace appeared but wrote nothing.
+Layout now defers initialization until rebuild/restoration finishes; save/rename/
+undo also initialize defensively. Success reports Replaced filename. Tests cover
+legacy function execution and two distinct pitch-curve replacements followed by
+file-sample/recipe-hash verification and reload.21 checks pass. Production sounds/window untouched;
+user Refresh installs. See Labs/SoundStudio/README.md.
+
+**November4 Sound Studio Replace/undo/fine envelopes:** exact-name Replace now
+sits below Generate, enabled only for an existing target WAV. Generate retains
+collision numbering; loaded source/mix names no longer receive `_mix`. WAV and
+recipe replacement is staged with recoverable backups; repeated replacement of
+loaded mixes retains their original in-memory editing source. Ctrl+Z covers edits,
+reset, loads/workspaces, sequence edits, names/renames, generation and replacement;
+file undo checks external changes and restores exact prior bytes. History survives
+user Refresh, bounded100 actions/512MiB each for decoded sources and backups;
+session-only across full exits. Recovery copies are under app state/undo-files.
+Pitch envelope slider/graph sensitivity divided7 (±3.43st); older wide numeric
+values preserved. Wheel over all five volume/pitch sliders or graph points bends
+the incoming segment (first point shapes first segment); EQ slider wheel changesQ.
+Reset clears bends; DSP and graph share interpolation, pitch/Beautify caches key
+curvature. Preserved concurrent Beautify work.65 focused checks pass, including
+injected failures and real Windows playback/export/taskbar icon check. Offscreen
+icon assertion was rerun on native Windows and passed. UI1520x970/1280x800 captures:
+Saved/Diagnostics/SoundStudio20261104/undo-curves. See Labs/SoundStudio/README.md.
+Production app not refreshed/restarted; user clicks Refresh. No Unreal changes.
+
 **November3 Sound Studio - CLEAN PRESET / SIMPLIFIED / VERIFIED:** independent native Windows WAV
 editor at `Labs/SoundStudio`, desktop **Prophecy Sound Studio**. Source defaults to
 `Documents/Sounds`, target `Documents/Sounds Mixed`. Large frequency-coloured
@@ -5352,6 +5593,140 @@ the audible position. Fixed64x amplitude/100% listening, no hover popups. One Pl
 plus purple Play original toggle button; loop default on. Space and arrows+/-250ms
 override focused controls. Zero fades and neutral/off effects remain defaults.
 Compression Off-100% stays linked/downward with no makeup gain.
+
+**November4 Sound Studio hiss cleanup:** default Clean is now Hiss + gaps:
+profiled FFmpeg FFT reduction (no makeup boost) plus linked look-ahead gate.
+Hiss only preserves quiet tails; Voice / Clear retains previous cleaner/cache.
+Learn noise stores the selected IN/OUT noise region; Use auto clears it. Reset/new
+source restores auto/Hiss+gaps/CleanOFF; Refresh/recipes retain profile and mode.
+Low-contrast steady sounds are left untouched unless noise is selected manually.
+User whistle gap3.1-3.9s: -63.87dBFS -> digitalzero (oldClear only0.57dB lower).
+Whistle RMS change-0.00184dB. Whole19.678s render0.406s after warm-up; native delay
+compensated, zero gaps retained after dither. Saved whistle follow_clean_hiss.wav
+in Sounds Mixed.32 focused tests pass, numerical/UI evidence under
+Saved/Diagnostics/SoundStudio20261104/noise-clean. Research links and limitations
+in Labs/SoundStudio/README.md. Original untouched; user Refresh installs.
+
+**November4 Sound Studio numbered export:** collisions on names ending in a
+number increment it (whistle follow2 ->3 ->4), taking the first free WAV/recipe
+slot. Zero padding retained; unnumbered names keep _002. Atomic non-overwrite
+publication/source hash checks unchanged. User Refresh; no existing files renamed.
+
+**November4 Sound Studio name-field Enter:** Return/Enter in the output-name
+field invokes the existing Generate handler (same validation/busy guard and
+collision-safe WAV export). User Refresh loads this binding.
+
+**November4 Sound Studio typing exception:** Space and Left/Right now pass to
+focused editable text/numeric fields, including owned dialogs/native dispatch.
+Outside editors they remain exclusive transport keys. Supersedes unconditional
+text-field interception. User Refresh; production app untouched.
+
+**November4 Sound Studio loop-pop check:** saved whistle trim1.695-4.028s had
+0.0015564 sample jump at OUT->IN; callback copied exact hard seam. Playback loops
+now have a <=3ms-per-side smooth endpoint bridge, linked stereo, convex/bounded,
+exact period and source position. Source/render/export buffers and fade defaults
+unchanged; non-loop exact.17 callback/transport tests passed; real saved join now0,
+10s muted device run no underflow. Not proof of every intermittent pop's cause.
+Saved/Diagnostics/SoundStudio20261104/loop-pop evidence; README details. User
+Refresh installs; production app untouched.
+
+**November4 Sound Studio local Beautify:** added a0–100%/Off slider immediately
+right of Gain, with per-knob/global/new-source reset and recipe/Refresh retention.
+Conservative local resonance smoothing,8x oversampled saturation, parallel
+compression and transient definition use active-RMS compensation. Original audition
+bypasses it; processed preview/export agree, playback continues, source untouched.
+No sonible dependency/model/upload; this is conventional DSP, not its proprietary AI.
+On19.678s whistle: first mono render0.805s, cached amount changes0.178–0.188s;
+Off exact and all487,937 Clean-muted frames remain zero after PCM export.35 focused
+signal/cache/live-export/reset/refresh/transport tests pass. Both1280/1520 layouts
+inspected. No production-window refresh/restart. User Refresh installs it; see
+[Labs/SoundStudio/README.md](Labs/SoundStudio/README.md) for limits/research and
+`Saved/Diagnostics/SoundStudio20261104/beautify/` for measurements/captures.
+
+**November4 Sound Studio pause icon:** replaced the Roman-numeral glyph with
+two drawn solid bars; play is a drawn triangle. Sharp2x icons on silver/purple
+buttons, same toggle/bounds behavior.6 transport checks pass; user Refresh.
+
+**November4 Sound Studio transport correction:** both silver edited/purple original
+buttons are now large play/pause icons; reclick pauses/resumes the active version.
+Original bypasses effects but obeys IN/OUT (including wrap/equal endpoints), with
+live smooth trim-buffer replacement and correct source playhead/scrub mapping.
+This supersedes the earlier full-source/reclick-no-op original action. Audition
+still leaves the processed waveform unchanged. User Refresh; production untouched.
+See Labs/SoundStudio/README.md and test_transport_keys.py.
+
+**November4 Sound Studio Clean feedback/performance:** user clarified apparent
+stall was ambiguous UI. Clean now has a small animated loading ring beside it,
+raised OFF / inset green-grey "Clean ON" styling; spinner stops after render,
+cancel or failure while enabled state remains obvious. Same Clear strong/Eco-off
+preset, isolated reusable worker (90s idle exit) and bounded256MiB persistent float
+cache. Windows cancellation kills the venv launcher plus child interpreter,
+fixing orphan/locked-temp errors. Stage/elapsed status, user Refresh retains app.
+3s clips: cold12.718s, different warm0.641s, cached0.016s; cachedexact. Warm/fresh
+relative RMS difference0.090%, below fresh/fresh0.239%; no quality-mode reduction.
+21 focused checks pass and real cancel/files cleanup0.657s. Receipts and UI
+captures: Saved/Diagnostics/SoundStudio20261104/clean-speed. Production untouched;
+user Refresh loads changes. See Labs/SoundStudio/README.md.
+
+**November4 original-play action / trim glitches:** purple Play original is a
+non-checkable action that immediately starts/resumes untouched source audio;
+repeated clicks keep original playing. Main button reads Play edit during original
+audition and returns to processed playback. Space pauses/resumes the active mode.
+Waveform always shows the edit, independent of audition, with stable samples,
+channels and scale; spectrum follows audible audio. Source-position mapping stays.
+Player moved into audio_player.py (included in hot reload). New trim position is
+computed from the callback's next sample when the buffer is published, eliminating
+GUI/DAC-lag rewinds.10ms smooth equal-gain preview crossfade blends discontinuous
+buffer changes; latest updates coalesce without restarting an active fade. Buffer
+timelines/modes accompany DAC anchors. Source/export samples and user fades are
+unchanged.67 targeted checks pass, including sample-phase continuity, wrapped
+remaps, bounded transition slopes, paused rate changes, action/Space behavior,
+unchanged waveform, exports and hot refresh. Real muted20s clip/16 rapid trim
+changes: same stream, no underrun, latest trim applied. Receipt under
+Saved/Diagnostics/SoundStudio20261104/trim-transitions. User Refresh loads this;
+production app untouched. See SoundStudio README.
+
+**November4 trim-bar scrubbing / in-place refresh:** trim grips are9px (1.5x
+the old6px); only direct grip hits edit IN/OUT. Elsewhere, click-drag seeks on
+the full-source trim overview using the existing wrapped/reverse/bypass mapping.
+Crossing grips during a seek never changes selection. Equal grips remain usable.
+Refresh now stages/compiles fresh modules and rebuilds controls inside the SAME
+native window/process; PID/HWND/taskbar identity remain. Preserves loaded buffers,
+edit/sequence/grains, names/folders/filter/selection/layout, waveform view, playback
+position and paused/playing state. Playing audio briefly pauses during UI swap.
+Disposable preview work cancels; file jobs finish. DSP changes invalidate caches;
+unchanged completed preview reused. Syntax/module failures retain old UI; rebuild
+failures restore modules/widgets. Recovery JSON remains; normal refresh does not
+spawn/release instance lock. Existing running version needs ONE last legacy user
+refresh to acquire the new handler, then refreshes happen in place.
+58 targeted checks pass (navigation/trim/keys/hot reload/legacy restoration);
+real source-code change, repeat refresh, failed compile/layout, and file-job drain
+verified. Native visual check kept PID/HWND and paused0.400s, took1.719s; captures
+and receipt in Saved/Diagnostics/SoundStudio20261104/hot-refresh. Production app
+not touched; user operates Refresh. See Labs/SoundStudio/README.md.
+
+**November4 Space transport ownership fix:** application key filter now catches
+owned QObject/QWindow events and transient native windows, as well as widgets.
+Space/Left/Right shortcut overrides, presses and releases cannot activate a
+focused Clean/Generate/Reset/button or edit field. Space autorepeat is consumed
+without repeated toggles. Native-details dispatch regression reproduced before
+the fix and passes after.6 distinct targeted checks pass: focused controls with
+Clean off/on, native/widget paths, details/repeat releases, real muted playback
+on focused Clean, existing keyboard/bypass and Clean render/export behavior.
+Explicit Clean clicks still work; Space never changes its state or starts its
+renderer. Production app not restarted; user Refresh loads the change and keeps
+the current effect settings.
+
+**November4 waveform transport scale fix:** stopped/paused/playing now share
+one viewport. Removed the hidden whole-clip-to-2s switch on Play and Stop's
+implicit zoom reset. New-source/Reset all shows the whole source; mouse wheel
+controls time scale, amplitude stays64x. Play/resume preserves the viewport even
+when the cursor starts outside it; edge following resumes after the playhead
+reaches the view.37 navigation/trim/transport checks pass, including exact peak
+array and viewport comparisons across Play/Pause/Stop. Isolated Qt canvases avoid
+native pointer interference; live-buffer checks wait for actual DAC publication.
+Supersedes the earlier2s default noted below. User Refresh required; production
+app not restarted.
 
 **November3 source-anchored trim display:** waveform and trim bar use full source
 time; moving IN/OUT does not rebase, resize or pan the view. Actual processed

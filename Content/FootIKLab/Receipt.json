@@ -70,17 +70,17 @@
     "native live handoff"
   ],
   "sources": {
-    "footik.js": "e9e24f479047f8c3a2d51003c03b3b60cb7d773a6a53e5bf94f2597d5c19dc94",
+    "footik.js": "ab75b03d14e55b1f7ebce4560b3e30738486062da8501dda5d7e5f52b3b1faba",
     "recovery.js": "3923790df6fb6ee86af679839cbd3a7481451025ff372ca8401b11152ceda41e",
     "support.js": "cf7a03b4bfd863e7d0af59510399eb21007085c50ed9201569cdcecdf358603f",
     "terrain.js": "e51577a9f0e914aed2366c0b086796b58b38a485400ac888287c1996ed181090",
-    "handoff.js": "40f187d9e92d0b86992f4437f440e0e4d452d569c5cf9aaed5acef0230ac25a4",
+    "handoff.js": "0f43bf1c279f1ade443e427aef756a9e339879b76c775ec3c036e51b078d6003",
     "surface.js": "7d112d5833baa1b7404c08b7042471868d58d0c8f738c3510dfc66e19c4b717d",
     "slide-joints.js": "040dbf5dee22de88456c4c9f403c3fb102d39683444f4c424fed8c84b09a257c",
     "slide-entry.js": "d2a45c8f3ebc129072c531923287fc12558486073b14efe64976779599f71b5c",
     "slide-arms.js": "3f646bc0e6fc8ddd2c444286d146c85427b6cf3d7da71848a7422e8c2a5e1ba1",
     "surface-coupling.js": "464a9d3857e13dd30d3ab6a4b6a4c3279835e8d94618a9f2f136594d960d1901",
-    "live-stair-planner.cjs": "a25a43277e83027df864bc0bbe06ce4997aa0617e9a80121683d796de2413e7d",
+    "live-stair-planner.cjs": "8b36cff32588954d74c75fc1370cc2261d14caf3989f8f61c55aa53336abdec8",
     "stair-boundary.cjs": "7fde993c28bef8b33327777e43981e9986c1efcd8ab8808863148b8f1d17cb72",
     "live-terrain.cjs": "802613c78f412f2ae88b7faf9323585b558d0d08988f822697cdd90809f8515a",
     "native-terrain-floor.cjs": "41ede0745097bd0740a008158f206d757effe372bcb154c8001ab74d1cb6e583",
@@ -94,7 +94,7 @@
   "polyfills": "7f4909e04faf0b2f64987b617a18683e913230449663970f0f7758033a534bfd",
   "deterministicTrigWasm": "e55c58b011f7531b8a6ae9cf6108a9449cafbe5994a4671e4293c2a0f16b5a61",
   "nativeKernels": {
-    "contract": "3b98ae46ecc0b6fa8de0a44afd649ed771a5c7f179629d4b7ce06eeaf43ead65",
+    "contract": "30267518b8e07e01bf516c02543b2832cf3d30ad2f0977cceee9b7591a2d9895",
     "dependencies": {
       "brace": {
         "slide-arms.js": "3f646bc0e6fc8ddd2c444286d146c85427b6cf3d7da71848a7422e8c2a5e1ba1",
@@ -116,7 +116,7 @@
       "legContact": {
         "surface.js": "7d112d5833baa1b7404c08b7042471868d58d0c8f738c3510dfc66e19c4b717d",
         "slide-joints.js": "040dbf5dee22de88456c4c9f403c3fb102d39683444f4c424fed8c84b09a257c",
-        "footik.js": "e9e24f479047f8c3a2d51003c03b3b60cb7d773a6a53e5bf94f2597d5c19dc94",
+        "footik.js": "ab75b03d14e55b1f7ebce4560b3e30738486062da8501dda5d7e5f52b3b1faba",
         "support.js": "cf7a03b4bfd863e7d0af59510399eb21007085c50ed9201569cdcecdf358603f",
         "recovery.js": "3923790df6fb6ee86af679839cbd3a7481451025ff372ca8401b11152ceda41e"
       },
@@ -125,14 +125,14 @@
         "recovery.js": "3923790df6fb6ee86af679839cbd3a7481451025ff372ca8401b11152ceda41e",
         "../../Tools/FootIK/live-terrain.cjs": "802613c78f412f2ae88b7faf9323585b558d0d08988f822697cdd90809f8515a",
         "../../Tools/FootIK/native-terrain-floor.cjs": "41ede0745097bd0740a008158f206d757effe372bcb154c8001ab74d1cb6e583",
-        "footik.js": "e9e24f479047f8c3a2d51003c03b3b60cb7d773a6a53e5bf94f2597d5c19dc94"
+        "footik.js": "ab75b03d14e55b1f7ebce4560b3e30738486062da8501dda5d7e5f52b3b1faba"
       },
       "terrainRotation": {
         "terrain.js": "e51577a9f0e914aed2366c0b086796b58b38a485400ac888287c1996ed181090",
         "recovery.js": "3923790df6fb6ee86af679839cbd3a7481451025ff372ca8401b11152ceda41e",
         "../../Tools/FootIK/live-terrain.cjs": "802613c78f412f2ae88b7faf9323585b558d0d08988f822697cdd90809f8515a",
         "../../Tools/FootIK/native-terrain-floor.cjs": "41ede0745097bd0740a008158f206d757effe372bcb154c8001ab74d1cb6e583",
-        "footik.js": "e9e24f479047f8c3a2d51003c03b3b60cb7d773a6a53e5bf94f2597d5c19dc94",
+        "footik.js": "ab75b03d14e55b1f7ebce4560b3e30738486062da8501dda5d7e5f52b3b1faba",
         "support.js": "cf7a03b4bfd863e7d0af59510399eb21007085c50ed9201569cdcecdf358603f"
       }
     }
@@ -159,7 +159,7 @@
     },
     "notices": "d76400d86651e61cbe746d574613fe9ff9be87e29ce456d6cea27510a991064c"
   },
-  "runtime": "1af9282e6d578b1be12bd8d132294e1db189e35c8d4c87f59647b3e3c7925180",
+  "runtime": "3b9022c22b4925948cfaed21b715ac9490f82467940e92c717fd998c7dc7fb13",
   "hostHelpers": {
     "Tools/FootIK/foot-corners.cjs": "0c5a92da682aa4d18856dfa65fb69d3f360ef54cb0fc8851b7ee35b027f17f04"
   }

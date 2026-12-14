@@ -1,0 +1,166 @@
+{
+ "scene": "fight_goat (the goat and the cabbages)",
+ "T": 54.36,
+ "lines": [
+  {
+   "id": "00_S2",
+   "speaker": "S2",
+   "start": 0.0,
+   "dur": 4.4,
+   "english": "Hey! Your goat was in my garden again. Look at my cabbages!",
+   "audio": "assets/audio/fight_goat/00_S2.mp3"
+  },
+  {
+   "id": "01_S1",
+   "speaker": "S1",
+   "start": 4.4,
+   "dur": 4.4,
+   "english": "My goat? My goat sleeps all day behind the barn.",
+   "audio": "assets/audio/fight_goat/01_S1.mp3"
+  },
+  {
+   "id": "02_S2",
+   "speaker": "S2",
+   "start": 8.8,
+   "dur": 4.72,
+   "english": "Then a ghost with horns ate my cabbages. I saw it with my own eyes!",
+   "audio": "assets/audio/fight_goat/02_S2.mp3"
+  },
+  {
+   "id": "03_S1",
+   "speaker": "S1",
+   "start": 13.52,
+   "dur": 7.12,
+   "english": "Your eyes? Last week your eyes saw a wolf. It was your own dog!",
+   "audio": "assets/audio/fight_goat/03_S1.mp3"
+  },
+  {
+   "id": "04_S2",
+   "speaker": "S2",
+   "start": 20.64,
+   "dur": 4.16,
+   "english": "Don't you laugh at me, old man! You owe me six cabbages, and the fence.",
+   "audio": "assets/audio/fight_goat/04_S2.mp3"
+  },
+  {
+   "id": "05_S1",
+   "speaker": "S1",
+   "start": 24.8,
+   "dur": 4.64,
+   "english": "The fence? That fence was rotten before your father was born!",
+   "audio": "assets/audio/fight_goat/05_S1.mp3"
+  },
+  {
+   "id": "06_S2",
+   "speaker": "S2",
+   "start": 29.44,
+   "dur": 5.04,
+   "english": "Leave my father out of this! Pay, or I go to the mayor. Today!",
+   "audio": "assets/audio/fight_goat/06_S2.mp3"
+  },
+  {
+   "id": "07_S1",
+   "speaker": "S1",
+   "start": 34.480000000000004,
+   "dur": 5.44,
+   "english": "Go on, then. And tell him who sold me that goat. Your father.",
+   "audio": "assets/audio/fight_goat/07_S1.mp3"
+  },
+  {
+   "id": "08_S2",
+   "speaker": "S2",
+   "start": 39.92,
+   "dur": 3.68,
+   "english": "Liar! You old thief! Take that back!",
+   "audio": "assets/audio/fight_goat/08_S2.mp3"
+  },
+  {
+   "id": "09_S1",
+   "speaker": "S1",
+   "start": 43.6,
+   "dur": 3.68,
+   "english": "Don't you touch me, boy! Hands off, or I swear...",
+   "audio": "assets/audio/fight_goat/09_S1.mp3"
+  },
+  {
+   "id": "10_S2",
+   "speaker": "S2",
+   "start": 47.28,
+   "dur": 2.24,
+   "english": "Or what? Or what, old man?!",
+   "audio": "assets/audio/fight_goat/10_S2.mp3"
+  },
+  {
+   "id": "11_S1",
+   "speaker": "S1",
+   "start": 49.52,
+   "dur": 1.84,
+   "english": "That's enough!",
+   "audio": "assets/audio/fight_goat/11_S1.mp3"
+  }
+ ],
+ "chars": {
+  "S1": "Old neighbour (Marcel_FR voice)",
+  "S2": "Young farmer (Victor_FR voice)"
+ },
+ "roles": {
+  "S1": "Old man",
+  "S2": "Young man"
+ },
+ "minBreakDur": 3.37,
+ "fight": {
+  "t0": 50.61,
+  "dist": 0.8,
+  "events": [
+   {
+    "char": "S1",
+    "clip": "HookR",
+    "start": 51.26,
+    "contact": 0.3,
+    "kind": "hook",
+    "side": "R"
+   },
+   {
+    "char": "S2",
+    "clip": "JabL",
+    "start": 52.21,
+    "contact": 0.3,
+    "kind": "jab",
+    "side": "L"
+   }
+  ]
+ },
+ "autoAngry": true,
+ "sfx": [
+  {
+   "audio": "assets/audio/fight_goat/eff_S1.mp3",
+   "start": 51.26,
+   "gain": 0.9
+  },
+  {
+   "audio": "assets/audio/fight_goat/punch_hook.mp3",
+   "start": 51.55,
+   "gain": 0.55
+  },
+  {
+   "audio": "assets/audio/fight_goat/hit_S2.mp3",
+   "start": 51.5,
+   "gain": 0.9
+  },
+  {
+   "audio": "assets/audio/fight_goat/eff_S2.mp3",
+   "start": 52.24,
+   "gain": 0.9
+  },
+  {
+   "audio": "assets/audio/fight_goat/punch_jab.mp3",
+   "start": 52.5,
+   "gain": 0.55
+  },
+  {
+   "audio": "assets/audio/fight_goat/hit_S1.mp3",
+   "start": 52.45,
+   "gain": 0.9
+  }
+ ]
+}

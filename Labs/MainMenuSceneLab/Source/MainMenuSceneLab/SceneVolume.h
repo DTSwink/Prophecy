@@ -65,6 +65,16 @@ struct FSceneVolume
   ApplyAtmosphere(.25f);
  }
 
+ // Sampling quality of the floor smoke: voxel grid (the march step follows the smallest voxel along
+ // the ray) and the lighting cache's downsample factor. Only touched when the values change.
+ void SetQuality(FIntVector Resolution, float LightingDownsample)
+ {
+  if (!Volume) return;
+  Resolution = FIntVector(FMath::Clamp(Resolution.X,4,512),FMath::Clamp(Resolution.Y,4,512),FMath::Clamp(Resolution.Z,2,512));
+  if (Volume->VolumeResolution != Resolution) Volume->SetVolumeResolution(Resolution);
+  if (!FMath::IsNearlyEqual(Volume->LightingDownsampleFactor, LightingDownsample)) { Volume->LightingDownsampleFactor = LightingDownsample; Volume->MarkRenderStateDirty(); }
+ }
+
  // Cold smoke lying on the water around the body. Extent.Z is the half height.
  void ApplyFloor(float Amount, FVector Center, FVector Extent, float Softness, float Glow = 0.f, float Scale = 160.f, float Sharp = 3.f, float Fade = .47f)
  {

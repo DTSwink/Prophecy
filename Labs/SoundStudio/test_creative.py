@@ -158,6 +158,9 @@ def test_variants_are_reproducible_distinct_and_bounded():
 
 @pytest.fixture
 def studio(clip,tmp_path):
+    import sys
+    from hot_reload import MODULES,restore_modules
+    previous_modules={name:sys.modules.get(name) for name in MODULES}
     from PySide6.QtWidgets import QApplication
     from app import Studio,STYLE
     app=QApplication.instance() or QApplication([]);app.setStyle('Fusion');app.setStyleSheet(STYLE)
@@ -165,7 +168,7 @@ def studio(clip,tmp_path):
     w=Studio(tmp_path/'state',tmp_path,target);w.show();errors=[];w.show_error=errors.append
     def settle():
         deadline=time.monotonic()+60
-        while w.busy or w.live_worker or w.live_timer.isActive():
+        while w.busy or w.live_worker or w.live_timer.isActive() or w.refresh_pending:
             app.processEvents();time.sleep(.002)
             assert time.monotonic()<deadline
         app.processEvents();assert not errors,errors
@@ -177,6 +180,7 @@ def studio(clip,tmp_path):
         while (w.busy or w.live_worker) and time.monotonic()<deadline:
             app.processEvents();time.sleep(.01)
         app.processEvents()
+        restore_modules(previous_modules)
 
 
 def test_ui_envelopes_wrap_reset_and_live_playback(studio,clip):
@@ -195,7 +199,7 @@ def test_ui_envelopes_wrap_reset_and_live_playback(studio,clip):
     c.view_buttons['pitch'].click()
     assert w.current_settings().volume_curve[2][1]<.5
     c.envelope_knobs[2][2].setValue(120)
-    assert w.current_settings().pitch_curve[2][1]==12
+    assert w.current_settings().pitch_curve[2][1]==pytest.approx(12/7)
     c.envelope_knobs[1][0].setValue(35)
     assert w.current_settings().pitch_curve[1][0]==.35
     QTest.mouseDClick(c.envelope_knobs[2][2],Qt.MouseButton.LeftButton)
@@ -222,7 +226,8 @@ def test_edit_refresh_retains_all_five_points_and_grain_pattern(studio,clip,tmp_
     c.select_view('pitch');c.envelope_knobs[2][2].setValue(20)
     c.granular_button.click();c.grains['grain_position'].set_value(34);c.seed=381
     settle();expected=w.current_settings()
-    w.refresh_app();settle();session=json.loads(w.restart_session.read_text(encoding='utf-8'))
+    w.refresh_app();settle();session=json.loads(w.refresh_session_path.read_text(encoding='utf-8'))
+    assert w.isVisible() and w.restart_session is None and asdict(w.current_settings())==asdict(expected)
     restored=Studio(tmp_path/'edit-restored',tmp_path,w.target.folder);restored.show();errors=[];restored.show_error=errors.append
     def wait():
         deadline=time.monotonic()+60
@@ -274,7 +279,8 @@ def test_ui_stitch_retains_edit_updates_crossfade_and_refreshes(studio,clip,tmp_
     assert len(recipe['assembly']['clips'])==2
     w.wave_trim(1.2,.3);settle()
     expected=w.current_settings();w.refresh_app();settle()
-    session=json.loads(w.restart_session.read_text(encoding='utf-8'))
+    session=json.loads(w.refresh_session_path.read_text(encoding='utf-8'))
+    assert w.isVisible() and w.restart_session is None and asdict(w.current_settings())==asdict(expected)
     restored=Studio(tmp_path/'restored',tmp_path,w.target.folder);restored.show();errors=[];restored.show_error=errors.append
     def wait():
         deadline=time.monotonic()+60

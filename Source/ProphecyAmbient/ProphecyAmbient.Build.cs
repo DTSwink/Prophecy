@@ -9,5 +9,6 @@ public class ProphecyAmbient : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Niagara" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "RenderCore", "RHI", "ImageWrapper", "Json", "PhysicsCore" });
+		if (Target.bBuildEditor) PrivateDependencyModuleNames.Add("UnrealEd");		// ProphecySky: cloud rays in the editor viewport
 	}
 }

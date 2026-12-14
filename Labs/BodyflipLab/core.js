@@ -30,8 +30,18 @@ function flipAxis(index){const a=index*Math.PI/6;return [-Math.cos(a),0,Math.sin
 function orientation(flip,twist,index,pelvis=null){const f=qexp(mul(flipAxis(index),flip*rad));return pelvis?qm(qm(f,pelvis),qexp([twist*rad,0,0])):qm(f,qexp([0,twist*rad,0]));}
 function poseFromShared(m){const q=m.sharedIdle.axes.map(R.fromAxes),pose={points:m.sharedIdle.points.map(p=>p.slice()),q,axes:q.map(R.toAxes)};registerRig(m.names,m.parents,pose);return pose;}
 function centerPose(p,rotation,pivot=[0,1.5,0]){const a=qm(rotation,qinv(p.q[1])),points=p.points.map(v=>add(pivot,rotate(a,sub(v,p.points[1])))),q=p.q.map(v=>qm(a,v));points[0]=pivot.slice();q[0]=rotation;return {points,q,axes:q.map(R.toAxes)};}
-function decode(meta,buffer,names,parents){const f=new Float32Array(buffer),n=names.length,pn=meta.frames*n*3;if(f.length!==meta.frames*n*12)throw Error('Invalid attack data');const poses=[];for(let t=0;t<meta.frames;t++){const points=[],q=[];for(let j=0;j<n;j++){const i=t*n+j;points.push(Array.from(f.subarray(i*3,i*3+3)));q.push(R.fromAxes([0,1,2].map(k=>Array.from(f.subarray(pn+i*9+k*3,pn+i*9+k*3+3)))));}poses.push({points,q,axes:q.map(R.toAxes)});}registerRig(names,parents,poses[0]);return {meta,poses,duration:(meta.frames-1)/meta.fps};}
+function decode(meta,buffer,names,parents){const f=new Float32Array(buffer),n=names.length,pn=meta.frames*n*3;if(f.length!==meta.frames*n*12)throw Error('Invalid attack data');const poses=[];for(let t=0;t<meta.frames;t++){const points=[],q=[];for(let j=0;j<n;j++){const i=t*n+j;points.push(Array.from(f.subarray(i*3,i*3+3)));q.push(R.fromAxes([0,1,2].map(k=>Array.from(f.subarray(pn+i*9+k*3,pn+i*9+k*3+3)))));}poses.push({points,q,axes:q.map(R.toAxes)});}registerRig(names,parents,poses[0]);return {meta,poses,duration:(meta.frames-1)/meta.fps,names};}
 function blend(a,b,t,parents){const la=localize(a.points,a.q,parents),lb=localize(b.points,b.q,parents);return fk({p:la.p.map((p,j)=>add(p,mul(sub(lb.p[j],p),t))),q:la.q.map((q,j)=>qslerp(q,lb.q[j],t))},parents);}
+// Smooth in-betweens (Nov 24): between two frames each joint's local rotation and offset follow a Catmull-Rom spline through the
+// keys i-1..i+2 (rotations as rotation vectors relative to key i), then FK. A frame-to-frame blend turns sharply at every whole
+// frame (on fast swings the sword tip went up and back down between frames); the keys themselves are unchanged.
+function catmull(a,b,c,d,u){return b.map((_,k)=>.5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(3*b[k]-a[k]-3*c[k]+d[k])*u*u*u));}
+// Nov 25: the thrusts (jabL, jabR, pike) keep the frame-to-frame blend on the striking arm (clavicle to hand: the spline made
+// their straight thrust wander); every other bone, and every other attack, keeps the spline.
+function strikeArm(name,names){if(!names||!/^(jab[LR]|pike)$/.test(name))return [];const side=name==='jabL'?'_l':'_r';return ['clavicle','upperarm','lowerarm','hand'].map(b=>names.indexOf(b+side)).filter(i=>i>=0);}
+function localAt(locals,frame,linear=[]){const n=locals.length,f=clamp(frame,0,n-1),i=Math.max(0,Math.min(n-2,Math.floor(f))),u=clamp(f-i,0,1),L=[i-1,i,i+1,i+2].map(k=>locals[clamp(k,0,n-1)]);
+ return {q:L[1].q.map((qa,j)=>{if(linear.includes(j))return qslerp(qa,L[2].q[j],u);const inv=qinv(qa),d=L.map(l=>R.qlog(qm(l.q[j],inv)));return unit(qm(qexp(catmull(d[0],d[1],d[2],d[3],u)),qa));}),p:L[1].p.map((p,j)=>linear.includes(j)?add(p,mul(sub(L[2].p[j],p),u)):catmull(L[0].p[j],p,L[2].p[j],L[3].p[j],u))};}
+function clipAt(clip,frame,parents){clip.locals ||= clip.poses.map(p=>localize(p.points,p.q,parents));return fk(localAt(clip.locals,frame,clip.linearJoints ||= strikeArm(clip.meta?.name,clip.names)),parents);}
 // Carry outgoing local motion while a pose/velocity offset decays onto a moving
 // target. Seed once; sampling is stateless and joins the target with zero offset
 // and zero offset velocity. Root/contact constraints remain the caller's job.
@@ -135,7 +145,7 @@ function returnDuration(duration,angle,weight=0){return Math.max(1/60,duration*(
 const attackTransitions=new WeakMap();
 function sample(clip,time,idle,parents){
  if(time<0)return idle;
- const lead=.15,tail=.45,at=t=>{const f=clamp(t,0,clip.duration)*clip.meta.fps,i=Math.min(clip.poses.length-2,Math.floor(f));return blend(clip.poses[i],clip.poses[i+1],clamp(f-i,0,1),parents);};
+ const lead=.15,tail=.45,at=t=>clipAt(clip,clamp(t,0,clip.duration)*clip.meta.fps,parents);
  let byIdle=attackTransitions.get(clip);if(!byIdle){byIdle=new WeakMap();attackTransitions.set(clip,byIdle);}
  let motion=byIdle.get(idle);
  if(!motion){
@@ -157,6 +167,6 @@ function aimPose(p,target,attack,names,parents,sword,weight){if(weight<=0)return
 function segmentDistance(point,a,b){const d=sub(b,a),u=clamp(dot(sub(point,a),d)/(dot(d,d)||1),0,1);return length(sub(point,add(a,mul(d,u))));}
 function poseSettings(settings,id){return {...poseDefaults,...settings.poseTuning?.[id],blendIn:settings.poseBlendIn??poseDefaults.blendIn,blendDistance:settings.poseBlendDistance??poseDefaults.blendDistance,responseSpeed:settings.poseResponseSpeed??poseDefaults.responseSpeed,responseTime:settings.poseResponseTime??poseDefaults.responseTime};}
 function attackEndFrame(settings,name,hit,last,fallback=last){const requested=settings.attackEndFrames?.[name]??(name==='sweepKick'?settings.sweepKickEndFrame:undefined);return clamp(requested==null?fallback:Math.round(requested),Math.ceil(hit),last);}
-const api={attackEndFrame,poseNames,poseDefaults,poseSettings,returnDuration,attackReturn,jumpBuild,walkForwardSpeed:2,defaults,jumpDefaults,sanitizeJump,dirs,sanitize,flipAxis,orientation,poseFromShared,centerPose,decode,sample,blend,transition,motionStep,registerRig,kneeBend,effector,swordPoint,contactPoint,aimPose,segmentDistance};
+const api={attackEndFrame,poseNames,poseDefaults,poseSettings,returnDuration,attackReturn,jumpBuild,walkForwardSpeed:2,defaults,jumpDefaults,sanitizeJump,dirs,sanitize,flipAxis,orientation,poseFromShared,centerPose,decode,sample,blend,localAt,clipAt,strikeArm,transition,motionStep,registerRig,kneeBend,effector,swordPoint,contactPoint,aimPose,segmentDistance};
 if(typeof module!=='undefined')module.exports=api;else root.BodyflipCore=api;
 })(globalThis);

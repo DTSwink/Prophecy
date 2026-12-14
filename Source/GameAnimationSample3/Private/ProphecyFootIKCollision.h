@@ -1,8 +1,11 @@
 #pragma once
 #include "CoreMinimal.h"
+class AActor;
 
 namespace ProphecyFootIKCollision
 {
+// Agent bodies and their owned/attached equipment are not terrain.
+bool BelongsToAgent(AActor* Actor);
 // Recover an actual rectangular convex collider. This accepts rotated vertex
 // data and duplicate cooked vertices, but never replaces a wedge or general
 // convex hull with its bounding box. Transform/extent are in vertex space.

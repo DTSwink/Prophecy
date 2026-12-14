@@ -77,12 +77,15 @@ receipt['exit_guard_pid']=guard.pid
 (r/(NAME+'-launch.json')).write_text(json.dumps(receipt,indent=2))
 print(json.dumps(receipt))
 """.replace('ARGV', repr(argv)).replace('NAME', repr(name))
+    from install_pod_idle_guard import install,release_lease
+    install(cloud)
     receipt = json.loads(cloud.ssh('python -c ' + shlex.quote(code)))
     (cloud.OUT / (name + '-launch.json')).write_text(json.dumps(receipt, indent=2))
     active=cloud.OUT/'active_run.json'
     temporary=active.with_suffix('.tmp')
     temporary.write_text(json.dumps(dict(run=name,pod=cloud.state()['pod_id'],**receipt)))
     temporary.replace(active)
+    release_lease(cloud)
     print(json.dumps(receipt))
 
 

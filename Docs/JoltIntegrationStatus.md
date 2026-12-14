@@ -1,5 +1,11 @@
 # Jolt integration status
 
+November4 storage-only cleanup recycled the frozen NNCrowd host's generated
+PipInstall/build/asset-registry/plugin-Intermediate/shader caches. All benchmark
+records, source, binaries/symbols, cooked package and installed native dependency
+remain. Main project/editor untouched. Old host caches regenerate if reused.
+Hash-verified receipt: `Saved/StorageCleanup20261104/`.
+
 Runtime self-collision is available on the Prophecy Agent through whole-rig, selected-body, skeletal-subtree and individual-pair controls, plus reset and effective-pair readback. Requires active Jolt admission; disabling only affects pairs inside that character. Re-enabling restores captured PHAT rules, respecting other runtime suppressions. Native identities, body states, angular limits, servo, sword grip and Unreal query receivers remain intact. No per-frame filter synchronization or saved asset edits. The normal Editor build, six reflected nodes and all 82 Jolt tests pass; evidence: `Saved/JoltMigration/RuntimeSelfCollision-20260910/`. See [JoltFightSetup.md](JoltFightSetup.md#runtime-self-collision) for exact nodes and examples. No packaged/performance claim for this addition.
 
 High-magnetization numerical crash containment is implemented. The native patch guards velocity and transform writes, uses safe arithmetic for huge finite rotations, and checks full shape bounds against Jolt's actual broadphase limit. A numerical fault stops the shared Jolt simulation before publishing the failed step; its last published pose stays available and Stop Play/start resets it. Gains, PHAT limits and backend selection are unchanged. All 78 Jolt tests pass, including normal/tenfold real-character trials, deliberate worker faults, multiple substeps and large islands. Development/Shipping native libraries and the normal Editor build pass; final shape-edge test additions were loaded with a successful test-only Live Coding patch. Evidence and limits: `Saved/JoltMigration/HighGainCrash-20260910/Implementation.md` and `result.json`. No new package or performance measurement is claimed.

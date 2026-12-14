@@ -25,8 +25,23 @@ def stop_and_confirm(pod_id, api_key, receipt_path, reason, request=requests.req
             receipt['state']=state.get('desiredStatus')
             receipt['confirmed']=receipt['state']=='EXITED'
         except Exception as error:
-            receipt['error']=type(error).__name__
-            receipt['http_status']=getattr(getattr(error,'response',None),'status_code',None)
+            # Fallback to GraphQL API when rest.runpod.io is unreachable.
+            try:
+                gql='https://api.runpod.io/graphql'
+                r1=request('POST',gql,headers=headers,json={'query':f'mutation {{ podStop(input: {{ podId: "{pod_id}" }}) {{ id desiredStatus }} }}'},timeout=15)
+                r1.raise_for_status()
+                r2=request('POST',gql,headers=headers,json={'query':f'query {{ pod(input: {{ podId: "{pod_id}" }}) {{ id desiredStatus }} }}'},timeout=15)
+                r2.raise_for_status()
+                st=(r2.json().get('data') or {}).get('pod') or {}
+                if st.get('id')!=pod_id:
+                    raise ValueError('Unexpected pod identity in GraphQL stop verification')
+                receipt['state']=st.get('desiredStatus')
+                receipt['confirmed']=receipt['state']=='EXITED'
+                receipt['fallback']='graphql'
+            except Exception as g_error:
+                receipt['error']=type(error).__name__
+                receipt['graphql_error']=type(g_error).__name__
+                receipt['http_status']=getattr(getattr(error,'response',None),'status_code',None)
         temporary=receipt_path.with_suffix('.tmp')
         try:
             temporary.write_text(json.dumps(receipt));temporary.replace(receipt_path)

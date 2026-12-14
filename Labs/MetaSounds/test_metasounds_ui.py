@@ -87,7 +87,7 @@ def test_walking_uses_zone_surfaces_and_keys_move_the_character(ui):
     meta.changed()
     settle(.2)
     village = next(z for z in meta.project.zones if z.name == 'Village')
-    meta.map.move_listener(1500, 1500)
+    meta.map.move_listener(-3000, -500)
     meta.set_gait('Run')
     meta.engine.render_seconds(2.5)
     out = meta.engine.render_seconds(1.)
@@ -177,7 +177,7 @@ def test_export_writes_unreal_manifest(ui, tmp_path):
     assert source['inputs'][0]['name'] == 'Intensity' and source['layers'][1]['delay_s'] == pytest.approx(.06)
     att = next(a for a in manifest['attenuations'] if a['asset'] == 'ATT_Combat')
     assert att['settings']['DistanceAlgorithm'] == 'EAttenuationDistanceModel::NaturalSound'
-    assert any(v['name'] == 'Tavern (interior)' and len(v['components']) == 3 for v in manifest['audio_gameplay_volumes'])
+    assert any(v['name'] == 'House (interior)' and len(v['components']) == 3 for v in manifest['audio_gameplay_volumes'])
     assert manifest['control_bus_mixes'][0]['asset'] == 'CBM_Duck_Ambience_By_Combat'
     stereo_warning = [x for x in manifest['warnings'] if 'stereo' in x]
     assert not stereo_warning                     # the stereo bed is a 2D loop, which is fine

@@ -1,5 +1,31 @@
 # Restoring Prophecy
 
+## November 4 four-folder cleanup
+
+User-requested Recycle Bin cleanup moved17 exact paths /52,590 files /
+4,184,868,945 bytes. All bin payloads SHA256-verified. No bin emptying or new
+bulk archive. All31,401 non-selected files retained original sizes/mtimes.
+
+- Diagnostics:2,912,890,615bytes. Inactive FootIK/Spear/Bodyflip NativeHost
+  Intermediate caches, FootIK cleanup-pending Zig/ClearScript downloads and
+  PikeFlip/Pike06Wrap render-frame intermediates. Finished videos/review pages,
+  source scenes/scripts, reports, fixtures and current wall/audio evidence remain.
+- JoltMigration:1,130,500,012bytes. Frozen September NNCrowd Project's PipInstall,
+  Build, asset registry, plugin Intermediate and Saved/Shaders caches. All source,
+  binaries/symbols, cooked package and installed native dependency remain.
+- MimicKitLocomotion:141,478,318bytes. Completed transfer chunks and source.zlib
+  only; reconstructed/decompressed hashes match retained CRC-verified ZIPs.
+- Benchmarks: unchanged, including all100-agent/performance records elsewhere.
+
+Host caches regenerate if those isolated projects are used again. The retired
+wasm compiler probe needs Zig0.15.2 downloaded again; its index/scripts remain.
+Main project caches and packaged V8 were untouched. Render intermediates can be
+regenerated with retained scripts. Never recurse through NativeHost junctions.
+No user editor/lab/training process was stopped, asset saved or build performed.
+Exact paths/hashes, retained transport archives and bin locations are in
+`Saved/StorageCleanup20261104/{inventory.json.gz,manifest.json.gz,targets.json,
+training-duplicates.json,receipt.json}`. Space returns only after bin emptying.
+
 ## November 4 workspace and ProphecyAmbient checkpoint
 
 User requested a Git backup before further cleanup. Includes the current on-disk

@@ -1,5 +1,11 @@
 # Optional Jolt collision substeps
 
+**November 9 selective-pair prototype:** an isolated native implementation now
+tests four steps for only two designated fighters, retaining ordinary-rate
+dynamic boundary contacts and real masses. It is **not installed in gameplay**;
+the shared-world Blueprint toggle below is unchanged. See
+[prototype results and code handoff](JoltPairSubsteps.md).
+
 `Set Jolt Collision Substeps` takes **Enabled** and **Substeps** (default pin value2, accepted1–16). The feature is **off by default**. `Get Jolt Collision Substeps` reports the override.
 
 - Enabled with2: at least two collision/integration steps per game frame, approximately120Hz at60FPS.
@@ -7,7 +13,17 @@
 - Disabled, or Substeps1: restore ordinary project stepping.
 - A higher count already required by the project timestep settings is preserved.
 
-This controls the **shared Jolt world**, including all agents, swords and scene bodies. It is not per-agent; use one place to control the toggle, as conflicting calls use the last value. Call once or change it when needed—no need to call every Tick. It does not enable CCD, enlarge colliders, synthesize hits, alter the30Hz NN cadence or change project PhysicsSettings. The animation drive uses the same actual substep duration as the solver. Disabled adds no extra physics steps, NN evaluations or capture work. Enabled costs more physics work across the world; no performance benchmark was requested or run.
+This controls the **shared Jolt world**, including all agents, swords and scene bodies. It is not per-agent; use one place to control the toggle, as conflicting calls use the last value. Call once or change it when needed—no need to call every Tick. It does not enable CCD, enlarge colliders, synthesize hits, alter the30Hz NN cadence or change project PhysicsSettings. The animation drive uses the same actual substep duration as the solver. Disabled adds no extra work through this optional override. Current robot mode independently enforces a minimum of four substeps whenever a robot is active; disabling this override does not remove that minimum.
+
+**November 9 performance measurement:** on the i5-12450H, 100 articulated characters with floor contacts, actual NN inference and presentation cost **37.49 ms at two steps versus 48.51 ms at four** (+29.4% total CPU world time). The Jolt step increased from **10.48 to 20.53 ms** (+95.8%). Three repeats per setting; no gameplay tuning changed. This uses the non-robot crowd fixture and does not certify robot policy transfer to 120 Hz. [Method, results and limitations](JoltSubstepPerformance20261109.md).
+
+The November 9 follow-up also measured **one** step. With the benchmark game
+thread restricted to performance cores consistently, CPU world means for 1/2/4
+were **18.85 / 22.71 / 35.68 ms**, and Jolt step means **4.65 / 8.16 / 17.98 ms**.
+One versus two saved 3.73–4.01 ms in adjacent comparisons. These use different
+processor placement from the unrestricted figures above; do not combine them.
+Zero actual physics steps is no simulation, not a lower-quality stepping mode.
+Full evidence and remaining variability are in the linked performance report.
 
 ## Visible penetration reproduced
 

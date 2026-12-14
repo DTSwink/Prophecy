@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showtime Baby · 20 menu frame studies</title>
+<style>
+:root{color-scheme:dark;--bg:#101011;--panel:#1b1b1d;--line:#45413a;--gold:#ddc6a1;--text:#eeebe5;--muted:#ada9a2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1900px;margin:auto;padding:32px clamp(16px,3vw,54px) 70px}
+header{max-width:1000px;margin-bottom:32px}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+h1{font:400 clamp(28px,3vw,44px)/1.15 Georgia,serif;margin:12px 0 16px}h2{font:400 25px Georgia,serif;margin:0}
+p{color:var(--muted);margin:10px 0}a{color:var(--gold);text-underline-offset:3px}nav{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.tools label{color:var(--muted);font-size:14px}input{accent-color:var(--gold)}#comparison{scroll-margin-top:20px;margin-bottom:45px}
+.compare,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.compare.stacked{grid-template-columns:1fr}
+.compare article{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.controls{display:flex;gap:12px;padding:13px;align-items:center}.controls label{font-weight:600;color:var(--gold)}
+select{min-width:0;flex:1;background:#111;color:var(--text);border:1px solid #5d5547;border-radius:5px;padding:9px;font:inherit}
+.full{display:block;margin:10px 14px;font-size:13px}img{display:block;width:100%;height:auto;background:#070707}
+figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);content-visibility:auto;contain-intrinsic-size:auto 520px}
+figcaption{padding:15px 18px}h3{margin:0 0 12px;font-size:16px;font-weight:500}h3 span{color:var(--gold);font-weight:700;margin-right:8px}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button{background:#2d2a25;color:#eee6d8;border:1px solid #756850;border-radius:5px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{background:#454034}.actions a{margin-left:auto;font-size:13px}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.section-head{margin-bottom:20px}.note{font-size:13px}footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--muted);font-size:13px}
+@media(max-width:800px){.compare,.grid{grid-template-columns:1fr}.controls{flex-wrap:wrap}main{padding-top:24px}.actions a{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Showtime Baby · Frame studies · 05 November 2026</div>
+<h1>20 directions for the menu frame</h1>
+<p>New corners and outlines, with the four outer pearls removed. The approved title treatment, warm grading and scene remain the visual reference.</p>
+<p class="note">Use F01–F20 to identify your favourites. The C17 stamp inside the images belongs to the original reference. These are generated concepts; small incidental differences may remain.</p>
+<nav><a href="#comparison">Compare designs</a><a href="#all">Browse all 20</a><a href="reference.png" target="_blank" rel="noopener">Original image</a><a href="prompts.json">Generation prompts</a></nav>
+</header>
+<section id="comparison" aria-labelledby="compare-title">
+<div class="tools"><h2 id="compare-title">Compare</h2><label><input type="checkbox" id="stack"> Stack at full width</label></div>
+<div class="compare" id="compare-layout">
+<article><div class="controls"><label for="select-a">A</label><select id="select-a"><option value="0">Original · Approved reference</option>
+<option value="1">F01 · Pure hairline</option>
+<option value="2">F02 · Soft radius</option>
+<option value="3">F03 · Double rule</option>
+<option value="4">F04 · Clipped octagon</option>
+<option value="5">F05 · Open brackets</option>
+<option value="6">F06 · Inset returns</option>
+<option value="7">F07 · Deco steps</option>
+<option value="8">F08 · Whiplash corners</option>
+<option value="9">F09 · Sweeping arcs</option>
+<option value="10">F10 · Shallow arch</option>
+<option value="11">F11 · Soft superellipse</option>
+<option value="12">F12 · Concave cuts</option>
+<option value="13">F13 · Opposing strokes</option>
+<option value="14">F14 · Side rails</option>
+<option value="15">F15 · Satin bezel</option>
+<option value="16">F16 · Floating inner rule</option>
+<option value="17">F17 · Diamond joins</option>
+<option value="18">F18 · Ribbon crossings</option>
+<option value="19">F19 · Broken rules</option>
+<option value="20">F20 · Tapered crest</option></select></div><a id="link-a" href="reference.png" target="_blank" rel="noopener"><img id="image-a" src="reference.png" alt="Original approved reference"></a><a class="full" id="full-a" href="reference.png" target="_blank" rel="noopener">Open full-size PNG</a></article>
+<article><div class="controls"><label for="select-b">B</label><select id="select-b"><option value="0">Original · Approved reference</option>
+<option value="1">F01 · Pure hairline</option>
+<option value="2">F02 · Soft radius</option>
+<option value="3">F03 · Double rule</option>
+<option value="4">F04 · Clipped octagon</option>
+<option value="5">F05 · Open brackets</option>
+<option value="6">F06 · Inset returns</option>
+<option value="7">F07 · Deco steps</option>
+<option value="8">F08 · Whiplash corners</option>
+<option value="9">F09 · Sweeping arcs</option>
+<option value="10">F10 · Shallow arch</option>
+<option value="11">F11 · Soft superellipse</option>
+<option value="12">F12 · Concave cuts</option>
+<option value="13">F13 · Opposing strokes</option>
+<option value="14">F14 · Side rails</option>
+<option value="15">F15 · Satin bezel</option>
+<option value="16">F16 · Floating inner rule</option>
+<option value="17">F17 · Diamond joins</option>
+<option value="18">F18 · Ribbon crossings</option>
+<option value="19">F19 · Broken rules</option>
+<option value="20">F20 · Tapered crest</option></select></div><a id="link-b" href="F08-whiplash-corners.png" target="_blank" rel="noopener"><img id="image-b" src="F08-whiplash-corners.png" alt="F08 — Whiplash corners"></a><a class="full" id="full-b" href="F08-whiplash-corners.png" target="_blank" rel="noopener">Open full-size PNG</a></article>
+</div>
+</section>
+<section id="all" aria-labelledby="all-title"><div class="section-head"><h2 id="all-title">All 20 variations</h2><p class="note">Click an image for full size, or send any two designs to the comparison above.</p></div><div class="grid">
+<figure id="F01">
+<a href="F01-pure-hairline.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F01-pure-hairline.png" alt="F01 — Pure hairline" width="1673" height="940"></a>
+<figcaption><h3><span>F01</span> Pure hairline</h3>
+<div class="actions"><button type="button" data-side="a" data-index="1">Compare A</button><button type="button" data-side="b" data-index="1">Compare B</button><a href="F01-pure-hairline.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F02">
+<a href="F02-soft-radius.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F02-soft-radius.png" alt="F02 — Soft radius" width="1673" height="940"></a>
+<figcaption><h3><span>F02</span> Soft radius</h3>
+<div class="actions"><button type="button" data-side="a" data-index="2">Compare A</button><button type="button" data-side="b" data-index="2">Compare B</button><a href="F02-soft-radius.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F03">
+<a href="F03-double-rule.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F03-double-rule.png" alt="F03 — Double rule" width="1673" height="940"></a>
+<figcaption><h3><span>F03</span> Double rule</h3>
+<div class="actions"><button type="button" data-side="a" data-index="3">Compare A</button><button type="button" data-side="b" data-index="3">Compare B</button><a href="F03-double-rule.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F04">
+<a href="F04-clipped-octagon.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F04-clipped-octagon.png" alt="F04 — Clipped octagon" width="1673" height="940"></a>
+<figcaption><h3><span>F04</span> Clipped octagon</h3>
+<div class="actions"><button type="button" data-side="a" data-index="4">Compare A</button><button type="button" data-side="b" data-index="4">Compare B</button><a href="F04-clipped-octagon.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F05">
+<a href="F05-open-brackets.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F05-open-brackets.png" alt="F05 — Open brackets" width="1673" height="940"></a>
+<figcaption><h3><span>F05</span> Open brackets</h3>
+<div class="actions"><button type="button" data-side="a" data-index="5">Compare A</button><button type="button" data-side="b" data-index="5">Compare B</button><a href="F05-open-brackets.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F06">
+<a href="F06-inset-returns.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F06-inset-returns.png" alt="F06 — Inset returns" width="1673" height="940"></a>
+<figcaption><h3><span>F06</span> Inset returns</h3>
+<div class="actions"><button type="button" data-side="a" data-index="6">Compare A</button><button type="button" data-side="b" data-index="6">Compare B</button><a href="F06-inset-returns.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F07">
+<a href="F07-deco-steps.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F07-deco-steps.png" alt="F07 — Deco steps" width="1673" height="940"></a>
+<figcaption><h3><span>F07</span> Deco steps</h3>
+<div class="actions"><button type="button" data-side="a" data-index="7">Compare A</button><button type="button" data-side="b" data-index="7">Compare B</button><a href="F07-deco-steps.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F08">
+<a href="F08-whiplash-corners.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F08-whiplash-corners.png" alt="F08 — Whiplash corners" width="1673" height="940"></a>
+<figcaption><h3><span>F08</span> Whiplash corners</h3>
+<div class="actions"><button type="button" data-side="a" data-index="8">Compare A</button><button type="button" data-side="b" data-index="8">Compare B</button><a href="F08-whiplash-corners.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F09">
+<a href="F09-sweeping-arcs.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F09-sweeping-arcs.png" alt="F09 — Sweeping arcs" width="1673" height="940"></a>
+<figcaption><h3><span>F09</span> Sweeping arcs</h3>
+<div class="actions"><button type="button" data-side="a" data-index="9">Compare A</button><button type="button" data-side="b" data-index="9">Compare B</button><a href="F09-sweeping-arcs.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F10">
+<a href="F10-shallow-arch.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F10-shallow-arch.png" alt="F10 — Shallow arch" width="1673" height="940"></a>
+<figcaption><h3><span>F10</span> Shallow arch</h3>
+<div class="actions"><button type="button" data-side="a" data-index="10">Compare A</button><button type="button" data-side="b" data-index="10">Compare B</button><a href="F10-shallow-arch.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F11">
+<a href="F11-soft-superellipse.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F11-soft-superellipse.png" alt="F11 — Soft superellipse" width="1673" height="940"></a>
+<figcaption><h3><span>F11</span> Soft superellipse</h3>
+<div class="actions"><button type="button" data-side="a" data-index="11">Compare A</button><button type="button" data-side="b" data-index="11">Compare B</button><a href="F11-soft-superellipse.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F12">
+<a href="F12-concave-cuts.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F12-concave-cuts.png" alt="F12 — Concave cuts" width="1673" height="940"></a>
+<figcaption><h3><span>F12</span> Concave cuts</h3>
+<div class="actions"><button type="button" data-side="a" data-index="12">Compare A</button><button type="button" data-side="b" data-index="12">Compare B</button><a href="F12-concave-cuts.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F13">
+<a href="F13-opposing-strokes.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F13-opposing-strokes.png" alt="F13 — Opposing strokes" width="1673" height="940"></a>
+<figcaption><h3><span>F13</span> Opposing strokes</h3>
+<div class="actions"><button type="button" data-side="a" data-index="13">Compare A</button><button type="button" data-side="b" data-index="13">Compare B</button><a href="F13-opposing-strokes.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F14">
+<a href="F14-side-rails.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F14-side-rails.png" alt="F14 — Side rails" width="1673" height="940"></a>
+<figcaption><h3><span>F14</span> Side rails</h3>
+<div class="actions"><button type="button" data-side="a" data-index="14">Compare A</button><button type="button" data-side="b" data-index="14">Compare B</button><a href="F14-side-rails.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F15">
+<a href="F15-satin-bezel.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F15-satin-bezel.png" alt="F15 — Satin bezel" width="1673" height="940"></a>
+<figcaption><h3><span>F15</span> Satin bezel</h3>
+<div class="actions"><button type="button" data-side="a" data-index="15">Compare A</button><button type="button" data-side="b" data-index="15">Compare B</button><a href="F15-satin-bezel.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F16">
+<a href="F16-floating-inner-rule.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F16-floating-inner-rule.png" alt="F16 — Floating inner rule" width="1673" height="940"></a>
+<figcaption><h3><span>F16</span> Floating inner rule</h3>
+<div class="actions"><button type="button" data-side="a" data-index="16">Compare A</button><button type="button" data-side="b" data-index="16">Compare B</button><a href="F16-floating-inner-rule.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F17">
+<a href="F17-diamond-joins.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F17-diamond-joins.png" alt="F17 — Diamond joins" width="1673" height="940"></a>
+<figcaption><h3><span>F17</span> Diamond joins</h3>
+<div class="actions"><button type="button" data-side="a" data-index="17">Compare A</button><button type="button" data-side="b" data-index="17">Compare B</button><a href="F17-diamond-joins.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F18">
+<a href="F18-ribbon-crossings.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F18-ribbon-crossings.png" alt="F18 — Ribbon crossings" width="1673" height="940"></a>
+<figcaption><h3><span>F18</span> Ribbon crossings</h3>
+<div class="actions"><button type="button" data-side="a" data-index="18">Compare A</button><button type="button" data-side="b" data-index="18">Compare B</button><a href="F18-ribbon-crossings.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F19">
+<a href="F19-broken-rules.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F19-broken-rules.png" alt="F19 — Broken rules" width="1673" height="940"></a>
+<figcaption><h3><span>F19</span> Broken rules</h3>
+<div class="actions"><button type="button" data-side="a" data-index="19">Compare A</button><button type="button" data-side="b" data-index="19">Compare B</button><a href="F19-broken-rules.png" download>Save PNG</a></div></figcaption></figure>
+<figure id="F20">
+<a href="F20-tapered-crest.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="F20-tapered-crest.png" alt="F20 — Tapered crest" width="1673" height="940"></a>
+<figcaption><h3><span>F20</span> Tapered crest</h3>
+<div class="actions"><button type="button" data-side="a" data-index="20">Compare A</button><button type="button" data-side="b" data-index="20">Compare B</button><a href="F20-tapered-crest.png" download>Save PNG</a></div></figcaption></figure>
+</div></section>
+<footer>Created with ImageGen, one variation at a time. Full-resolution PNGs and all prompts are saved alongside this gallery. This set does not change the Unreal scene.</footer>
+</main>
+<script>
+const choices=[{"number":"Original","name":"Approved reference","file":"reference.png"},{"number":"F01","name":"Pure hairline","file":"F01-pure-hairline.png"},{"number":"F02","name":"Soft radius","file":"F02-soft-radius.png"},{"number":"F03","name":"Double rule","file":"F03-double-rule.png"},{"number":"F04","name":"Clipped octagon","file":"F04-clipped-octagon.png"},{"number":"F05","name":"Open brackets","file":"F05-open-brackets.png"},{"number":"F06","name":"Inset returns","file":"F06-inset-returns.png"},{"number":"F07","name":"Deco steps","file":"F07-deco-steps.png"},{"number":"F08","name":"Whiplash corners","file":"F08-whiplash-corners.png"},{"number":"F09","name":"Sweeping arcs","file":"F09-sweeping-arcs.png"},{"number":"F10","name":"Shallow arch","file":"F10-shallow-arch.png"},{"number":"F11","name":"Soft superellipse","file":"F11-soft-superellipse.png"},{"number":"F12","name":"Concave cuts","file":"F12-concave-cuts.png"},{"number":"F13","name":"Opposing strokes","file":"F13-opposing-strokes.png"},{"number":"F14","name":"Side rails","file":"F14-side-rails.png"},{"number":"F15","name":"Satin bezel","file":"F15-satin-bezel.png"},{"number":"F16","name":"Floating inner rule","file":"F16-floating-inner-rule.png"},{"number":"F17","name":"Diamond joins","file":"F17-diamond-joins.png"},{"number":"F18","name":"Ribbon crossings","file":"F18-ribbon-crossings.png"},{"number":"F19","name":"Broken rules","file":"F19-broken-rules.png"},{"number":"F20","name":"Tapered crest","file":"F20-tapered-crest.png"}];
+function setView(side,index){
+ const item=choices[index]; if(!item)return;
+ document.getElementById('select-'+side).value=String(index);
+ const img=document.getElementById('image-'+side);img.src=item.file;img.alt=item.number+' — '+item.name;
+ for(const prefix of ['link-','full-'])document.getElementById(prefix+side).href=item.file;
+}
+for(const side of ['a','b'])document.getElementById('select-'+side).addEventListener('change',e=>setView(side,Number(e.target.value)));
+document.getElementById('stack').addEventListener('change',e=>document.getElementById('compare-layout').classList.toggle('stacked',e.target.checked));
+document.querySelectorAll('button[data-side]').forEach(button=>button.addEventListener('click',()=>{
+ setView(button.dataset.side,Number(button.dataset.index));
+ document.getElementById('comparison').scrollIntoView({behavior:'instant',block:'start'});
+}));
+setView('a',0);setView('b',8);
+</script>
+</body>
+</html>
+

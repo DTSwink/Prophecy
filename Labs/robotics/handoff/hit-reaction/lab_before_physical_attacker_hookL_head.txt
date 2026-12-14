@@ -1,0 +1,26 @@
+full: 17 attacks with contact over 1208 frames
+  pelvis   peak 4.9 cm · back under 3 cm after 49.5 frames · rebounds 0.94
+  spine_05 peak 17.4 cm · back under 3 cm after 50.4 frames · rebounds 1.65
+  head     peak 48.2 cm · back under 3 cm after 52.6 frames · rebounds 2.00
+  hand_l   peak 18.1 cm · back under 3 cm after 60.0 frames · rebounds 3.82
+  hand_r   peak 12.3 cm · back under 3 cm after 45.7 frames · rebounds 3.47
+  NN pelvis moved 22.9 cm in 0.5 s after the hit
+per hit: victim body, peaks pelvis spine_03 spine_05 head hand_l hand_r (cm), head back under 5 cm (frames)
+    103 hand_l -> neck_01 (hookL)            2.3   2.8  12.7  52.1  15.6  14.4  head<5cm at 27
+    170 hand_l -> neck_01 (hookL)            2.8   2.8  15.7  53.8  14.2  12.4  head<5cm at 90
+    235 hand_l -> neck_01 (hookL)            3.3   3.0  15.7  53.8  16.8  12.4  head<5cm at 30
+    301 hand_l -> neck_01 (hookL)            3.3   4.6  15.2  51.8  17.7  12.1  head<5cm at 26
+    367 hand_l -> neck_01 (hookL)            5.8   4.6  15.0  46.3  23.2  12.7  head<5cm at 32
+    433 hand_l -> neck_01 (hookL)            7.0   6.4  17.2  47.2  23.2  12.7  head<5cm at 89
+    499 hand_l -> neck_01 (hookL)            9.8  12.6  23.5  47.2  21.6  12.9  head<5cm at 23
+    565 hand_l -> neck_01 (hookL)            9.8  12.6  25.4  45.4  21.6  12.9  head<5cm at 32
+    631 lowerarm_l -> clavicle_l (hookL)    10.4  12.1  25.4  44.1  17.7  13.0  head<5cm at 30
+    697 hand_l -> neck_01 (hookL)            9.0  12.1  20.8  47.1  17.7  13.0  head<5cm at 90
+    763 hand_l -> neck_01 (hookL)            3.2   5.6  20.8  47.1  15.4  12.6  head<5cm at 33
+    829 hand_l -> neck_01 (hookL)            3.1   2.8  15.8  46.2  19.5  11.2  head<5cm at 90
+    895 hand_l -> neck_01 (hookL)            2.4   2.8  11.3  48.5  19.5  10.1  head<5cm at 90
+    961 hand_l -> neck_01 (hookL)            2.5   3.0  11.5  48.5  15.9  10.1  head<5cm at 25
+   1027 hand_l -> neck_01 (hookL)            2.9   3.6  15.6  47.9  13.6  12.4  head<5cm at 27
+   1093 hand_l -> neck_01 (hookL)            3.3   4.5  16.9  46.7  16.9  12.4  head<5cm at 25
+   1159 hand_l -> neck_01 (hookL)            3.3   4.5  16.9  45.7  16.9  12.4  head<5cm at 32
+[]

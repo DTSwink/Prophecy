@@ -41,23 +41,28 @@ def validate_curve(points,low,high):
         raise ValueError('Envelope value is outside its allowed range.')
 
 
-def envelope_values(points,positions):
+def envelope_values(points,positions,bend=None):
     points=np.asarray(points,dtype=float)
     # Smoothstep interpolation has flat derivatives at nodes and no overshoot.
     index=np.clip(np.searchsorted(points[:,0],positions,side='right')-1,0,len(points)-2)
     left,right=points[index],points[index+1]
     t=np.clip((positions-left[:,0])/(right[:,0]-left[:,0]),0,1)
+    if bend is not None:
+        curvature=np.asarray(bend,dtype=float)[np.minimum(index+1,len(bend)-1)]
+        # Bias time before smoothstep: + bends late into the arriving point,
+        # - bends early. Endpoint levels and monotonicity are preserved.
+        t=t/(t+(1-t)*np.exp(curvature))
     t=t*t*(3-2*t)
     return left[:,1]+(right[:,1]-left[:,1])*t
 
 
-def volume_envelope(samples,points):
+def volume_envelope(samples,points,bend=None):
     if all(p[1]==1 for p in points):return samples
-    gain=envelope_values(points,np.linspace(0,1,len(samples))).astype(np.float32)
+    gain=envelope_values(points,np.linspace(0,1,len(samples)),bend).astype(np.float32)
     return samples*gain[:,None]
 
 
-def pitch_envelope(samples,rate,points,formants=False,cancel=None):
+def pitch_envelope(samples,rate,points,formants=False,cancel=None,bend=None):
     from audio_engine import HERE,check_cancel
     if all(p[1]==0 for p in points):return samples
     config=json.loads((HERE/'runtime.json').read_text(encoding='utf-8'))
@@ -71,7 +76,7 @@ def pitch_envelope(samples,rate,points,formants=False,cancel=None):
     padded=np.pad(samples,((padding,padding),(0,0)))
     frames=np.arange(0,len(padded),256)
     positions=np.clip((frames-padding)/max(1,len(samples)-1),0,1)
-    shifts=envelope_values(points,positions)
+    shifts=envelope_values(points,positions,bend)
     initial=points[0][1]
     commands='\n'.join(f'{frame} {shift-initial:.9f}'
                        for frame,shift in zip(frames,shifts))

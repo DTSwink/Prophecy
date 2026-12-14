@@ -1,0 +1,9 @@
+{
+  "note": "Weight-fix switches and parameters live in the Dialogue Lab as of 2026-12-05 (settings.json + app.js defaults).",
+  "switches_in_settings_json": { "armTwistFix": "true (default, not stored)", "backSmooth": "true (default, not stored)", "wristTwistFix": "true (default, not stored)", "napeSoft": 0.2 },
+  "TW_shoulder_twist": { "a_upperarm_keeps": 0.12, "b_twist01": 0.5, "c_twist02": 0.88, "weight_nodes_u_along_upperarm": [0.12, 0.5, 0.92] },
+  "WT_wrist_twist": { "b_lowerarm_twist02": 0.35, "c_lowerarm_twist01": 0.7, "weight_nodes_u_along_forearm": [0.12, 0.45, 0.85] },
+  "BW_back_smoothing": { "iters": 16, "lambda": 0.5, "nape": false, "napeDiff": 0, "guard": true, "bones": ["spine_03","spine_04","spine_05","clavicle_l","clavicle_r","upperarm_l","upperarm_r","neck_01","neck_02","head"] },
+  "NSOFT_nape_spike": { "s": 0.2, "y_band_m": [1.425, 1.445, 1.46, 1.48], "x_fade_m": [0.03, 0.065] },
+  "neck": "ORIGINAL weights (user decision 2026-11-09 05:40). fixNeckWeights() exists but is off (only with ?neckfix=1)."
+}

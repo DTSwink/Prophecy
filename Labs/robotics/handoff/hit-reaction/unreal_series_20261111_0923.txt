@@ -1,0 +1,19 @@
+﻿=== per hit: victim body, peaks pelvis spine_03 spine_05 head hand_l hand_r (cm), head back under 5 cm (ticks)
+    114     hand_l -> neck_02       2.0   2.3  10.4  39.2  10.4  14.6  head<5cm at 16
+    198     hand_l -> neck_02       2.4   2.4   9.6  34.8  11.1  17.6  head<5cm at 10
+    249     hand_l -> hand_r        2.4   1.9  10.3  35.5  11.1  17.6  head<5cm at 82
+    309     hand_l -> hand_r        2.1   2.2  10.3  35.5  11.0  10.9  head<5cm at 22
+    378     hand_l -> neck_02       1.4   2.2   4.5  18.0  11.5  12.1  head<5cm at 70
+    438     hand_l -> neck_02       1.6   2.2   5.1  18.0  12.7  12.3  head<5cm at 10
+    498    thigh_l -> hand_r        1.6   2.2   8.9  23.5  12.7   6.4  head<5cm at 73
+    558     hand_l -> neck_02       1.6   2.5   8.9  23.5  11.6   6.4  head<5cm at 13
+    618     hand_l -> neck_02       1.6   2.5   9.4  24.4  10.6   9.3  head<5cm at 74
+    678     hand_l -> neck_02       1.5   3.0  13.3  26.4  10.3   9.3  head<5cm at 74
+    722     hand_l -> hand_l        0.7   3.0  13.3  26.4  16.9   5.5  head<5cm at 30
+    782     foot_l -> foot_l        1.0   2.2  11.2  25.4  16.9   4.6  head<5cm at 30
+    842     foot_l -> foot_l        1.0   1.4   8.0  21.8  15.9   4.2  head<5cm at 89
+    902     foot_l -> foot_l        0.9   1.6  10.5  31.3  14.5   9.6  head<5cm at 90
+    978     foot_l -> foot_l        1.4   2.2  10.5  31.3  11.3  10.8  head<5cm at 14
+   1038     hand_l -> neck_02       1.4   2.2   8.1  30.8   8.4  11.0  head<5cm at 76
+   1098     hand_l -> neck_02       2.1   2.2   8.1  30.8  12.2  13.8  head<5cm at 16
+   1149     hand_l -> hand_r        2.1   1.8   7.7  29.9  12.2  13.8  head<5cm at 23

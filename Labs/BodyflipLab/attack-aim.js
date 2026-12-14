@@ -28,7 +28,7 @@ function create({clip,track,names,parents,reference,sampleHit,launchAt=null,proj
  let bone,point;
  if(launchAt){bone=names.indexOf(track.handBone||'hand_r');point=pose=>launchCenter(launchAt(pose));}
  else {
-  const f=clip.meta.phases.hit,i=Math.min(clip.poses.length-2,Math.floor(f)),source=C.blend(clip.poses[i],clip.poses[i+1],f-i,parents);bone=names.indexOf(C.effector(clip.meta.name));
+  const f=clip.meta.phases.hit,source=C.clipAt(clip,f,parents);bone=names.indexOf(C.effector(clip.meta.name));
   const offset=rotate(qinv(source.q[bone]),sub(clip.meta.hitTarget,source.points[bone]));
   point=pose=>add(pose.points[bone],rotate(pose.q[bone],offset));
  }

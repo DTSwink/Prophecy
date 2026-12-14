@@ -10,8 +10,7 @@ const labels={...T.labels,headbutt:'Headbutt',hookL:'Hook L',hookR:'Hook R',jabL
 function bones(names,parents,includePelvis=true){const spine=names.indexOf('spine_01');return names.map((_,i)=>i).filter(i=>{if(includePelvis&&i===names.indexOf('pelvis'))return true;for(let j=i;j>=0;j=parents[j])if(j===spine)return true;return false;});}
 function at(clip,frame,parents){
  clip.locals ||= clip.poses.map(p=>R.localize(p.points,p.q,parents));
- const f=Math.max(0,Math.min(clip.poses.length-1,frame)),i=Math.min(clip.poses.length-2,Math.floor(f)),u=f-i,a=clip.locals[i],b=clip.locals[i+1];
- return {p:a.p.map((p,j)=>R.add(p,R.mul(R.sub(b.p[j],p),u))),q:a.q.map((q,j)=>R.qslerp(q,b.q[j],u))};
+ return C.localAt(clip.locals,frame,clip.linearJoints ||= C.strikeArm(clip.meta?.name,clip.names)); // (core.js: smooth in-betweens; a thrust's striking arm frame to frame)
 }
 // Keep the authored pelvis and spine rotations on their original joints.
 function distributePelvis(target,reference,names,parents){

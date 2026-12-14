@@ -1,0 +1,376 @@
+{
+ "lines": [
+  {
+   "stem": "00_S1",
+   "tags": "[French accent] [warmly]",
+   "text": "Bonjorn! Pomas frescas, culhidas a l'alba. Dos sòus lo panièr.",
+   "english": "Good morning! Fresh apples, picked at dawn. Two coins a basket."
+  },
+  {
+   "stem": "01_S2",
+   "tags": "[French accent]",
+   "text": "Dos sòus? Me semblan un pauc macadas.",
+   "english": "Two coins? They look a little bruised to me."
+  }
+ ],
+ "voices": [
+  {
+   "id": "kENkNtk0xyzG09WW40xE",
+   "name": "Marcel_FR (on your account: the Seller now)",
+   "gender": "male",
+   "src": "account",
+   "dir": "00_Marcel_FR",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": false
+  },
+  {
+   "id": "t8BrjWUT5Z23DLLBzbuY",
+   "name": "Sarah_FR (on your account)",
+   "gender": "female",
+   "src": "account",
+   "dir": "01_Sarah_FR",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": false
+  },
+  {
+   "id": "GPAQQPp9dazaB2bl4zg9",
+   "name": "Victor_FR (on your account)",
+   "gender": "male",
+   "src": "account",
+   "dir": "02_Victor_FR",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": false
+  },
+  {
+   "owner": "2c5dce6226a4a08d46f6c264a6208fe08b463a8ab0e3bd416f9862cc647b07eb",
+   "id": "Ni1Z2IoM6ZwRc2ca0ZCn",
+   "name": "Antonin - Warm Southern French",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "meridional",
+   "src": "library",
+   "dir": "03_Antonin",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "eebe1b87436c8256b47ea389c11812e566d17df6005204b7a5408894aa9a8d9a",
+   "id": "APbYQosMxYlAnCCBzydW",
+   "name": "Remy - Warm French Narrator",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "meridional",
+   "src": "library",
+   "dir": "04_Remy",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "55f7597b1b5deb1e65c40bb8992f9bb76da0171ae820ed99614b93959c13805b",
+   "id": "eDaM8z1udmnynsRHDkUP",
+   "name": "Vincent - Calm & clear french narrative",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "meridional",
+   "src": "library",
+   "dir": "05_Vincent",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "4ec7f9c82c40e53fe43e4944324cd863dda5393796ef16d61e7062c1bcf0bf50",
+   "id": "NzCI2wsmQgzQiufNpYi7",
+   "name": "Virginie Faup - Soft & Melodic",
+   "gender": "female",
+   "age": "middle_aged",
+   "accent": "meridional",
+   "src": "library",
+   "dir": "06_Virginie_Faup",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "60145c10cfa4618758d3c93dd2f0f93008dbf93eeaee3636fdb99c7f1fc693e1",
+   "id": "fEtpdogpDkBrq53KdupV",
+   "name": "David - Professional Narrator",
+   "gender": "male",
+   "age": "old",
+   "accent": "parisian",
+   "src": "library",
+   "dir": "07_David",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "c1d78ec0593385812dd34dde1a52195d9444395dd42a239df1c23294c4111c2e",
+   "id": "GFj5Qf6cNQ3Lgp8VKBwc",
+   "name": "Olivier - Eccentric and Aged",
+   "gender": "male",
+   "age": "old",
+   "accent": "standard",
+   "src": "library",
+   "dir": "08_Olivier",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "0d357fe193958d2ae321dbd731cdbbec967b8b7c6e820f8eaad75a0aa7dc647a",
+   "id": "EMuO6fFLrXKOryHzij6K",
+   "name": "Grandma Clo – Warm Storyteller",
+   "gender": "female",
+   "age": "old",
+   "accent": "standard",
+   "src": "library",
+   "dir": "09_Grandma_Clo",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "b247dc107f092f9c7fd88dd7ac6a4e149890d670ca93290b7924034b604422c1",
+   "id": "aQROLel5sQbj1vuIVi6B",
+   "name": "Nicolas - Narrator",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "parisian",
+   "src": "library",
+   "dir": "10_Nicolas",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "355cfc2de86712c93ec39cf63479938de9cc11bb4a10635f5c2a9d75d54b5588",
+   "id": "5Qfm4RqcAer0xoyWtoHC",
+   "name": "Maxime - Young and Casual",
+   "gender": "male",
+   "age": "young",
+   "accent": "standard",
+   "src": "library",
+   "dir": "11_Maxime",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "1897946a0a21780e68a5d62fac503bfc5d55ff36c865b7cad3febc06de287d2b",
+   "id": "AfbuxQ9DVtS4azaxN1W7",
+   "name": "Léo - Reassuring and Dynamic",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "parisian",
+   "src": "library",
+   "dir": "12_L_o",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "cf85fd3407013597c7721531f6fb44212866034556a7b7127a3a41d30d81522b",
+   "id": "Qrl71rx6Yg8RvyPYRGCQ",
+   "name": "Guillaume - Narrator",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "13_Guillaume",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "663aa3053b2d2344f6c82f2a97e0ca524607fe239443df86c04cce2a67935782",
+   "id": "NyxenPOqNyllHIzSoPbJ",
+   "name": "Theo - Warm and Young",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "14_Theo",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "b01d096c1d3c905a07c4eacdf5dbf7223c1dfda6c83388343b9ffe128d7f5262",
+   "id": "TTtB1x9U8PF0Vgf20IAP",
+   "name": "Adrien - Deep, Comforting and Warm",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "15_Adrien",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "e9a6840c69b79812b77ea81fa11d55aaf80dcf1938fa0137bf7f514f67f75c99",
+   "id": "a5n9pJUnAhX4fn7lx3uo",
+   "name": "Martin Dupont - Deep, Warm and Aged",
+   "gender": "male",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "16_Martin_Dupont",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "c8ab8bd8aef5940934e8f7ff32a59c17a48c3ef104cd5296a5842912dbdf88c5",
+   "id": "FvmvwvObRqIHojkEGh5N",
+   "name": "Adina - Young, Welcoming and Joyful",
+   "gender": "female",
+   "age": "young",
+   "accent": "standard",
+   "src": "library",
+   "dir": "17_Adina",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "53d56d1e766535d6232a30f650da70c99c78955695b21e29a29241b73aed2723",
+   "id": "YxrwjAKoUKULGd0g8K9Y",
+   "name": "Lucie - Support Agent",
+   "gender": "female",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "18_Lucie",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "d4e9c130f8cfcae0d7b09451a29827b65be3a92681d56b0fe3aff833530be8b5",
+   "id": "6vTyAgAT8PncODBcLjRf",
+   "name": "Claire - Warm, Pretty and Charming",
+   "gender": "female",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "19_Claire",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "9829617f54e50f6c2c19c3d00fb79943933789ef5c5bf78cb906a3880dd294e8",
+   "id": "McVZB9hVxVSk3Equu8EH",
+   "name": "Audrey - Energetic Commercial",
+   "gender": "female",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "20_Audrey",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "e7ea900feea2f5559043791db48d52679e3f47abca446283a8a166e666a4a5dc",
+   "id": "d3AXX0BlgJHYFCuH9X88",
+   "name": "Emilie - Podcast Host",
+   "gender": "female",
+   "age": "middle_aged",
+   "accent": "standard",
+   "src": "library",
+   "dir": "21_Emilie",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  },
+  {
+   "owner": "92e20c8d02816e94ad2f27c8bb74494a6a3719e651fc3d7c34b8e15be6c0a625",
+   "id": "m5U7XCsc8v988k2RJAqN",
+   "name": "Manon - Serious & spontaneous French voice",
+   "gender": "female",
+   "age": "young",
+   "accent": "standard",
+   "src": "library",
+   "dir": "22_Manon",
+   "files": [
+    "00_S1",
+    "01_S2"
+   ],
+   "added": true,
+   "removed": true
+  }
+ ],
+ "credits_used": 1428,
+ "credits_left": 17041
+}

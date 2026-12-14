@@ -56,6 +56,11 @@ class Dashboard:
                 mapping['health/'+tag]=('health/'+tag,1)
             for tag in ('policy_kl','policy_kl_proposed','actor_steps_accepted','actor_steps_rejected','actor_full_rollback','actor_learning_rate'):
                 mapping['Misc/'+'_'.join(x.capitalize() for x in tag.split('_'))]=('optimizer/'+tag,1)
+            for key in ('overhead_fraction','host_seconds','gpu_seconds','reserved_capacity_seconds','sampled_return','sampled_seconds'):
+                mapping['evaluation/'+key]=('evaluation/'+key,1)
+            mapping['1_Info/Samples_Per_Second']=('throughput/wall_transitions_per_second',1)
+            for key in ('crawl_posture_termination_per_1000_ticks','crawl_posture_new_failure_per_1000_ticks','crawl_head_floor_termination_per_1000_ticks','crawl_head_floor_new_failure_per_1000_ticks','crawl_wrist_budget_termination_per_1000_ticks','crawl_wrist_budget_new_failure_per_1000_ticks'):
+                mapping['reward/'+key]=('reward/'+key,1)
             if run.get('training_outcomes'):
                 mapping['normal_termination/Get-up failure percent']=('normal_termination/Get-up failure percent',1)
                 mapping['normal_termination/Get-up_failure_percent']=('normal_termination/Get-up failure percent',1)
@@ -63,14 +68,21 @@ class Dashboard:
                     tag='perturbed_termination/'+label+' failure percent'
                     mapping[tag]=(tag,1)
                     mapping[tag.replace(' ', '_')]=(tag,1)
+                mapping['perturbed_outcome_counts/loco_vel_cap_failures']=('perturbed_outcome_counts/loco_vel_cap_failures',1)
+                mapping['perturbed_outcome_counts/loco_idle_stomp_failures']=('perturbed_outcome_counts/loco_idle_stomp_failures',1)
+                mapping['perturbed_outcome_counts/getup_freeze_failures']=('perturbed_outcome_counts/getup_freeze_failures',1)
             if run['objective']=='world_pose_mse':
                 mapping.update({('loss/'+key):('loss/'+key,1) for key in ('position_mse','orientation_mse','body_pose_mse','head_height_band','pelvis_height_band','feet_lateral','termination_remaining','total')})
             if run['objective'] in ('absolute_walk_mse','uefn_omni_absolute_walk','uefn_crawl_idle_mse'):
-                mapping.update({('loss/'+key):('loss/'+key,1) for key in ('position_mse','linear_velocity_mse','rotation_mse','angular_velocity_mse','flat_com_velocity','pelvis_velocity_extra','motion_prior','extremity_speed_excess','walking_airborne','walking_height_excess','feet_target_velocity','feet_idle_local_rotation','pelvis_horizontal_speed_excess','auto_phase','body_total','total')})
+                mapping.update({('loss/'+key):('loss/'+key,1) for key in ('position_mse','linear_velocity_mse','rotation_mse','angular_velocity_mse','flat_com_velocity','pelvis_velocity_extra','motion_prior','extremity_speed_excess','walking_airborne','walking_height_excess','feet_target_velocity','feet_idle_local_rotation','pelvis_horizontal_speed_excess','thigh_twist_excess','foot_above_pelvis_excess','pelvis_upward_speed_excess','freeze_stall_excess','excess_speed_direct','idle_stomp_direct','auto_phase','body_total','total')})
                 mapping['motion_prior/raw_cost']=('motion_prior/raw_cost',1)
+                for key in ('position','rotation','total'):
+                    tag='reward_cost/perturbed_plus_pose_'+key
+                    mapping[tag]=(tag,1)
                 for key in ('raw','weighted','detected_fraction'):
                     mapping['policy/action_jiggle_'+key]=('policy/action_jiggle_'+key,1)
                 mapping['loss/com2_velocity']=('loss/com2_velocity',1)
+                mapping['loss/hand_forward']=('loss/hand_forward',1)
                 mapping['loss/head_reversal']=('loss/head_reversal',1)
                 mapping['loss/idle_wobble']=('loss/idle_wobble',1)
                 for term in ('excessive_stepping', 'foot_linear_reversal', 'foot_angular_reversal', 'leg_reversal', 'idle_stop', 'idle_pose', 'idle_smooth', 'idle_steps', 'idle_slip', 'idle_posture'):

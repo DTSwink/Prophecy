@@ -55,7 +55,7 @@ class SourceTimeline:
         return np.mod(np.asarray(positions)-self.start,self.duration)<self.length
 
 
-def mapped_waveform(source,source_rate,processed,processed_rate,timeline,start,span,bins=700):
+def mapped_waveform(source,source_rate,processed,processed_rate,timeline,start,span,bins=700,background=None):
     """Min/max actual samples in each source-time column; excluded audio stays visible.
 
     Keep reverse and wrap boundaries between bins, never reduce across the seam.
@@ -75,7 +75,10 @@ def mapped_waveform(source,source_rate,processed,processed_rate,timeline,start,s
         last=b==len(samples)
         lo[last]=np.minimum(lo[last],samples[-1]);hi[last]=np.maximum(hi[last],samples[-1])
         return np.stack((lo,hi),axis=1)
-    peaks=envelope(source,source_rate,edges[:-1],edges[1:])
+    if background is not None and (processed is None or background.shape[2]==processed.shape[1]):
+        overview=envelope(background,len(background)/timeline.duration,edges[:-1],edges[1:])
+        peaks=np.stack((overview[:,0,0],overview[:,1,1]),axis=1)
+    else:peaks=envelope(source,source_rate,edges[:-1],edges[1:])
     if processed is not None:
         if peaks.shape[2]!=processed.shape[1]:
             if processed.shape[1]==1:peaks=envelope(source.mean(axis=1,keepdims=True),source_rate,edges[:-1],edges[1:])

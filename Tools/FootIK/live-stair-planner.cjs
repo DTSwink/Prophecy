@@ -88,7 +88,7 @@ function flatPlan(run,settings,terrain,host,sampled){
  }
  const planned=base.map((p,i)=>({pelvisOffset:0,targets:legs[i].map(l=>p.points[l.foot]),planted:[false,false]}));
  const frames=base.map((pose,i)=>({pose,raw:pose,feet:legs[i].map(l=>({side:l.side,state:'NN',target:pose.points[l.foot],contact:null,error:0,penetration:0})),pelvisOffset:0,root:pose.points[0],influence:0}));
- return {frames,terrain,settings,metrics:{maxPenetration:0,maxReachError:0,maxPelvis:0,maxFlatDeviation:0,pins:[0,0]},speed,duration:run.duration,fps,checkpoint:{plans,planned,legs,base,raw},sample:t=>frames[Math.max(0,Math.min(frames.length-1,Math.round(t*fps)))]};
+ return {frames,terrain,settings,metrics:{maxPenetration:0,maxReachError:0,maxPelvis:0,maxFlatDeviation:0,pins:[0,0]},speed,duration:run.duration,fps,checkpoint:{plans,planned,legs,base,raw},sample:K.frameSampler(frames,fps)};
 }
 function cropSource(source,rows){
  const next={...source,roots:source.roots.slice(rows),poses:source.poses.slice(rows),rootYawDegrees:source.rootYawDegrees?.slice(rows)};
@@ -97,7 +97,7 @@ function cropSource(source,rows){
 function cropModel(model,ticks){
  if(!model)return model;const frames=model.frames.slice(ticks),c=model.checkpoint;
  const checkpoint=c?{plans:c.plans.map(plan=>Object.fromEntries(Object.entries(plan).map(([key,value])=>[key,key==='swings'?value.filter(s=>s.end>=ticks).map(s=>({...s,start:Math.max(0,s.start-ticks),end:s.end-ticks})):Array.isArray(value)?value.slice(ticks):value]))),planned:c.planned.slice(ticks),legs:c.legs.slice(ticks),base:c.base.slice(ticks),raw:c.raw.slice(ticks)}:null;
- return {...model,frames,checkpoint,duration:model.duration-ticks/model.fps,sample:t=>frames[Math.max(0,Math.min(frames.length-1,Math.round(t*model.fps)))]};
+ return {...model,frames,checkpoint,duration:model.duration-ticks/model.fps,sample:K.frameSampler(frames,model.fps)};
 }
 function boundary(previous,candidate,through,baseline){
  if(through<1)return {safe:true,positionM:0,velocityChangeMps:0,pinShiftM:0};

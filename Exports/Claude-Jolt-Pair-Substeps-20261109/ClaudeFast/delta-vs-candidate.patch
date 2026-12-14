@@ -1,0 +1,1220 @@
+--- a/Jolt/Core/LockFreeHashMap.h
++++ b/Jolt/Core/LockFreeHashMap.h
+@@ -119,6 +119,9 @@
+ 	/// Find an element, returns null if not found
+ 	inline const KeyValue *	Find(const Key &inKey, uint64 inKeyHash) const;
+ 
++	/// Unlink a key value pair from its bucket (not thread safe: only while nothing else uses the map). Its memory stays allocated until Clear.
++	inline void				Remove(uint32 inHandle, uint64 inKeyHash);
++
+ 	/// Value of an invalid handle
+ 	const static uint32		cInvalidHandle = uint32(-1);
+ 
+--- a/Jolt/Core/LockFreeHashMap.inl
++++ b/Jolt/Core/LockFreeHashMap.inl
+@@ -245,6 +245,32 @@
+ }
+ 
+ template <class Key, class Value>
++inline void LockFreeHashMap<Key, Value>::Remove(uint32 inHandle, uint64 inKeyHash)
++{
++	atomic<uint32> &bucket = mBuckets[inKeyHash & (mNumBuckets - 1)];
++	uint32 offset = bucket.load(memory_order_relaxed);
++	KeyValue *prev = nullptr;
++	while (offset != cInvalidHandle)
++	{
++		KeyValue *kv = mAllocator.template FromOffset<KeyValue>(offset);
++		if (offset == inHandle)
++		{
++			if (prev == nullptr)
++				bucket.store(kv->mNextOffset, memory_order_relaxed);
++			else
++				prev->mNextOffset = kv->mNextOffset;
++		#ifdef JPH_ENABLE_ASSERTS
++			mNumKeyValues.fetch_sub(1, memory_order_relaxed);
++		#endif // JPH_ENABLE_ASSERTS
++			return;
++		}
++		prev = kv;
++		offset = kv->mNextOffset;
++	}
++	JPH_ASSERT(false, "Key value pair not in map");
++}
++
++template <class Key, class Value>
+ inline uint32 LockFreeHashMap<Key, Value>::ToHandle(const KeyValue *inKeyValue) const
+ {
+ 	return mAllocator.ToOffset(inKeyValue);
+--- a/Jolt/Jolt.cmake
++++ b/Jolt/Jolt.cmake
+@@ -390,6 +390,7 @@
+ 	${JOLT_PHYSICS_ROOT}/Physics/PhysicsSystem.h
+ 	${JOLT_PHYSICS_ROOT}/Physics/PhysicsUpdateContext.cpp
+ 	${JOLT_PHYSICS_ROOT}/Physics/PhysicsUpdateContext.h
++	${JOLT_PHYSICS_ROOT}/Physics/MicrostepJobSystem.h
+ 	${JOLT_PHYSICS_ROOT}/Physics/Ragdoll/Ragdoll.cpp
+ 	${JOLT_PHYSICS_ROOT}/Physics/Ragdoll/Ragdoll.h
+ 	${JOLT_PHYSICS_ROOT}/Physics/SoftBody/SoftBodyContactListener.h
+--- a/Jolt/Physics/Body/BodyManager.cpp
++++ b/Jolt/Physics/Body/BodyManager.cpp
+@@ -444,10 +444,29 @@
+ 
+ 	MotionProperties *mp = ioBody.mMotionProperties;
+ 	uint32 num_active_bodies_val = num_active_bodies.load(memory_order_relaxed);
+-	mp->mIndexInActiveBodies = num_active_bodies_val;
+ 	JPH_ASSERT(num_active_bodies_val < GetMaxBodies());
+-	active_bodies[num_active_bodies_val] = ioBody.GetID();
+-	num_active_bodies.fetch_add(1, memory_order_release); // Increment atomic after setting the body ID so that PhysicsSystem::JobFindCollisions (which doesn't lock the mActiveBodiesMutex) will only read valid IDs
++	if (type == int(EBodyType::RigidBody) && mSelectiveFrontMask != 0 && (ioBody.GetUserData() & mSelectiveFrontMask) != 0)
++	{
++		// Selective substeps: a selected body joins the front block, the (unselected) body in its slot moves to the end
++		uint32 front = mSelectiveFrontCount.load(memory_order_relaxed);
++		if (front < num_active_bodies_val)
++		{
++			BodyID moved = active_bodies[front];
++			active_bodies[num_active_bodies_val] = moved;
++			mBodies[moved.GetIndex()]->mMotionProperties->mIndexInActiveBodies = num_active_bodies_val;
++		}
++		mp->mIndexInActiveBodies = front;
++		active_bodies[front] = ioBody.GetID();
++		num_active_bodies.fetch_add(1, memory_order_release);
++		mSelectiveFrontCount.fetch_add(1, memory_order_release); // Readers of the front block only read [0, count)
++		mSelectiveFrontReshuffled = true;
++	}
++	else
++	{
++		mp->mIndexInActiveBodies = num_active_bodies_val;
++		active_bodies[num_active_bodies_val] = ioBody.GetID();
++		num_active_bodies.fetch_add(1, memory_order_release); // Increment atomic after setting the body ID so that PhysicsSystem::JobFindCollisions (which doesn't lock the mActiveBodiesMutex) will only read valid IDs
++	}
+ 
+ 	// Count CCD bodies
+ 	if (mp->GetMotionQuality() == EMotionQuality::LinearCast)
+@@ -463,6 +482,21 @@
+ 
+ 	uint32 last_body_index = num_active_bodies.load(memory_order_relaxed) - 1;
+ 	MotionProperties *mp = ioBody.mMotionProperties;
++	if (type == int(EBodyType::RigidBody) && mSelectiveFrontMask != 0 && mp->mIndexInActiveBodies < mSelectiveFrontCount.load(memory_order_relaxed))
++	{
++		// Selective substeps: keep the front block contiguous, its last body fills the hole and the hole moves to the block's end
++		uint32 front_last = mSelectiveFrontCount.load(memory_order_relaxed) - 1;
++		if (mp->mIndexInActiveBodies != front_last)
++		{
++			BodyID front_last_id = active_bodies[front_last];
++			active_bodies[mp->mIndexInActiveBodies] = front_last_id;
++			mBodies[front_last_id.GetIndex()]->mMotionProperties->mIndexInActiveBodies = mp->mIndexInActiveBodies;
++			active_bodies[front_last] = ioBody.GetID();
++			mp->mIndexInActiveBodies = front_last;
++		}
++		mSelectiveFrontCount.fetch_sub(1, memory_order_release);
++		mSelectiveFrontReshuffled = true;
++	}
+ 	if (mp->mIndexInActiveBodies != last_body_index)
+ 	{
+ 		// This is not the last body, use the last body to fill the hole
+@@ -523,6 +557,59 @@
+ 		}
+ }
+ 
++uint32 BodyManager::SelectiveBeginFront(uint64 inMask)
++{
++	UniqueLock lock(mActiveBodiesMutex JPH_IF_ENABLE_ASSERTS(, this, EPhysicsLockTypes::ActiveBodiesList));
++
++	JPH_ASSERT(mSelectiveFrontMask == 0 && inMask != 0);
++	BodyID *active_bodies = mActiveBodies[int(EBodyType::RigidBody)];
++	uint32 num_active_bodies = mNumActiveBodies[int(EBodyType::RigidBody)].load(memory_order_relaxed);
++	mSelectiveFrontSwaps.clear();
++	uint32 front = 0;
++	for (uint32 i = 0; i < num_active_bodies; ++i)
++		if ((mBodies[active_bodies[i].GetIndex()]->GetUserData() & inMask) != 0)
++		{
++			if (i != front)
++			{
++				// Everything before i that is selected is in [0, front) already, so the body at front is unselected
++				std::swap(active_bodies[i], active_bodies[front]);
++				mBodies[active_bodies[i].GetIndex()]->mMotionProperties->mIndexInActiveBodies = i;
++				mBodies[active_bodies[front].GetIndex()]->mMotionProperties->mIndexInActiveBodies = front;
++				mSelectiveFrontSwaps.push_back(i);
++				mSelectiveFrontSwaps.push_back(front);
++			}
++			++front;
++		}
++	mSelectiveFrontMask = inMask;
++	mSelectiveFrontCount.store(front, memory_order_release);
++	mSelectiveFrontReshuffled = false;
++	return front;
++}
++
++void BodyManager::SelectiveEndFront()
++{
++	UniqueLock lock(mActiveBodiesMutex JPH_IF_ENABLE_ASSERTS(, this, EPhysicsLockTypes::ActiveBodiesList));
++
++	if (mSelectiveFrontMask == 0)
++		return;
++	if (!mSelectiveFrontReshuffled)
++	{
++		// Undo the swaps in reverse: the list is back in its original order (bodies appended since are past the swapped range)
++		BodyID *active_bodies = mActiveBodies[int(EBodyType::RigidBody)];
++		for (size_t s = mSelectiveFrontSwaps.size(); s > 0; s -= 2)
++		{
++			uint32 i = mSelectiveFrontSwaps[s - 2], j = mSelectiveFrontSwaps[s - 1];
++			std::swap(active_bodies[i], active_bodies[j]);
++			mBodies[active_bodies[i].GetIndex()]->mMotionProperties->mIndexInActiveBodies = i;
++			mBodies[active_bodies[j].GetIndex()]->mMotionProperties->mIndexInActiveBodies = j;
++		}
++	}
++	mSelectiveFrontSwaps.clear();
++	mSelectiveFrontMask = 0;
++	mSelectiveFrontCount.store(0, memory_order_release);
++	mSelectiveFrontReshuffled = false;
++}
++
+ void BodyManager::DeactivateBodies(const BodyID *inBodyIDs, int inNumber)
+ {
+ 	// Don't take lock if no bodies are to be deactivated
+--- a/Jolt/Physics/Body/BodyManager.h
++++ b/Jolt/Physics/Body/BodyManager.h
+@@ -125,6 +125,17 @@
+ 	/// Get the number of active bodies that are using continuous collision detection
+ 	uint32							GetNumActiveCCDBodies() const				{ return mNumActiveCCDBodies; }
+ 
++	/// Selective substeps: move the active rigid bodies whose user data has a bit of inMask to the front of the active list
++	/// and keep them there (bodies of the mask that activate later are inserted at the front too) until SelectiveEndFront.
++	/// Returns the number of them (also GetSelectiveFrontCount). Only call while no jobs touch the active list.
++	uint32							SelectiveBeginFront(uint64 inMask);
++
++	/// Restore the active list order from before SelectiveBeginFront (when nothing reshuffled the front since) and end the mode.
++	void							SelectiveEndFront();
++
++	/// Number of selected bodies at the front of the rigid active list (only meaningful between SelectiveBeginFront / SelectiveEndFront).
++	uint32							GetSelectiveFrontCount() const				{ return mSelectiveFrontCount.load(memory_order_acquire); }
++
+ 	/// Listener that is notified whenever a body is activated/deactivated
+ 	void							SetBodyActivationListener(BodyActivationListener *inListener);
+ 	BodyActivationListener *		GetBodyActivationListener() const			{ return mActivationListener; }
+@@ -376,6 +387,13 @@
+ 	/// How many of the active bodies have continuous collision detection enabled
+ 	uint32							mNumActiveCCDBodies = 0;
+ 
++	/// Selective substeps: the mask of the selected bodies (0 = mode off), how many of them lead the rigid active list,
++	/// the swaps that put them there (pairs of indices, undone in reverse) and whether the front was reshuffled since
++	uint64							mSelectiveFrontMask = 0;
++	atomic<uint32>					mSelectiveFrontCount { 0 };
++	Array<uint32>					mSelectiveFrontSwaps;
++	bool							mSelectiveFrontReshuffled = false;
++
+ 	/// Mutex that protects the mBodiesCacheInvalid array
+ 	mutable Mutex					mBodiesCacheInvalidMutex;
+ 
+--- a/Jolt/Physics/Constraints/ConstraintManager.cpp
++++ b/Jolt/Physics/Constraints/ConstraintManager.cpp
+@@ -116,6 +116,11 @@
+ 	}
+ }
+ 
++void ConstraintManager::sSortByIndex(Constraint **ioBegin, Constraint **ioEnd)
++{
++	QuickSort(ioBegin, ioEnd, [](const Constraint *inLHS, const Constraint *inRHS) { return inLHS->mConstraintIndex < inRHS->mConstraintIndex; });
++}
++
+ void ConstraintManager::sSortConstraints(Constraint **inActiveConstraints, uint32 *inConstraintIdxBegin, uint32 *inConstraintIdxEnd)
+ {
+ 	JPH_PROFILE_FUNCTION();
+--- a/Jolt/Physics/Constraints/ConstraintManager.h
++++ b/Jolt/Physics/Constraints/ConstraintManager.h
+@@ -59,6 +59,9 @@
+ 	/// In order to have a deterministic simulation, we need to sort the constraints of an island before solving them
+ 	static void				sSortConstraints(Constraint **inActiveConstraints, uint32 *inConstraintIdxBegin, uint32 *inConstraintIdxEnd);
+ 
++	/// Selective substeps: sort a list of constraints by constraint index (the order a scan of all constraints gives)
++	static void				sSortByIndex(Constraint **ioBegin, Constraint **ioEnd);
++
+ 	/// Prior to solving the velocity constraints, you must call SetupVelocityConstraints once to precalculate values that are independent of velocity
+ 	static void				sSetupVelocityConstraints(Constraint **inActiveConstraints, uint32 inNumActiveConstraints, float inDeltaTime);
+ 
+--- a/Jolt/Physics/Constraints/ContactConstraintManager.cpp
++++ b/Jolt/Physics/Constraints/ContactConstraintManager.cpp
+@@ -460,6 +460,84 @@
+ 			inListener->OnContactRemoved(kv.GetKey());
+ }
+ 
++void ContactConstraintManager::ManifoldCache::ContactPointRemovedCallbacks(ContactListener *inListener, const uint32 *inBodyPairs, uint inNumBodyPairs)
++{
++	JPH_PROFILE_FUNCTION();
++
++	for (const uint32 *bp = inBodyPairs, *bp_end = inBodyPairs + inNumBodyPairs; bp < bp_end; ++bp)
++		for (uint32 handle = mCachedBodyPairs.FromHandle(*bp)->GetValue().mFirstCachedManifold; handle != ManifoldMap::cInvalidHandle; )
++		{
++			const MKeyValue *kv = mCachedManifolds.FromHandle(handle);
++			if ((kv->GetValue().mFlags & uint16(CachedManifold::EFlags::ContactPersisted)) == 0)
++				inListener->OnContactRemoved(kv->GetKey());
++			handle = kv->GetValue().mNextWithSameBodyPair;
++		}
++}
++
++void ContactConstraintManager::ManifoldCache::RemoveBodyPair(uint32 inBodyPairHandle)
++{
++	const BPKeyValue *bp = mCachedBodyPairs.FromHandle(inBodyPairHandle);
++	for (uint32 handle = bp->GetValue().mFirstCachedManifold; handle != ManifoldMap::cInvalidHandle; )
++	{
++		const MKeyValue *kv = mCachedManifolds.FromHandle(handle);
++		uint32 next = kv->GetValue().mNextWithSameBodyPair;
++		mCachedManifolds.Remove(handle, kv->GetKey().GetHash());
++		handle = next;
++	}
++	mCachedBodyPairs.Remove(inBodyPairHandle, bp->GetKey().GetHash());
++}
++
++void ContactConstraintManager::ManifoldCache::MergeFrom(ManifoldCache &inSource, ContactAllocator &ioContactAllocator)
++{
++	JPH_PROFILE_FUNCTION();
++
++#ifdef JPH_ENABLE_ASSERTS
++	mIsFinalized = false;
++#endif
++	for (BPKeyValue &entry : inSource.mCachedBodyPairs)
++	{
++		const BodyPair &key = entry.GetKey();
++		uint64 key_hash = key.GetHash();
++		if (const BPKeyValue *existing = mCachedBodyPairs.Find(key, key_hash))
++			RemoveBodyPair(mCachedBodyPairs.ToHandle(existing)); // Not expected: the first step's selected pairs were removed
++		BPKeyValue *dest = mCachedBodyPairs.Create(ioContactAllocator, key, key_hash, 0);
++		if (dest == nullptr)
++		{
++			ioContactAllocator.mErrors |= EPhysicsUpdateError::BodyPairCacheFull;
++			break;
++		}
++		const CachedBodyPair &in = entry.GetValue();
++		CachedBodyPair &out = dest->GetValue();
++		memcpy(&out, &in, sizeof(CachedBodyPair));
++		// Copy the manifolds, keeping their order in the body pair's list
++		out.mFirstCachedManifold = ManifoldMap::cInvalidHandle;
++		CachedManifold *tail = nullptr;
++		for (uint32 handle = in.mFirstCachedManifold; handle != ManifoldMap::cInvalidHandle; )
++		{
++			const MKeyValue *old_kv = inSource.mCachedManifolds.FromHandle(handle);
++			const CachedManifold &old_cm = old_kv->GetValue();
++			MKeyValue *new_kv = mCachedManifolds.Create(ioContactAllocator, old_kv->GetKey(), old_kv->GetKey().GetHash(), CachedManifold::sGetRequiredExtraSize(old_cm.mNumContactPoints));
++			if (new_kv == nullptr)
++			{
++				ioContactAllocator.mErrors |= EPhysicsUpdateError::ManifoldCacheFull;
++				break;
++			}
++			memcpy(&new_kv->GetValue(), &old_cm, CachedManifold::sGetRequiredTotalSize(old_cm.mNumContactPoints));
++			new_kv->GetValue().mNextWithSameBodyPair = ManifoldMap::cInvalidHandle;
++			uint32 new_handle = mCachedManifolds.ToHandle(new_kv);
++			if (tail == nullptr)
++				out.mFirstCachedManifold = new_handle;
++			else
++				tail->mNextWithSameBodyPair = new_handle;
++			tail = &new_kv->GetValue();
++			handle = old_cm.mNextWithSameBodyPair;
++		}
++	}
++#ifdef JPH_ENABLE_ASSERTS
++	mIsFinalized = true;
++#endif
++}
++
+ #ifdef JPH_ENABLE_ASSERTS
+ 
+ void ContactConstraintManager::ManifoldCache::Finalize()
+@@ -733,7 +811,7 @@
+ {
+ #ifdef JPH_ENABLE_ASSERTS
+ 	// For the first frame mark this empty buffer as finalized
+-	mCache[mCacheWriteIdx ^ 1].Finalize();
++	mCache[mCacheReadIdx].Finalize();
+ #endif
+ }
+ 
+@@ -758,6 +836,8 @@
+ 	// Init the caches
+ 	mCache[0].Init(inMaxBodyPairs, mMaxConstraints, cached_manifolds_size);
+ 	mCache[1].Init(inMaxBodyPairs, mMaxConstraints, cached_manifolds_size);
++	mMaxBodyPairs = inMaxBodyPairs;
++	mCachedManifoldsSize = cached_manifolds_size;
+ }
+ 
+ void ContactConstraintManager::PrepareConstraintBuffer(PhysicsUpdateContext *inContext)
+@@ -766,7 +846,7 @@
+ 	mUpdateContext = inContext;
+ 
+ 	// Store read / write cache
+-	mReadCache = &mCache[mCacheWriteIdx ^ 1];
++	mReadCache = &mCache[mCacheReadIdx];
+ 	mWriteCache = &mCache[mCacheWriteIdx];
+ 
+ 	// Allocate temporary constraint buffer
+@@ -1077,6 +1157,8 @@
+ 	BPKeyValue *output_bp_kv = mWriteCache->Create(ioContactAllocator, body_pair_key, body_pair_hash);
+ 	if (output_bp_kv == nullptr)
+ 		return; // Out of cache space
++	if (mSelectiveRecord.load(memory_order_relaxed))
++		SelectiveRecordBodyPair(*body1, *body2, output_bp_kv);
+ 	CachedBodyPair *output_cbp = &output_bp_kv->GetValue();
+ 	memcpy(output_cbp, &input_cbp, sizeof(CachedBodyPair));
+ 
+@@ -1130,6 +1212,8 @@
+ 	BPKeyValue *body_pair_kv = mWriteCache->Create(ioContactAllocator, body_pair_key, body_pair_hash);
+ 	if (body_pair_kv == nullptr)
+ 		return nullptr; // Out of cache space
++	if (mSelectiveRecord.load(memory_order_relaxed))
++		SelectiveRecordBodyPair(*body1, *body2, body_pair_kv);
+ 	CachedBodyPair *cbp = &body_pair_kv->GetValue();
+ 	cbp->mFirstCachedManifold = ManifoldMap::cInvalidHandle;
+ 
+@@ -1536,8 +1620,22 @@
+ 	JPH_ASSERT(old_write_cache.GetNumManifolds() == inExpectedNumManifolds);
+ #endif
+ 
++	if (mSelectiveFrame && mCacheReadIdx == mSelectiveFrameCacheIdx)
++	{
++		// First microstep: the first step's cache stays (its unselected pairs are deferred to the next update), only its
++		// selected pairs can have ended here. The microstep's cache becomes the read cache, the spare one the write cache.
++		if (mContactListener != nullptr)
++			mCache[mSelectiveFrameCacheIdx].ContactPointRemovedCallbacks(mContactListener, mSelectivePairs.data(), min<uint>(mNumSelectivePairs.load(memory_order_relaxed), uint(mSelectivePairs.size())));
++		int spare = 3 - mCacheReadIdx - mCacheWriteIdx;
++		mCacheReadIdx = mCacheWriteIdx;
++		mCacheWriteIdx = spare;
++		mCache[spare].Clear();
++		mCache[spare].Prepare(inExpectedNumBodyPairs, inExpectedNumManifolds);
++		return;
++	}
++
+ 	// Buffers are now complete, make write buffer the read buffer
+-	mCacheWriteIdx ^= 1;
++	std::swap(mCacheReadIdx, mCacheWriteIdx);
+ 
+ 	// Get the old read cache / new write cache
+ 	ManifoldCache &old_read_cache = mCache[mCacheWriteIdx];
+@@ -1551,12 +1649,21 @@
+ 
+ 	// Use the amount of contacts from the last iteration to determine the amount of buckets to use in the hash map for the next iteration
+ 	old_read_cache.Prepare(inExpectedNumBodyPairs, inExpectedNumManifolds);
++
++	if (mSelectiveFrame && mSelectiveFrameCacheIdx < 0)
++	{
++		// End of the first step: keep its cache through the microsteps
++		mSelectiveFrameCacheIdx = mCacheReadIdx;
++		mSelectiveRecord.store(false, memory_order_relaxed);
++		mSelectiveFirstNumBodyPairs = inExpectedNumBodyPairs;
++		mSelectiveFirstNumManifolds = inExpectedNumManifolds;
++	}
+ }
+ 
+ bool ContactConstraintManager::WereBodiesInContact(const BodyID &inBody1ID, const BodyID &inBody2ID) const
+ {
+ 	// The body pair needs to be in the cache and it needs to have a manifold (otherwise it's just a record indicating that there are no collisions)
+-	const ManifoldCache &read_cache = mCache[mCacheWriteIdx ^ 1];
++	const ManifoldCache &read_cache = mCache[mCacheReadIdx];
+ 	BodyPair key;
+ 	if (inBody1ID < inBody2ID)
+ 		key = BodyPair(inBody1ID, inBody2ID);
+@@ -1564,6 +1671,14 @@
+ 		key = BodyPair(inBody2ID, inBody1ID);
+ 	uint64 key_hash = key.GetHash();
+ 	const BPKeyValue *kv = read_cache.Find(key, key_hash);
++	if (kv == nullptr && mSelectiveFrame && mSelectiveFrameCacheIdx >= 0 && mCacheReadIdx != mSelectiveFrameCacheIdx && mUpdateContext != nullptr)
++	{
++		// During the microsteps a pair with an unselected dynamic body is still in the first step's cache
++		const Body &b1 = mUpdateContext->mBodyManager->GetBody(inBody1ID), &b2 = mUpdateContext->mBodyManager->GetBody(inBody2ID);
++		uint64 mask = mPhysicsSettings.mSelectiveSubstepMask;
++		if ((b1.IsDynamic() && (b1.GetUserData() & mask) == 0) || (b2.IsDynamic() && (b2.GetUserData() & mask) == 0))
++			kv = mCache[mSelectiveFrameCacheIdx].Find(key, key_hash);
++	}
+ 	return kv != nullptr && kv->GetValue().mFirstCachedManifold != ManifoldMap::cInvalidHandle;
+ }
+ 
+@@ -2060,45 +2175,65 @@
+ 
+ bool ContactConstraintManager::IsSelectiveFirstStep() const { return mUpdateContext->mSelectiveFirstStep; }
+ 
+-void ContactConstraintManager::CarryDeferredContacts(uint32 &outPairs, uint32 &outManifolds, EPhysicsUpdateError &outError)
++void ContactConstraintManager::SelectiveRecordBodyPair(const Body &inBody1, const Body &inBody2, const BPKeyValue *inBodyPair)
+ {
+-    // All preceding jobs have joined; body IDs and the read cache are stable.
+-    ContactAllocator allocator(GetContactAllocator());
+-    Array<const BPKeyValue *> pairs;
+-    mReadCache->GetAllBodyPairsSorted(pairs);
+-    for (const BPKeyValue *entry : pairs)
+-    {
+-        const BodyPair &key = entry->GetKey();
+-        const Body &a = mUpdateContext->mBodyManager->GetBody(key.mBodyA);
+-        const Body &b = mUpdateContext->mBodyManager->GetBody(key.mBodyB);
+-        uint64 mask = mPhysicsSettings.mSelectiveSubstepMask;
+-        bool deferred = (a.IsDynamic() && (a.GetUserData() & mask) == 0) || (b.IsDynamic() && (b.GetUserData() & mask) == 0);
+-        if (!deferred) continue;
+-        BPKeyValue *dest = mWriteCache->Create(allocator, key, key.GetHash());
+-        if (!dest) break;
+-        auto &out = dest->GetValue();
+-        const auto &in = entry->GetValue();
+-        memcpy(&out, &in, sizeof(CachedBodyPair));
+-        uint32 head = ManifoldMap::cInvalidHandle;
+-        for (uint32 h = in.mFirstCachedManifold; h != ManifoldMap::cInvalidHandle;)
+-        {
+-            const auto *old = mReadCache->FromHandle(h);
+-            const auto &value = old->GetValue();
+-            auto *next = mWriteCache->Create(allocator, old->GetKey(), old->GetKey().GetHash(), value.mNumContactPoints);
+-            if (!next) break;
+-            auto &copy = next->GetValue();
+-            memcpy(&copy, &value, CachedManifold::sGetRequiredTotalSize(value.mNumContactPoints));
+-            copy.mFlags.store(0, memory_order_relaxed);
+-            copy.mNextWithSameBodyPair = head;
+-            head = mWriteCache->ToHandle(next);
+-            value.mFlags |= (uint16)CachedManifold::EFlags::ContactPersisted;
+-            h = value.mNextWithSameBodyPair;
+-        }
+-        out.mFirstCachedManifold = head;
+-    }
+-    outPairs = allocator.mNumBodyPairs;
+-    outManifolds = allocator.mNumManifolds;
+-    outError = allocator.mErrors;
++	uint64 mask = mPhysicsSettings.mSelectiveSubstepMask;
++	if ((inBody1.IsDynamic() && (inBody1.GetUserData() & mask) == 0) || (inBody2.IsDynamic() && (inBody2.GetUserData() & mask) == 0))
++		return; // Deferred pair: stays in the first step's cache
++	uint32 idx = mNumSelectivePairs.fetch_add(1, memory_order_relaxed);
++	if (idx < mSelectivePairs.size())
++		mSelectivePairs[idx] = mWriteCache->ToHandle(inBodyPair);
++}
++
++void ContactConstraintManager::SelectiveBeginFrame()
++{
++	if (!mSelectiveCacheInitialized)
++	{
++		// Only updates with selective substeps need the third cache
++		mCache[2].Init(mMaxBodyPairs, mMaxConstraints, mCachedManifoldsSize);
++		mSelectivePairs.resize(mMaxBodyPairs);
++		mSelectiveCacheInitialized = true;
++	}
++	mSelectiveFrame = true;
++	mSelectiveFrameCacheIdx = -1;
++	mNumSelectivePairs.store(0, memory_order_relaxed);
++	mSelectiveRecord.store(true, memory_order_relaxed);
++}
++
++EPhysicsUpdateError ContactConstraintManager::SelectiveEndFrame()
++{
++	EPhysicsUpdateError errors = EPhysicsUpdateError::None;
++	if (!mSelectiveFrame)
++		return errors;
++	mSelectiveFrame = false;
++	mSelectiveRecord.store(false, memory_order_relaxed);
++	int frame_idx = mSelectiveFrameCacheIdx;
++	mSelectiveFrameCacheIdx = -1;
++	if (frame_idx < 0 || frame_idx == mCacheReadIdx)
++		return errors; // No microstep finished
++
++	// The first step's cache minus its selected pairs, plus the last microstep's (all selected) pairs, is what the next
++	// update reads; the last microstep's cache is emptied
++	ManifoldCache &frame_cache = mCache[frame_idx];
++	ManifoldCache &micro_cache = mCache[mCacheReadIdx];
++	uint num_selected = mNumSelectivePairs.load(memory_order_relaxed);
++	if (num_selected > mSelectivePairs.size())
++	{
++		errors = EPhysicsUpdateError::ManifoldCacheFull; // Can't happen: there are at most mMaxBodyPairs body pairs
++		num_selected = uint(mSelectivePairs.size());
++	}
++	for (uint i = 0; i < num_selected; ++i)
++		frame_cache.RemoveBodyPair(mSelectivePairs[i]);
++	ContactAllocator allocator = frame_cache.GetContactAllocator();
++	frame_cache.MergeFrom(micro_cache, allocator);
++	errors |= allocator.mErrors;
++	micro_cache.Clear();
++
++	// The current write cache is empty (the last step cleared it); size it like the first step's cache
++	mCacheReadIdx = frame_idx;
++	mCache[mCacheWriteIdx].Clear();
++	mCache[mCacheWriteIdx].Prepare(mSelectiveFirstNumBodyPairs, mSelectiveFirstNumManifolds);
++	return errors;
+ }
+ 
+ void ContactConstraintManager::RecycleConstraintBuffer()
+@@ -2107,7 +2242,7 @@
+ 	mNumConstraintsAndNextConstraintOffset = 0;
+ 
+ 	// Store read / write cache
+-	mReadCache = &mCache[mCacheWriteIdx ^ 1];
++	mReadCache = &mCache[mCacheReadIdx];
+ 	mWriteCache = &mCache[mCacheWriteIdx];
+ }
+ 
+@@ -2128,17 +2263,17 @@
+ 
+ void ContactConstraintManager::SaveState(StateRecorder &inStream, const StateRecorderFilter *inFilter) const
+ {
+-	mCache[mCacheWriteIdx ^ 1].SaveState(inStream, inFilter);
++	mCache[mCacheReadIdx].SaveState(inStream, inFilter);
+ }
+ 
+ bool ContactConstraintManager::RestoreState(StateRecorder &inStream, const StateRecorderFilter *inFilter)
+ {
+-	bool success = mCache[mCacheWriteIdx].RestoreState(mCache[mCacheWriteIdx ^ 1], inStream, inFilter);
++	bool success = mCache[mCacheWriteIdx].RestoreState(mCache[mCacheReadIdx], inStream, inFilter);
+ 
+ 	// If this is the last part, the cache is finalized
+ 	if (inStream.IsLastPart())
+ 	{
+-		mCacheWriteIdx ^= 1;
++		std::swap(mCacheReadIdx, mCacheWriteIdx);
+ 		mCache[mCacheWriteIdx].Clear();
+ 	}
+ 
+--- a/Jolt/Physics/Constraints/ContactConstraintManager.h
++++ b/Jolt/Physics/Constraints/ContactConstraintManager.h
+@@ -238,9 +238,16 @@
+ 
+ 	/// Recycle the constraint buffer. Should be called between collision simulation steps.
+ 	void						RecycleConstraintBuffer();
+-    void CarryDeferredContacts(uint32 &outPairs, uint32 &outManifolds, EPhysicsUpdateError &outError);
+     bool IsSelectiveFirstStep() const;
+ 
++	/// Selective substeps, for an update whose first collision step is followed by microsteps (only the selected bodies).
++	/// The first step's contact cache stays as it is for the pairs with an unselected dynamic body (deferred to the next
++	/// first step), the microsteps pass the selected pairs between the two other caches, and SelectiveEndFrame merges the
++	/// last microstep's pairs back into the first step's cache, replacing its selected pairs. Call SelectiveBeginFrame
++	/// after PrepareConstraintBuffer and SelectiveEndFrame after the last step (all jobs done) before FinishConstraintBuffer.
++	void						SelectiveBeginFrame();
++	EPhysicsUpdateError			SelectiveEndFrame();
++
+ 	/// Terminate the constraint buffer. Should be called after simulation ends.
+ 	void						FinishConstraintBuffer();
+ 
+@@ -398,6 +405,18 @@
+ 		void					GetAllCCDManifoldsSorted(Array<const MKeyValue *> &outAll) const;
+ 		void					ContactPointRemovedCallbacks(ContactListener *inListener);
+ 
++		/// Selective substeps: contact removed callbacks for the not persisted manifolds of the given body pairs only
++		void					ContactPointRemovedCallbacks(ContactListener *inListener, const uint32 *inBodyPairs, uint inNumBodyPairs);
++
++		/// Selective substeps: unlink a body pair and its manifolds (single threaded; the memory stays until Clear)
++		void					RemoveBodyPair(uint32 inBodyPairHandle);
++
++		/// Selective substeps: copy all body pairs and manifolds of inSource into this cache, replacing entries with the same key (single threaded)
++		void					MergeFrom(ManifoldCache &inSource, ContactAllocator &ioContactAllocator);
++
++		/// Handle of a body pair entry
++		uint32					ToHandle(const BPKeyValue *inKeyValue) const					{ return mCachedBodyPairs.ToHandle(inKeyValue); }
++
+ #ifdef JPH_ENABLE_ASSERTS
+ 		/// Get the amount of manifolds in the cache
+ 		uint					GetNumManifolds() const						{ return mCachedManifolds.GetNumKeyValues(); }
+@@ -431,8 +450,22 @@
+ #endif
+ 	};
+ 
+-	ManifoldCache				mCache[2];									///< We have one cache to read from and one to write to
++	ManifoldCache				mCache[3];									///< We have one cache to read from and one to write to (the third is only initialized and used by selective substeps)
+ 	int							mCacheWriteIdx = 0;							///< Which cache we're currently writing to
++	int							mCacheReadIdx = 1;							///< Which cache we're currently reading from
++
++	// Selective substeps (see SelectiveBeginFrame)
++	void						SelectiveRecordBodyPair(const Body &inBody1, const Body &inBody2, const BPKeyValue *inBodyPair);
++	bool						mSelectiveFrame = false;					///< This update has microsteps after the first step
++	atomic<bool>				mSelectiveRecord { false };					///< The first step records its selected body pairs
++	int							mSelectiveFrameCacheIdx = -1;				///< The first step's cache, kept during the microsteps
++	uint						mSelectiveFirstNumBodyPairs = 0;			///< Size of the first step's cache, to size the next update's write cache
++	uint						mSelectiveFirstNumManifolds = 0;
++	uint						mMaxBodyPairs = 0;
++	uint						mCachedManifoldsSize = 0;
++	bool						mSelectiveCacheInitialized = false;			///< mCache[2] and mSelectivePairs are allocated
++	Array<uint32>				mSelectivePairs;							///< Handles of the first step's selected body pairs (in mSelectiveFrameCacheIdx)
++	atomic<uint32>				mNumSelectivePairs { 0 };
+ 	ManifoldCache *				mReadCache = nullptr;						///< The cache we're currently reading from (fixed at the start of the step so that it remains even after we swap mCacheWriteIdx in FinalizeContactCacheAndCallContactPointRemovedCallbacks, valid only during stepping)
+ 	ManifoldCache *				mWriteCache = nullptr;						///< The cache we're currently writing to (fixed at the start of the step so that it remains even after we swap mCacheWriteIdx in FinalizeContactCacheAndCallContactPointRemovedCallbacks, valid only during stepping)
+ 
+--- a/Jolt/Physics/PhysicsSystem.cpp
++++ b/Jolt/Physics/PhysicsSystem.cpp
+@@ -33,6 +33,7 @@
+ #include <Jolt/Core/JobSystem.h>
+ #include <Jolt/Core/TempAllocator.h>
+ #include <Jolt/Core/QuickSort.h>
++#include <Jolt/Physics/MicrostepJobSystem.h>
+ #include <Jolt/Core/ScopeExit.h>
+ #ifdef JPH_DEBUG_RENDERER
+ 	#include <Jolt/Renderer/DebugRenderer.h>
+@@ -40,6 +41,13 @@
+ 
+ JPH_NAMESPACE_BEGIN
+ 
++// Number of rigid active bodies a step processes: on selective microsteps only the selected block at the front of the list
++static inline uint32 sNumActiveRigidBodiesForStep(const BodyManager &inBodyManager, const PhysicsUpdateContext *inContext)
++{
++	return inContext->mSelectiveFront? inBodyManager.GetSelectiveFrontCount() : inBodyManager.GetNumActiveBodies(EBodyType::RigidBody);
++}
++
++
+ #ifdef JPH_DEBUG_RENDERER
+ bool PhysicsSystem::sDrawMotionQualityLinearCast = false;
+ #endif // JPH_DEBUG_RENDERER
+@@ -226,6 +234,7 @@
+ 	context.mIslandBuilder = &mIslandBuilder;
+ 	context.mStepDeltaTime = step_delta_time;
+ 	context.mSelectiveFrameDeltaTime = inDeltaTime;
++	context.mSelectiveMicrosteps = mPhysicsSettings.mSelectiveSubstepMask != 0 && inCollisionSteps > 1;
+ 	context.mWarmStartImpulseRatio = warm_start_impulse_ratio;
+ 	context.mSteps.resize(inCollisionSteps);
+ 
+@@ -264,6 +273,15 @@
+ 	// Number of integrate velocity jobs depends on number of active bodies.
+ 	int default_num_integrate_velocity_jobs = max(1, min(((int)num_active_rigid_bodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize, default_max_concurrency));
+ 
++	// Selective substeps: the microsteps' jobs run inline (see mMicrostepJobSystem)
++	JobSystem *microstep_job_system = inJobSystem;
++	if (context.mSelectiveMicrosteps)
++	{
++		if (mMicrostepJobSystem == nullptr)
++			mMicrostepJobSystem = std::make_unique<MicrostepJobSystem>(cMaxPhysicsJobs);
++		microstep_job_system = mMicrostepJobSystem.get();
++	}
++
+ 	{
+ 		JPH_PROFILE("Build Jobs");
+ 
+@@ -286,10 +304,12 @@
+ 			step.mContext = &context;
+ 			step.mIsFirst = is_first_step;
+ 			step.mIsLast = is_last_step;
++			step.mInlineJobs = small_microstep;
++			JobSystem *step_job_system = small_microstep? microstep_job_system : inJobSystem;
+ 
+ 			// Create job to do broadphase finalization
+ 			// This job must finish before integrating velocities. Until then the positions will not be updated neither will bodies be added / removed.
+-			step.mUpdateBroadphaseFinalize = inJobSystem->CreateJob("UpdateBroadPhaseFinalize", cColorUpdateBroadPhaseFinalize, [&context, &step]()
++			step.mUpdateBroadphaseFinalize = step_job_system->CreateJob("UpdateBroadPhaseFinalize", cColorUpdateBroadPhaseFinalize, [&context, &step]()
+ 				{
+ 					// Validate that all find collision jobs have stopped
+ 					JPH_ASSERT(step.mActiveFindCollisionJobs.load(memory_order_relaxed) == 0);
+@@ -307,7 +327,7 @@
+ 			// Start job immediately: Start the prepare broadphase
+ 			// Must be done under body lock protection since the order is body locks then broadphase mutex
+ 			// If this is turned around the RemoveBody call will hang since it locks in that order
+-			step.mBroadPhasePrepare = inJobSystem->CreateJob("UpdateBroadPhasePrepare", cColorUpdateBroadPhasePrepare, [&context, &step]()
++			step.mBroadPhasePrepare = step_job_system->CreateJob("UpdateBroadPhasePrepare", cColorUpdateBroadPhasePrepare, [&context, &step]()
+ 				{
+ 					// Prepare the broadphase update
+ 					step.mBroadPhaseUpdateState = context.mPhysicsSystem->mBroadPhase->UpdatePrepare();
+@@ -325,7 +345,7 @@
+ 			{
+ 				// Build islands from constraints may activate additional bodies, so the first job will wait for this to finish in order to not miss any active bodies
+ 				int num_dep_build_islands_from_constraints = i == 0? 1 : 0;
+-				step.mFindCollisions[i] = inJobSystem->CreateJob("FindCollisions", cColorFindCollisions, [&step, i]()
++				step.mFindCollisions[i] = step_job_system->CreateJob("FindCollisions", cColorFindCollisions, [&step, i]()
+ 					{
+ 						step.mContext->mPhysicsSystem->JobFindCollisions(&step, i);
+ 					}, num_apply_gravity_jobs + num_determine_active_constraints_jobs + 1 + num_dep_build_islands_from_constraints); // depends on: apply gravity, determine active constraints, finish building jobs, build islands from constraints
+@@ -347,9 +367,13 @@
+ 				// Allocate memory for storing the active constraints
+ 				JPH_ASSERT(context.mActiveConstraints == nullptr);
+ 				context.mActiveConstraints = static_cast<Constraint **>(inTempAllocator->Allocate(mConstraintManager.GetNumConstraints() * sizeof(Constraint *)));
++				if (context.mSelectiveMicrosteps)
++					context.mSelectiveConstraints = static_cast<Constraint **>(inTempAllocator->Allocate(mConstraintManager.GetNumConstraints() * sizeof(Constraint *))); // nullptr when there are no constraints
+ 
+ 				// Prepare contact buffer
+ 				mContactManager.PrepareConstraintBuffer(&context);
++				if (context.mSelectiveMicrosteps)
++					mContactManager.SelectiveBeginFrame();
+ 
+ 				// Setup island builder
+ 				mIslandBuilder.PrepareContactConstraints(mContactManager.GetMaxConstraints(), context.mTempAllocator);
+@@ -358,7 +382,7 @@
+ 			// This job applies gravity to all active bodies
+ 			step.mApplyGravity.resize(num_apply_gravity_jobs);
+ 			for (int i = 0; i < num_apply_gravity_jobs; ++i)
+-				step.mApplyGravity[i] = inJobSystem->CreateJob("ApplyGravity", cColorApplyGravity, [&context, &step]()
++				step.mApplyGravity[i] = step_job_system->CreateJob("ApplyGravity", cColorApplyGravity, [&context, &step]()
+ 					{
+ 						context.mPhysicsSystem->JobApplyGravity(&context, &step);
+ 
+@@ -368,7 +392,7 @@
+ 			// This job will setup velocity constraints for non-collision constraints
+ 			step.mSetupVelocityConstraints.resize(num_setup_velocity_constraints_jobs);
+ 			for (int i = 0; i < num_setup_velocity_constraints_jobs; ++i)
+-				step.mSetupVelocityConstraints[i] = inJobSystem->CreateJob("SetupVelocityConstraints", cColorSetupVelocityConstraints, [&context, &step]()
++				step.mSetupVelocityConstraints[i] = step_job_system->CreateJob("SetupVelocityConstraints", cColorSetupVelocityConstraints, [&context, &step]()
+ 					{
+ 						context.mPhysicsSystem->JobSetupVelocityConstraints(context.mStepDeltaTime, &step);
+ 
+@@ -376,7 +400,7 @@
+ 					}, num_determine_active_constraints_jobs + 1); // depends on: determine active constraints, finish building jobs
+ 
+ 			// This job will build islands from constraints
+-			step.mBuildIslandsFromConstraints = inJobSystem->CreateJob("BuildIslandsFromConstraints", cColorBuildIslandsFromConstraints, [&context, &step]()
++			step.mBuildIslandsFromConstraints = step_job_system->CreateJob("BuildIslandsFromConstraints", cColorBuildIslandsFromConstraints, [&context, &step]()
+ 				{
+ 					context.mPhysicsSystem->JobBuildIslandsFromConstraints(&context, &step);
+ 
+@@ -387,7 +411,7 @@
+ 			// This job determines active constraints
+ 			step.mDetermineActiveConstraints.resize(num_determine_active_constraints_jobs);
+ 			for (int i = 0; i < num_determine_active_constraints_jobs; ++i)
+-				step.mDetermineActiveConstraints[i] = inJobSystem->CreateJob("DetermineActiveConstraints", cColorDetermineActiveConstraints, [&context, &step]()
++				step.mDetermineActiveConstraints[i] = step_job_system->CreateJob("DetermineActiveConstraints", cColorDetermineActiveConstraints, [&context, &step]()
+ 					{
+ 						context.mPhysicsSystem->JobDetermineActiveConstraints(&step);
+ 
+@@ -401,7 +425,7 @@
+ 			// This job calls the step listeners
+ 			step.mStepListeners.resize(num_step_listener_jobs);
+ 			for (int i = 0; i < num_step_listener_jobs; ++i)
+-				step.mStepListeners[i] = inJobSystem->CreateJob("StepListeners", cColorStepListeners, [&context, &step]()
++				step.mStepListeners[i] = step_job_system->CreateJob("StepListeners", cColorStepListeners, [&context, &step]()
+ 					{
+ 						// Call the step listeners
+ 						context.mPhysicsSystem->JobStepListeners(&step);
+@@ -416,7 +440,7 @@
+ 				context.mSteps[step_idx - 1].mStartNextStep.RemoveDependency();
+ 
+ 			// This job will finalize the simulation islands
+-			step.mFinalizeIslands = inJobSystem->CreateJob("FinalizeIslands", cColorFinalizeIslands, [&context, &step]()
++			step.mFinalizeIslands = step_job_system->CreateJob("FinalizeIslands", cColorFinalizeIslands, [&context, &step]()
+ 				{
+ 					// Validate that all find collision jobs have stopped
+ 					JPH_ASSERT(step.mActiveFindCollisionJobs.load(memory_order_relaxed) == 0);
+@@ -432,7 +456,7 @@
+ 			step.mBuildIslandsFromConstraints.RemoveDependency();
+ 
+ 			// This job will call the contact removed callbacks
+-			step.mContactRemovedCallbacks = inJobSystem->CreateJob("ContactRemovedCallbacks", cColorContactRemovedCallbacks, [&context, &step]()
++			step.mContactRemovedCallbacks = step_job_system->CreateJob("ContactRemovedCallbacks", cColorContactRemovedCallbacks, [&context, &step]()
+ 				{
+ 					context.mPhysicsSystem->JobContactRemovedCallbacks(&step);
+ 
+@@ -442,7 +466,7 @@
+ 
+ 			// This job will set the island index on each body (only used for debug drawing purposes)
+ 			// It will also delete any bodies that have been destroyed in the last frame
+-			step.mBodySetIslandIndex = inJobSystem->CreateJob("BodySetIslandIndex", cColorBodySetIslandIndex, [&context, &step]()
++			step.mBodySetIslandIndex = step_job_system->CreateJob("BodySetIslandIndex", cColorBodySetIslandIndex, [&context, &step]()
+ 				{
+ 					context.mPhysicsSystem->JobBodySetIslandIndex();
+ 
+@@ -453,7 +477,7 @@
+ 			if (!is_last_step)
+ 			{
+ 				PhysicsUpdateContext::Step *next_step = &context.mSteps[step_idx + 1];
+-				step.mStartNextStep = inJobSystem->CreateJob("StartNextStep", cColorStartNextStep, [this, next_step]()
++				step.mStartNextStep = step_job_system->CreateJob("StartNextStep", cColorStartNextStep, [this, next_step]()
+ 					{
+ 						if ((next_step->mContext->mErrors.load(memory_order_relaxed) & uint32(EPhysicsUpdateError::NumericalFailure)) != 0)
+ 						{
+@@ -480,7 +504,16 @@
+ 
+ 						// Store the number of active bodies at the start of the step
+ 						next_step->mContext->mSelectiveFirstStep = false;
+-						next_step->mNumActiveBodiesAtStepStart = mBodyManager.GetNumActiveBodies(EBodyType::RigidBody);
++						PhysicsUpdateContext *step_context = next_step->mContext; // (not "context": that is a local of Update)
++						if (step_context->mSelectiveMicrosteps && !step_context->mSelectiveFront)
++						{
++							// From here on the microsteps only process the selected bodies, which now lead the active list,
++							// and the selected joints of the first step (sorted by index: the order a single scan gives)
++							mBodyManager.SelectiveBeginFront(mPhysicsSettings.mSelectiveSubstepMask);
++							ConstraintManager::sSortByIndex(step_context->mSelectiveConstraints, step_context->mSelectiveConstraints + step_context->mNumSelectiveConstraints.load(memory_order_relaxed));
++							step_context->mSelectiveFront = true;
++						}
++						next_step->mNumActiveBodiesAtStepStart = sNumActiveRigidBodiesForStep(mBodyManager, step_context);
+ 
+ 						// Clear the large island splitter
+ 						TempAllocator *temp_allocator = next_step->mContext->mTempAllocator;
+@@ -494,15 +527,7 @@
+ 
+ 						// Restart the contact manager
+ 						mContactManager.RecycleConstraintBuffer();
+-                        if (mPhysicsSettings.mSelectiveSubstepMask != 0)
+-                        {
+-                            uint32 pairs = 0, manifolds = 0;
+-                            EPhysicsUpdateError error;
+-                            mContactManager.CarryDeferredContacts(pairs, manifolds, error);
+-                            next_step->mNumBodyPairs = pairs;
+-                            next_step->mNumManifolds = manifolds;
+-                            next_step->mContext->mErrors.fetch_or(uint32(error), memory_order_relaxed);
+-                        }
++						// (selective substeps: the unselected pairs stay in the first step's contact cache, see SelectiveBeginFrame)
+ 
+ 						// Kick the jobs of the next step (in the same order as the first step)
+ 						next_step->mBroadPhasePrepare.RemoveDependency();
+@@ -523,7 +548,7 @@
+ 			// This job will solve the velocity constraints
+ 			step.mSolveVelocityConstraints.resize(max_concurrency);
+ 			for (int i = 0; i < max_concurrency; ++i)
+-				step.mSolveVelocityConstraints[i] = inJobSystem->CreateJob("SolveVelocityConstraints", cColorSolveVelocityConstraints, [&context, &step]()
++				step.mSolveVelocityConstraints[i] = step_job_system->CreateJob("SolveVelocityConstraints", cColorSolveVelocityConstraints, [&context, &step]()
+ 					{
+ 						context.mPhysicsSystem->JobSolveVelocityConstraints(&context, &step);
+ 
+@@ -538,7 +563,7 @@
+ 			step.mFinalizeIslands.RemoveDependency();
+ 
+ 			// This job will prepare the position update of all active bodies
+-			step.mPreIntegrateVelocity = inJobSystem->CreateJob("PreIntegrateVelocity", cColorPreIntegrateVelocity, [&context, &step]()
++			step.mPreIntegrateVelocity = step_job_system->CreateJob("PreIntegrateVelocity", cColorPreIntegrateVelocity, [&context, &step]()
+ 				{
+ 					context.mPhysicsSystem->JobPreIntegrateVelocity(&context, &step);
+ 
+@@ -552,7 +577,7 @@
+ 			// This job will update the positions of all active bodies
+ 			step.mIntegrateVelocity.resize(num_integrate_velocity_jobs);
+ 			for (int i = 0; i < num_integrate_velocity_jobs; ++i)
+-				step.mIntegrateVelocity[i] = inJobSystem->CreateJob("IntegrateVelocity", cColorIntegrateVelocity, [&context, &step]()
++				step.mIntegrateVelocity[i] = step_job_system->CreateJob("IntegrateVelocity", cColorIntegrateVelocity, [&context, &step]()
+ 					{
+ 						context.mPhysicsSystem->JobIntegrateVelocity(&context, &step);
+ 
+@@ -563,7 +588,7 @@
+ 			step.mPreIntegrateVelocity.RemoveDependency();
+ 
+ 			// This job will finish the position update of all active bodies
+-			step.mPostIntegrateVelocity = inJobSystem->CreateJob("PostIntegrateVelocity", cColorPostIntegrateVelocity, [&context, &step]()
++			step.mPostIntegrateVelocity = step_job_system->CreateJob("PostIntegrateVelocity", cColorPostIntegrateVelocity, [&context, &step]()
+ 				{
+ 					context.mPhysicsSystem->JobPostIntegrateVelocity(&context, &step);
+ 
+@@ -574,7 +599,7 @@
+ 			JobHandle::sRemoveDependencies(step.mIntegrateVelocity);
+ 
+ 			// This job will update the positions and velocities for all bodies that need continuous collision detection
+-			step.mResolveCCDContacts = inJobSystem->CreateJob("ResolveCCDContacts", cColorResolveCCDContacts, [&context, &step]()
++			step.mResolveCCDContacts = step_job_system->CreateJob("ResolveCCDContacts", cColorResolveCCDContacts, [&context, &step]()
+ 				{
+ 					context.mPhysicsSystem->JobResolveCCDContacts(&context, &step);
+ 
+@@ -587,7 +612,7 @@
+ 			// Fixes up drift in positions and updates the broadphase with new body positions
+ 			step.mSolvePositionConstraints.resize(max_concurrency);
+ 			for (int i = 0; i < max_concurrency; ++i)
+-				step.mSolvePositionConstraints[i] = inJobSystem->CreateJob("SolvePositionConstraints", cColorSolvePositionConstraints, [&context, &step]()
++				step.mSolvePositionConstraints[i] = step_job_system->CreateJob("SolvePositionConstraints", cColorSolvePositionConstraints, [&context, &step]()
+ 					{
+ 						context.mPhysicsSystem->JobSolvePositionConstraints(&context, &step);
+ 
+@@ -601,7 +626,7 @@
+ 			step.mBodySetIslandIndex.RemoveDependency();
+ 
+ 			// The soft body prepare job will create other jobs if needed
+-			step.mSoftBodyPrepare = inJobSystem->CreateJob("SoftBodyPrepare", cColorSoftBodyPrepare, [&context, &step]()
++			step.mSoftBodyPrepare = step_job_system->CreateJob("SoftBodyPrepare", cColorSoftBodyPrepare, [&context, &step]()
+ 				{
+ 					context.mPhysicsSystem->JobSoftBodyPrepare(&context, &step);
+ 				}, max_concurrency); // depends on: solve position constraints.
+@@ -619,6 +644,9 @@
+ 		StaticArray<JobHandle, cMaxPhysicsJobs> handles;
+ 		for (const PhysicsUpdateContext::Step &step : context.mSteps)
+ 		{
++			// Microstep jobs run inline within the previous step's StartNextStep job, which is in the barrier
++			if (step.mInlineJobs)
++				continue;
+ 			if (step.mBroadPhasePrepare.IsValid())
+ 				handles.push_back(step.mBroadPhasePrepare);
+ 			for (const JobHandle &h : step.mStepListeners)
+@@ -680,9 +708,40 @@
+ 	// Clear the island builder
+ 	mIslandBuilder.ResetIslands(inTempAllocator);
+ 
++	if (context.mSelectiveFront)
++	{
++	#ifdef JPH_ENABLE_ASSERTS
++		BodyAccess::Grant grant(BodyAccess::EAccess::ReadWrite, BodyAccess::EAccess::Read);
++	#endif
++		// The unselected bodies were in no island after the first step: their force buffers belong to this frame
++		// and are cleared here (the selected ones were cleared by the last step's islands)
++		const BodyID *active_bodies = mBodyManager.GetActiveBodiesUnsafe(EBodyType::RigidBody);
++		for (uint32 i = mBodyManager.GetSelectiveFrontCount(), n = mBodyManager.GetNumActiveBodies(EBodyType::RigidBody); i < n; ++i)
++		{
++			Body &body = mBodyManager.GetBody(active_bodies[i]);
++			if (body.IsDynamic())
++			{
++				MotionProperties *mp = body.GetMotionProperties();
++				mp->ResetForce();
++				mp->ResetTorque();
++			}
++		}
++		mBodyManager.SelectiveEndFront();
++	}
++
++	// Selective substeps: put the last microstep's contacts back into the first step's contact cache
++	context.mErrors.fetch_or(uint32(mContactManager.SelectiveEndFrame()), memory_order_relaxed);
++
+ 	// Clear the contact manager
+ 	mContactManager.FinishConstraintBuffer();
+ 
++	// Free the selected joints of the microsteps (stack allocator: allocated right after the active constraints)
++	if (context.mSelectiveConstraints != nullptr)
++	{
++		inTempAllocator->Free(context.mSelectiveConstraints, mConstraintManager.GetNumConstraints() * sizeof(Constraint *));
++		context.mSelectiveConstraints = nullptr;
++	}
++
+ 	// Free active constraints
+ 	inTempAllocator->Free(context.mActiveConstraints, mConstraintManager.GetNumConstraints() * sizeof(Constraint *));
+ 	context.mActiveConstraints = nullptr;
+@@ -757,10 +816,41 @@
+ 	BodyAccess::Grant grant(BodyAccess::EAccess::Read, BodyAccess::EAccess::Read);
+ #endif
+ 
+-	uint32 num_constraints = mConstraintManager.GetNumConstraints();
++	PhysicsUpdateContext *context = ioStep->mContext;
+ 	uint32 num_active_constraints;
+ 	Constraint **active_constraints = (Constraint **)JPH_STACK_ALLOC(cDetermineActiveConstraintsBatchSize * sizeof(Constraint *));
+ 
++	if (context->mSelectiveFront)
++	{
++		// Microstep: only the selected joints the first step found (joints can't be added during an update)
++		uint32 num_selected = context->mNumSelectiveConstraints.load(memory_order_relaxed);
++		for (;;)
++		{
++			uint32 idx = ioStep->mDetermineActiveConstraintReadIdx.fetch_add(cDetermineActiveConstraintsBatchSize);
++			if (idx >= num_selected)
++				break;
++			num_active_constraints = 0;
++			for (uint32 idx_end = min(num_selected, idx + cDetermineActiveConstraintsBatchSize); idx < idx_end; ++idx)
++			{
++				Constraint *c = context->mSelectiveConstraints[idx];
++				if (c->IsActive())
++				{
++					c->mSelectiveDeltaTime = context->mStepDeltaTime;
++					active_constraints[num_active_constraints++] = c;
++				}
++			}
++			if (num_active_constraints > 0)
++			{
++				uint32 active_constraint_idx = ioStep->mNumActiveConstraints.fetch_add(num_active_constraints);
++				memcpy(context->mActiveConstraints + active_constraint_idx, active_constraints, num_active_constraints * sizeof(Constraint *));
++			}
++		}
++		return;
++	}
++
++	uint32 num_constraints = mConstraintManager.GetNumConstraints();
++	Constraint **selected_constraints = context->mSelectiveConstraints != nullptr? (Constraint **)JPH_STACK_ALLOC(cDetermineActiveConstraintsBatchSize * sizeof(Constraint *)) : nullptr;
++
+ 	for (;;)
+ 	{
+ 		// Atomically fetch a batch of constraints
+@@ -775,7 +865,7 @@
+ 		mConstraintManager.GetActiveConstraints(constraint_idx, constraint_idx_end, active_constraints, num_active_constraints);
+ 
+ 		// Keep nonselected joints at the coarse rate, even in a shared contact island.
+-        uint32 kept = 0;
++        uint32 kept = 0, num_selected = 0;
+         for (uint32 i = 0; i < num_active_constraints; ++i)
+         {
+             Constraint *c = active_constraints[i];
+@@ -786,15 +876,22 @@
+                 fast |= ((two->GetBody1()->GetUserData() | two->GetBody2()->GetUserData()) & mPhysicsSettings.mSelectiveSubstepMask) != 0;
+             }
+             if (!fast && !ioStep->mIsFirst) continue;
+-            c->mSelectiveDeltaTime = fast? ioStep->mContext->mStepDeltaTime : ioStep->mContext->mSelectiveFrameDeltaTime;
++            c->mSelectiveDeltaTime = fast? context->mStepDeltaTime : context->mSelectiveFrameDeltaTime;
+             active_constraints[kept++] = c;
++            if (fast && selected_constraints != nullptr && ioStep->mIsFirst) selected_constraints[num_selected++] = c;
+         }
+         num_active_constraints = kept;
+         // Copy the block of active constraints to the global list of active constraints
+ 		if (num_active_constraints > 0)
+ 		{
+ 			uint32 active_constraint_idx = ioStep->mNumActiveConstraints.fetch_add(num_active_constraints);
+-			memcpy(ioStep->mContext->mActiveConstraints + active_constraint_idx, active_constraints, num_active_constraints * sizeof(Constraint *));
++			memcpy(context->mActiveConstraints + active_constraint_idx, active_constraints, num_active_constraints * sizeof(Constraint *));
++		}
++		// Remember the selected joints for the microsteps
++		if (num_selected > 0)
++		{
++			uint32 selected_idx = context->mNumSelectiveConstraints.fetch_add(num_selected);
++			memcpy(context->mSelectiveConstraints + selected_idx, selected_constraints, num_selected * sizeof(Constraint *));
+ 		}
+ 	}
+ }
+@@ -899,7 +996,7 @@
+ 		num_body_pairs += queue.mWriteIdx - queue.mReadIdx;
+ 
+ 	// Count how many active bodies we have waiting
+-	uint32 num_active_bodies = mBodyManager.GetNumActiveBodies(EBodyType::RigidBody) - ioStep->mActiveBodyReadIdx;
++	uint32 num_active_bodies = sNumActiveRigidBodiesForStep(mBodyManager, ioStep->mContext) - ioStep->mActiveBodyReadIdx;
+ 
+ 	// Calculate how many jobs we would like
+ 	uint desired_num_jobs = min((num_body_pairs + cNarrowPhaseBatchSize - 1) / cNarrowPhaseBatchSize + (num_active_bodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize, max_jobs);
+@@ -973,7 +1070,7 @@
+ 	{
+ 		// Check if there are active bodies to be processed
+ 		uint32 active_bodies_read_idx = ioStep->mActiveBodyReadIdx;
+-		uint32 num_active_bodies = mBodyManager.GetNumActiveBodies(EBodyType::RigidBody);
++		uint32 num_active_bodies = sNumActiveRigidBodiesForStep(mBodyManager, ioStep->mContext);
+ 		if (active_bodies_read_idx < num_active_bodies)
+ 		{
+ 			// Take a batch of active bodies
+@@ -1431,11 +1528,12 @@
+ #endif
+ 
+ 	// Finish collecting the islands, at this point the active body list doesn't change so it's safe to access
+-	mIslandBuilder.Finalize(mBodyManager.GetActiveBodiesUnsafe(EBodyType::RigidBody), mBodyManager.GetNumActiveBodies(EBodyType::RigidBody), mContactManager.GetNumConstraints(), ioContext->mTempAllocator);
++	uint32 num_active_bodies = sNumActiveRigidBodiesForStep(mBodyManager, ioContext);
++	mIslandBuilder.Finalize(mBodyManager.GetActiveBodiesUnsafe(EBodyType::RigidBody), num_active_bodies, mContactManager.GetNumConstraints(), ioContext->mTempAllocator);
+ 
+ 	// Prepare the large island splitter
+ 	if (mPhysicsSettings.mUseLargeIslandSplitter)
+-		mLargeIslandSplitter.Prepare(mIslandBuilder, mBodyManager.GetNumActiveBodies(EBodyType::RigidBody), ioContext->mTempAllocator);
++		mLargeIslandSplitter.Prepare(mIslandBuilder, num_active_bodies, ioContext->mTempAllocator);
+ }
+ 
+ void PhysicsSystem::JobBodySetIslandIndex()
+@@ -1648,7 +1746,7 @@
+ 
+ 	// Initialize the mapping table between active body and CCD body
+ 	JPH_ASSERT(ioStep->mActiveBodyToCCDBody == nullptr);
+-	ioStep->mNumActiveBodyToCCDBody = mBodyManager.GetNumActiveBodies(EBodyType::RigidBody);
++	ioStep->mNumActiveBodyToCCDBody = sNumActiveRigidBodiesForStep(mBodyManager, ioContext);
+ 	ioStep->mActiveBodyToCCDBody = (int *)temp_allocator->Allocate(ioStep->mNumActiveBodyToCCDBody * sizeof(int));
+ 
+ 	// Prepare the split island builder for solving the position constraints
+@@ -1664,7 +1762,7 @@
+ 
+ 	float delta_time = ioContext->mStepDeltaTime;
+ 	const BodyID *active_bodies = mBodyManager.GetActiveBodiesUnsafe(EBodyType::RigidBody);
+-	uint32 num_active_bodies = mBodyManager.GetNumActiveBodies(EBodyType::RigidBody);
++	uint32 num_active_bodies = sNumActiveRigidBodiesForStep(mBodyManager, ioContext);
+ 	uint32 num_active_bodies_after_find_collisions = ioStep->mActiveBodyReadIdx;
+ 
+ 	// We can move bodies that are not part of an island. In this case we need to notify the broadphase of the movement.
+--- a/Jolt/Physics/PhysicsSystem.h
++++ b/Jolt/Physics/PhysicsSystem.h
+@@ -14,6 +14,10 @@
+ #include <Jolt/Physics/PhysicsUpdateContext.h>
+ #include <Jolt/Physics/PhysicsSettings.h>
+ 
++JPH_SUPPRESS_WARNINGS_STD_BEGIN
++#include <memory>
++JPH_SUPPRESS_WARNINGS_STD_END
++
+ JPH_NAMESPACE_BEGIN
+ 
+ class JobSystem;
+@@ -398,6 +402,10 @@
+ 
+ 	/// Previous frame's delta time of one sub step to allow scaling previous frame's constraint impulses
+ 	float						mPreviousStepDeltaTime = 0.0f;
++
++	/// Selective substeps: the microsteps' jobs (MicrostepJobSystem: each microstep runs as one serial chain in the
++	/// thread that finishes the previous step, without waking workers for its tiny jobs). Created on first use.
++	std::unique_ptr<JobSystem>	mMicrostepJobSystem;
+ };
+ 
+ JPH_NAMESPACE_END
+--- a/Jolt/Physics/PhysicsUpdateContext.h
++++ b/Jolt/Physics/PhysicsUpdateContext.h
+@@ -34,6 +34,12 @@
+ 	// Written before the first jobs, then at the existing StartNextStep barrier.
+     bool mSelectiveFirstStep = true;
+     float mSelectiveFrameDeltaTime = 0;
++    // Selective microsteps (after the first step): the selected bodies lead the rigid active list (BodyManager::SelectiveBeginFront)
++    // and only that block is processed; the selected joints found in the first step are reused instead of scanning all joints.
++    bool mSelectiveMicrosteps = false;	///< The selective mask is set and the update has more than one collision step
++    bool mSelectiveFront = false;
++    Constraint **mSelectiveConstraints = nullptr;
++    atomic<uint32> mNumSelectiveConstraints { 0 };
+     static constexpr int	cMaxConcurrency = 32;									///< Maximum supported amount of concurrent jobs
+ 
+ 	using JobHandleArray = StaticArray<JobHandle, cMaxConcurrency>;
+@@ -63,6 +69,7 @@
+ 		PhysicsUpdateContext *mContext;												///< The physics update context
+ 
+ 		bool				mIsFirst;												///< If this is the first step
++		bool				mInlineJobs = false;									///< Selective microstep: the step's jobs run inline in the thread that kicks them (not in the update's barrier)
+ 		bool				mIsLast;												///< If this is the last step
+ 
+ 		BroadPhase::UpdateState	mBroadPhaseUpdateState;								///< Handle returned by Broadphase::UpdatePrepare
+--- a/Jolt/Physics/MicrostepJobSystem.h
++++ b/Jolt/Physics/MicrostepJobSystem.h
+@@ -0,0 +1,93 @@
++// Jolt Physics Library (https://github.com/jrouwe/JoltPhysics)
++// SPDX-FileCopyrightText: 2021 Jorrit Rouwe
++// SPDX-License-Identifier: MIT
++//
++// Selective substeps (experimental lab patch): the job system of the microsteps.
++
++#pragma once
++
++#include <Jolt/Core/JobSystem.h>
++#include <Jolt/Core/FixedSizeFreeList.h>
++#include <Jolt/Core/Mutex.h>
++#include <Jolt/Core/Array.h>
++
++JPH_SUPPRESS_WARNINGS_STD_BEGIN
++#include <mutex>
++JPH_SUPPRESS_WARNINGS_STD_END
++
++JPH_NAMESPACE_BEGIN
++
++/// Runs every job in the thread that makes it ready, one at a time: the first thread to queue a job drains the queue,
++/// a job queued while it drains (by the running job, or by another thread) waits in the queue and runs after the
++/// current job has returned. A microstep (two fighters) is a chain of ~20 tiny jobs; this runs it as one serial chain
++/// without waking pool threads, and never inside the scope of the job that readied the next one. The microsteps are
++/// not in the update's barrier: they run within the previous step's StartNextStep job (or a job that readies them),
++/// which is.
++class MicrostepJobSystem final : public JobSystem
++{
++public:
++	JPH_OVERRIDE_NEW_DELETE
++
++	explicit				MicrostepJobSystem(uint inMaxJobs)				{ mJobs.Init(inMaxJobs, inMaxJobs); mQueue.reserve(inMaxJobs); }
++
++	// See JobSystem
++	virtual int				GetMaxConcurrency() const override				{ return 1; }
++	virtual JobHandle		CreateJob(const char *inName, ColorArg inColor, const JobFunction &inJobFunction, uint32 inNumDependencies = 0) override
++	{
++		uint32 index = mJobs.ConstructObject(inName, inColor, this, inJobFunction, inNumDependencies);
++		JPH_ASSERT(index != AvailableJobs::cInvalidObjectIndex);
++		Job *job = &mJobs.Get(index);
++		JobHandle handle(job);
++		if (inNumDependencies == 0)
++			QueueJob(job);
++		return handle;
++	}
++	virtual Barrier *		CreateBarrier() override						{ JPH_ASSERT(false, "Not used"); return nullptr; }
++	virtual void			DestroyBarrier(Barrier *) override				{ }
++	virtual void			WaitForJobs(Barrier *) override					{ }
++
++protected:
++	// See JobSystem
++	virtual void			QueueJob(Job *inJob) override
++	{
++		inJob->AddRef();
++		{
++			std::lock_guard lock(mMutex);
++			mQueue.push_back(inJob);
++			if (mDraining)
++				return; // The draining thread runs it after its current job
++			mDraining = true;
++		}
++		for (size_t next = 0;;)
++		{
++			Job *job;
++			{
++				std::lock_guard lock(mMutex);
++				if (next == mQueue.size())
++				{
++					mQueue.clear();
++					mDraining = false;
++					return;
++				}
++				job = mQueue[next++];
++			}
++			job->Execute();
++			job->Release();
++		}
++	}
++	virtual void			QueueJobs(Job **inJobs, uint inNumJobs) override
++	{
++		for (uint i = 0; i < inNumJobs; ++i)
++			QueueJob(inJobs[i]);
++	}
++	virtual void			FreeJob(Job *inJob) override					{ mJobs.DestructObject(inJob); }
++
++private:
++	using AvailableJobs = FixedSizeFreeList<Job>;
++	AvailableJobs			mJobs;
++	Mutex					mMutex;
++	Array<Job *>			mQueue;											///< Jobs to run, in order (the drainer's read position is local)
++	bool					mDraining = false;
++};
++
++JPH_NAMESPACE_END

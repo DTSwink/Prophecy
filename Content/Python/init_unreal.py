@@ -5,7 +5,8 @@ import unreal
 
 import prophecy_node_labels
 
-prophecy_node_labels.apply()
+if unreal.is_editor():  # EditorAssetLibrary crashes a -game process (bake lab perf runs, 2026-12-08)
+    prophecy_node_labels.apply()
 
 
 if os.environ.get("PROPHECY_EDITOR_BRIDGE", "0") == "1":

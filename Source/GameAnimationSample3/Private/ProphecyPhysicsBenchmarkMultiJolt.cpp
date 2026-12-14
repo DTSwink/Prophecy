@@ -9,6 +9,7 @@
 #include "ProphecyJoltPostPhysicsQueryValidation.h"
 #include "ProphecyJoltRig.h"
 #include "ProphecyJoltWorldSubsystem.h"
+#include "ProphecyJoltStepTiming.h"
 #include "ProphecyNNPoseTypes.h"
 #include "ProphecyNNLocomotionAnimInstance.h"
 #include "ProphecyPhysicsBenchmarkRigAudit.h"
@@ -156,7 +157,8 @@ bool UProphecyPhysicsBenchmarkSubsystem::InitializeMultiJoltCase(FString& Error)
     auto* Owner = GetWorld()->GetSubsystem<UProphecyJoltWorldSubsystem>();
     auto* Coordinator = GetWorld()->GetSubsystem<UProphecyJoltCharacterWorldSubsystem>();
     if (!Owner || !Coordinator || Coordinator->GetRegisteredCharacterCount() != 0)
-    { Error = TEXT("JoltCrowd requires an empty shared character coordinator and native world owner."); return false; }
+    { Error = FString::Printf(TEXT("JoltCrowd requires empty coordinator and world owner: owner=%d coordinator=%d registered=%d."),
+        Owner != nullptr, Coordinator != nullptr, Coordinator ? Coordinator->GetRegisteredCharacterCount() : -1); return false; }
     auto Provenance = MakeShared<FJsonObject>();
     Before->SetObjectField(TEXT("multi_jolt_handoff"), Provenance);
     Provenance->SetStringField(TEXT("automatic_tick_group"), Coordinator->GetAutomaticTickGroup() == TG_DuringPhysics
@@ -387,7 +389,8 @@ bool UProphecyPhysicsBenchmarkSubsystem::ValidateMultiJoltFrame(FString& Error)
     if (!Diagnostics.bInitialized || Diagnostics.bFaulted || Diagnostics.LastUpdateErrorBits
         || Diagnostics.BodyCount != uint32(Count * Multi::BodiesPerAgent + (Cases[CaseIndex].Floor ? 1 : 0))
         || Diagnostics.ConstraintCount != uint32(Count * Multi::JointsPerAgent)
-        || Diagnostics.CompletedSteps != uint64(LiveJoltFrames.Num() + 1) || Diagnostics.LastCollisionSteps != 1
+        || Diagnostics.CompletedSteps != uint64(LiveJoltFrames.Num() + 1)
+        || Diagnostics.LastCollisionSteps != ProphecyJolt::StepTiming::Count(Multi::StepSeconds, UPhysicsSettings::Get(), GetWorld())
         || !FMath::IsNearlyEqual(Diagnostics.LastRequestedDeltaSeconds, Multi::StepSeconds))
         return Fail(TEXT("Expected 23N bodies, 22N joints, optional floor and exactly one fixed world step per measured frame."));
     int32 ChaosDynamic = 0;
@@ -526,6 +529,14 @@ bool UProphecyPhysicsBenchmarkSubsystem::SaveMultiJoltCase(TSharedPtr<FJsonObjec
     Summary->SetBoolField(TEXT("external_post_endphysics_control_required"), Coordinator->GetAutomaticTickGroup() == TG_DuringPhysics);
     Summary->SetStringField(TEXT("external_post_endphysics_control_test"), TEXT("Prophecy.Jolt.QueryPose.PostEndPhysicsPreservesNewerExternalPose"));
     Summary->SetStringField(TEXT("external_post_endphysics_control_scope"), TEXT("DuringPhysics acceptance requires a passing matching-source foundation run of the named controlled 150 cm scene test. This benchmark does not execute or certify that external evidence. Natural crowd motion-edge coverage is reported only; all per-frame native body pose and head-ray checks remain mandatory."));
+    if (FParse::Param(FCommandLine::Get(), TEXT("PhysicsBenchTimingOnly")))
+    {
+        // Every measured frame has already passed the normal physics/pose/query
+        // checks. Destructive callback/admission tests below are a separate scope.
+        Summary->SetStringField(TEXT("lifecycle_validation"), TEXT("Not executed: explicit timing-only run. Normal owned-world teardown follows; no lifecycle regression signoff."));
+        Summary->SetBoolField(TEXT("success"), true);
+        return true;
+    }
     TArray<AProphecyAgent*> Agents;
     TArray<UProphecyJoltCharacterComponent*> Characters;
     TArray<TArray<FProphecyJoltBodyHandle>> OldHandles;

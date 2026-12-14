@@ -1,0 +1,86 @@
+[
+  {
+    "file": "substeps2_contact100_A_20261109.json.gz",
+    "original_bytes": 5686,
+    "archived_bytes": 2504,
+    "raw_sha256": "75054880fcb7e34da2f7ef4a3aa87a10236608f7df53bb7d708f9cee7907d959"
+  },
+  {
+    "file": "substeps2_contact100_B_20261109.json.gz",
+    "original_bytes": 5632,
+    "archived_bytes": 2499,
+    "raw_sha256": "ba55e53ca0a5f3bfeaf17cf44d2a61405d948ed44eb8418c7a5ca1b06c61cb63"
+  },
+  {
+    "file": "substeps2_contact100_C_20261109.json.gz",
+    "original_bytes": 5702,
+    "archived_bytes": 2507,
+    "raw_sha256": "7d3735389f8aaa98f43958a39c1e9979c55440728198913331de5799a53d4abd"
+  },
+  {
+    "file": "substeps2_contact100_E_20261109.json.gz",
+    "original_bytes": 299406,
+    "archived_bytes": 23552,
+    "raw_sha256": "42dc16c7d53af4cc4534787e7740abfa4f1962e90efcdfae0cbf0f849fd3a63b"
+  },
+  {
+    "file": "substeps2_contact100_F_20261109.json.gz",
+    "original_bytes": 299417,
+    "archived_bytes": 23558,
+    "raw_sha256": "5c0ecfd2d6af09c8a246fc38dc66df240ce9297c988f2ae12aa124e36e76f84f"
+  },
+  {
+    "file": "substeps2_contact100_G_20261109.json.gz",
+    "original_bytes": 299417,
+    "archived_bytes": 23558,
+    "raw_sha256": "5c0ecfd2d6af09c8a246fc38dc66df240ce9297c988f2ae12aa124e36e76f84f"
+  },
+  {
+    "file": "substeps2_contact100_H_20261109.json.gz",
+    "original_bytes": 299417,
+    "archived_bytes": 23558,
+    "raw_sha256": "5c0ecfd2d6af09c8a246fc38dc66df240ce9297c988f2ae12aa124e36e76f84f"
+  },
+  {
+    "file": "substeps2_contact100_I_20261109.json.gz",
+    "original_bytes": 152711268,
+    "archived_bytes": 19048894,
+    "raw_sha256": "df93aa8fffc081a76ec66beb4b9300f817c80a156c7e6cf01bc1616b3065df20"
+  },
+  {
+    "file": "substeps2_contact100_O_20261109.json.gz",
+    "original_bytes": 152282898,
+    "archived_bytes": 19001555,
+    "raw_sha256": "82c7a443441cded853d2a47e68755b23cdf646ac291c42a03caaa527225d0e3a"
+  },
+  {
+    "file": "substeps2_contact100_R_20261109.json.gz",
+    "original_bytes": 152284981,
+    "archived_bytes": 19005844,
+    "raw_sha256": "b8bda26e3137831f80812fe7bd3a1a5b834e90c0a75ae1f1105dac15fdfb0bc9"
+  },
+  {
+    "file": "substeps2_contact100_S_20261109.json.gz",
+    "original_bytes": 152283584,
+    "archived_bytes": 19014318,
+    "raw_sha256": "2b10e021fa96e1e5201ceebcdfe08b5db0350cbd9bc04fc2160a88a124d9e6f3"
+  },
+  {
+    "file": "substeps4_contact100_P_20261109.json.gz",
+    "original_bytes": 152280700,
+    "archived_bytes": 19086596,
+    "raw_sha256": "bed14d5c144591644dd0850800713ddda5ec165c1d9d4d60dc72794dc69e0070"
+  },
+  {
+    "file": "substeps4_contact100_Q_20261109.json.gz",
+    "original_bytes": 152274167,
+    "archived_bytes": 19083915,
+    "raw_sha256": "d2ed7c7f61caf82e8b8aaec989b96d03e852b0fe502d29420110309100834c2b"
+  },
+  {
+    "file": "substeps4_contact100_T_20261109.json.gz",
+    "original_bytes": 152273450,
+    "archived_bytes": 19084327,
+    "raw_sha256": "b50d83c23fe2c4484290f1ac94e429742c3083fe38bf703e365e8e38d3482b98"
+  }
+]

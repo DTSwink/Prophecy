@@ -1,0 +1,62 @@
+[
+  {
+    "file": "substeps1_contact100_U_20261109.json.gz",
+    "original_bytes": 152135500,
+    "archived_bytes": 19014395,
+    "raw_sha256": "f3fec8811bd29a78539dbe634181d947ab491373a74b0ea1999cc89351d61dbe"
+  },
+  {
+    "file": "substeps2_contact100_V_20261109.json.gz",
+    "original_bytes": 152239892,
+    "archived_bytes": 18996521,
+    "raw_sha256": "2ae45158b2f1e5e44d6f3827069a1f09d7e4082c773dc9f172713f75e33edc41"
+  },
+  {
+    "file": "substeps1_contact100_W_20261109.json.gz",
+    "original_bytes": 152146609,
+    "archived_bytes": 19011583,
+    "raw_sha256": "11859c23016a1f7403efb0b682a8f5485d6233092e592224a1b091722c308b86"
+  },
+  {
+    "file": "substeps1_contact100_X_20261109.json.gz",
+    "original_bytes": 152145684,
+    "archived_bytes": 19009145,
+    "raw_sha256": "e9ef16a3e59d7a09541228acaa781a31599c75824f93765617ffceef0380d035"
+  },
+  {
+    "file": "substeps1_contact100_PA_20261109.json.gz",
+    "original_bytes": 152147325,
+    "archived_bytes": 19016205,
+    "raw_sha256": "9d9adea561b2dc24338890d68a22ffff78fa15b42424c27b7e26a0c6e00bc678"
+  },
+  {
+    "file": "substeps2_contact100_PB_20261109.json.gz",
+    "original_bytes": 152233296,
+    "archived_bytes": 18994993,
+    "raw_sha256": "6b58abd5170fe00469addcee0a5357dd1b021057b1b06e446c23f03ff8b3945d"
+  },
+  {
+    "file": "substeps4_contact100_PC_20261109.json.gz",
+    "original_bytes": 152229173,
+    "archived_bytes": 19076609,
+    "raw_sha256": "ea642e749200d201c2d35b09602fa202116f4e9061e9cad7fcc9b09a0d3c1474"
+  },
+  {
+    "file": "substeps4_contact100_PD_20261109.json.gz",
+    "original_bytes": 152228351,
+    "archived_bytes": 19072420,
+    "raw_sha256": "843bccaf47b410c580c0a226685fffdddce4e3e9eb6dd95a224fe3a13949aac9"
+  },
+  {
+    "file": "substeps2_contact100_PE_20261109.json.gz",
+    "original_bytes": 152232759,
+    "archived_bytes": 18999111,
+    "raw_sha256": "3bd6fde82420716ed77b27f45f84da2efc6c46d1e1075b846c80890c67c2b67d"
+  },
+  {
+    "file": "substeps1_contact100_PF_20261109.json.gz",
+    "original_bytes": 152130437,
+    "archived_bytes": 19013583,
+    "raw_sha256": "4a5714c411159cfb03409450ee2e08547c078c152810683da88dee9d851f3fa2"
+  }
+]

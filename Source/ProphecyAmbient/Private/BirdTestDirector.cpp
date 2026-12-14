@@ -276,6 +276,7 @@ void ABirdTestDirector::BeginPlay()
 	if (Scene == TEXT("video")) BuildVideoScene();
 	else if (Scene == TEXT("perf")) BuildPerfScene();
 	else if (Scene == TEXT("leaves") || Scene == TEXT("leavesmap") || Scene == TEXT("wind")) BuildLeafScene();
+	else if (Scene == TEXT("sky")) BuildSkyScene();
 	else BuildTestScene();
 	AddCall([this]() { Log(TEXT("done ") + StatsJson()); FGenericPlatformMisc::RequestExit(false, TEXT("BirdTest")); });
 }

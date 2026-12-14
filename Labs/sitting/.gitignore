@@ -1,0 +1,13 @@
+# recorded clips, logs, build output and local caches (see GENERAL_WORKFLOW.md: none of these belong in the repo)
+clips/
+Saved/
+*.log
+logs/
+build/
+dist/
+out/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

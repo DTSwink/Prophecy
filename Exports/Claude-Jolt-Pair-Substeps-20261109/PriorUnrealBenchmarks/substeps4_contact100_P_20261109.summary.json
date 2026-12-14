@@ -1,0 +1,67 @@
+{
+  "trials": [
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps4_contact100_P_20261109.json.gz",
+      "substeps": 4,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 49.28371321409941,
+        "median_ms": 50.23129843175411,
+        "p95_ms": 61.806101351976395
+      },
+      "all_frames_world": {
+        "mean_ms": 50.04444877720542,
+        "median_ms": 50.66549964249134,
+        "p95_ms": 64.55060094594955
+      },
+      "jolt": {
+        "mean_ms": 20.85301996519168,
+        "median_ms": 20.384449511766434,
+        "p95_ms": 25.203000754117966
+      },
+      "physics_update": {
+        "mean_ms": 19.991774335503578,
+        "median_ms": 19.645949825644493,
+        "p95_ms": 23.844797164201736
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 65669,
+      "nn_inference_ms": 3.1200419447688748,
+      "max_query_position_error_cm": 1.3406493525361332e-13,
+      "max_feedback_position_error_cm": 1.286926089809234e-12
+    }
+  ],
+  "groups": {
+    "4": {
+      "repetitions": 1,
+      "world": {
+        "mean_ms": 49.28371321409941,
+        "trial_mean_min_ms": 49.28371321409941,
+        "trial_mean_max_ms": 49.28371321409941
+      },
+      "jolt": {
+        "mean_ms": 20.85301996519168,
+        "trial_mean_min_ms": 20.85301996519168,
+        "trial_mean_max_ms": 20.85301996519168
+      },
+      "physics_update": {
+        "mean_ms": 19.991774335503578,
+        "trial_mean_min_ms": 19.991774335503578,
+        "trial_mean_max_ms": 19.991774335503578
+      }
+    }
+  },
+  "scope": "CPU wall intervals; no rendered FPS. Trials must use identical workload/settings except substeps."
+}

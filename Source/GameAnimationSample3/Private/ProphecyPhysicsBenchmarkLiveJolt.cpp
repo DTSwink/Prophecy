@@ -1,4 +1,5 @@
 #include "ProphecyPhysicsBenchmark.h"
+#include "ProphecyJoltStepTiming.h"
 
 #include "ProphecyAgent.h"
 #include "ProphecyJoltCharacterComponent.h"
@@ -310,7 +311,8 @@ bool UProphecyPhysicsBenchmarkSubsystem::ValidateLiveJoltFrame(FString& Error)
     if (!Diagnostics.bInitialized || Diagnostics.bFaulted || Diagnostics.LastUpdateErrorBits
         || Diagnostics.BodyCount != ExpectedTotal || Diagnostics.ConstraintCount != Live::ExpectedJoints
         || Diagnostics.CompletedSteps != static_cast<uint64>(LiveJoltFrames.Num() + 1)
-        || Diagnostics.LastCollisionSteps != 1 || !FMath::IsNearlyEqual(Diagnostics.LastRequestedDeltaSeconds, 1.0f / 60.0f))
+        || Diagnostics.LastCollisionSteps != ProphecyJolt::StepTiming::Count(1.0f / 60.0f, UPhysicsSettings::Get(), GetWorld())
+        || !FMath::IsNearlyEqual(Diagnostics.LastRequestedDeltaSeconds, 1.0f / 60.0f))
         return Fail(TEXT("World diagnostics require 23 rig bodies, optional floor, 22 joints and exactly one fixed step per measured frame."));
     int32 ChaosDynamic = 0;
     FString ReadError;

@@ -18,7 +18,7 @@ def canvas():
     rate=8000
     t=np.arange(rate*12)/rate
     data=(.005*np.sin(2*np.pi*(100*t+15*t*t)))[:,None].astype(np.float32)
-    w=EnvelopeDisplay();w.resize(1100,550)
+    w=EnvelopeDisplay();w.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen,True);w.resize(1100,550)
     analysis=analyze(data,rate)
     w.set_audio(data,rate,analysis);w.set_result(analysis,Settings(),data,rate)
     w.show();app.processEvents()
@@ -37,6 +37,7 @@ def wheel(w,position,steps):
 @pytest.mark.parametrize('paused',[False,True])
 def test_scrubbing_tracks_drag_and_scrolls_at_both_edges(canvas,mode,paused):
     w,data,rate=canvas;w.view_mode=mode
+    w.view_seconds=2.
     w.show_playback(data,rate,rate*4,'processed',paused=paused)
     seeks=[]
     def seek(seconds):
@@ -67,6 +68,7 @@ def test_scrubbing_tracks_drag_and_scrolls_at_both_edges(canvas,mode,paused):
 @pytest.mark.parametrize('mode',['eq','volume','pitch'])
 def test_wheel_zoom_anchors_mouse_without_changing_audio_or_seeking(canvas,mode):
     w,data,rate=canvas;w.view_mode=mode
+    w.view_seconds=2.
     w.show_playback(data,rate,4*rate,'processed',paused=True)
     seeks=[];w.seekRequested.connect(seeks.append)
     _,rect,_=w.geometry_parts();pos=rect.center().toPoint()
@@ -83,7 +85,7 @@ def test_wheel_zoom_anchors_mouse_without_changing_audio_or_seeking(canvas,mode)
     # A shorter processed buffer must not shrink the fixed source timeline.
     w.show_playback(data[:rate//100],rate,0,'processed',paused=True)
     wheel(w,pos,3);assert w.time_window()[1]==pytest.approx(.02)
-    w.reset_navigation();assert w.view_seconds==2 and w.playback is None
+    w.reset_navigation();assert w.view_seconds==12 and w.playback is None
 
 
 def test_stopped_zoom_and_playback_follow_at_edge(canvas):
@@ -92,6 +94,7 @@ def test_stopped_zoom_and_playback_follow_at_edge(canvas):
     wheel(w,rect.center().toPoint(),3)
     assert w.time_window()[1]==6 and not seeks
     w.reset_navigation()
+    w.view_seconds=2.
     w.show_playback(data,rate,0,'original')
     w.show_playback(data,rate,rate,'original')
     assert w.time_window()[0]==0
@@ -136,7 +139,8 @@ def test_studio_drag_keeps_live_device_and_paused_state(studio):
     b=QPoint(round(rect.left()+rect.width()*.7),a.y())
     settings=w.current_settings()
     for original in (False,True):
-        w.play_original_check.setChecked(original);QTest.qWait(50)
+        if original:w.play_original_button.click()
+        QTest.qWait(50)
         QTest.mousePress(w.wave,Qt.MouseButton.LeftButton,pos=a)
         QTest.mouseMove(w.wave,b);QTest.qWait(60)
         QTest.mouseRelease(w.wave,Qt.MouseButton.LeftButton,pos=b)
@@ -154,4 +158,27 @@ def test_studio_drag_keeps_live_device_and_paused_state(studio):
     w.controls['gain_db'].set_value(-3);settle()
     assert w.player.paused and w.player.position()==position
     w.reset_button.click();settle()
-    assert w.wave.view_seconds==2 and w.wave.drag is None
+    assert w.wave.view_seconds==w.audio.duration and w.wave.drag is None
+
+
+def test_play_pause_stop_preserve_scale_position_and_waveform(canvas):
+    w,data,rate=canvas
+    def snapshot():return w.time_window(),w.zoom,w.waveform_analysis()['peaks'].copy()
+    initial=snapshot()
+    assert initial[0]==(0,12,12)
+    w.show_playback(data,rate,0,'processed')
+    playing=snapshot()
+    assert initial[:2]==playing[:2] and np.array_equal(initial[2],playing[2])
+    w.clear_playback()
+    assert snapshot()[:2]==initial[:2]
+    # Mouse zoom away from playback's start, then start/resume/stop. The
+    # offscreen playhead must not pull the view back or change the scale.
+    _,rect,_=w.geometry_parts();wheel(w,rect.center().toPoint(),6)
+    zoomed=snapshot()
+    for paused in (False,True,False):
+        w.show_playback(data,rate,0,'processed',paused=paused)
+        actual=snapshot()
+        assert actual[:2]==zoomed[:2] and np.array_equal(actual[2],zoomed[2])
+    w.clear_playback()
+    actual=snapshot()
+    assert actual[:2]==zoomed[:2] and np.array_equal(actual[2],zoomed[2])

@@ -1,0 +1,7 @@
+{"kind":"interaction","mode":1,"boundary":false,"toggle":false,"peak_joint_cm":6.39317166,"peak_speed":4.43625259,"min_center_y":0.0462522394}
+{"kind":"interaction","mode":2,"boundary":false,"toggle":false,"peak_joint_cm":6.39317166,"peak_speed":4.43625259,"min_center_y":0.0462522394}
+{"kind":"comparison","label":"selected_pair_vs_global4","max_position_cm":0,"max_velocity":0,"max_angvel":0,"max_angle_deg":0.0791345695}
+{"kind":"interaction","mode":0,"boundary":true,"toggle":false,"peak_joint_cm":8.59731438,"peak_speed":4.87586164,"min_center_y":0.0372563543}
+{"kind":"interaction","mode":2,"boundary":true,"toggle":false,"peak_joint_cm":9.84107253,"peak_speed":4.74032974,"min_center_y":0.0419804297}
+{"kind":"comparison","label":"dynamic_boundary_vs_global1","max_position_cm":79.443602,"max_velocity":4.98827934,"max_angvel":44.9954109,"max_angle_deg":179.994181}
+{"kind":"interaction","mode":2,"boundary":false,"toggle":true,"peak_joint_cm":7.96870517,"peak_speed":4.70045853,"min_center_y":0.0511103439}

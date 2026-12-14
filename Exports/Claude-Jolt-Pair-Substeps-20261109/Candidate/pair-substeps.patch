@@ -1,0 +1,501 @@
+--- a/Jolt/Physics/PhysicsSettings.h
++++ b/Jolt/Physics/PhysicsSettings.h
+@@ -29,6 +29,9 @@
+ 
+ struct PhysicsSettings
+ {
++    // LAB ONLY: nonzero mask selects bodies by UserData. No mass/inertia changes.
++    uint64 mSelectiveSubstepMask = 0;
++
+ 	JPH_OVERRIDE_NEW_DELETE
+ 
+ 	/// Size of body pairs array, corresponds to the maximum amount of potential body pairs that can be in flight at any time.
+--- a/Jolt/Physics/PhysicsUpdateContext.h
++++ b/Jolt/Physics/PhysicsUpdateContext.h
+@@ -31,7 +31,10 @@
+ 	explicit				PhysicsUpdateContext(TempAllocator &inTempAllocator);
+ 							~PhysicsUpdateContext();
+ 
+-	static constexpr int	cMaxConcurrency = 32;									///< Maximum supported amount of concurrent jobs
++	// Written before the first jobs, then at the existing StartNextStep barrier.
++    bool mSelectiveFirstStep = true;
++    float mSelectiveFrameDeltaTime = 0;
++    static constexpr int	cMaxConcurrency = 32;									///< Maximum supported amount of concurrent jobs
+ 
+ 	using JobHandleArray = StaticArray<JobHandle, cMaxConcurrency>;
+ 
+--- a/Jolt/Physics/PhysicsSystem.cpp
++++ b/Jolt/Physics/PhysicsSystem.cpp
+@@ -3,6 +3,7 @@
+ // SPDX-License-Identifier: MIT
+ 
+ #include <Jolt/Jolt.h>
++#include <Jolt/Physics/Constraints/TwoBodyConstraint.h>
+ 
+ #include <Jolt/Physics/PhysicsSystem.h>
+ #include <Jolt/Physics/PhysicsSettings.h>
+@@ -224,6 +225,7 @@
+ 	context.mBodyManager = &mBodyManager;
+ 	context.mIslandBuilder = &mIslandBuilder;
+ 	context.mStepDeltaTime = step_delta_time;
++	context.mSelectiveFrameDeltaTime = inDeltaTime;
+ 	context.mWarmStartImpulseRatio = warm_start_impulse_ratio;
+ 	context.mSteps.resize(inCollisionSteps);
+ 
+@@ -237,30 +239,30 @@
+ 	mBroadPhase->LockModifications();
+ 
+ 	// Get max number of concurrent jobs
+-	int max_concurrency = context.GetMaxConcurrency();
++	int default_max_concurrency = context.GetMaxConcurrency();
+ 
+ 	// Calculate how many step listener jobs we spawn
+-	int num_step_listener_jobs = mStepListeners.empty()? 0 : max(1, min((int)mStepListeners.size() / mPhysicsSettings.mStepListenersBatchSize / mPhysicsSettings.mStepListenerBatchesPerJob, max_concurrency));
++	int default_num_step_listener_jobs = mStepListeners.empty()? 0 : max(1, min((int)mStepListeners.size() / mPhysicsSettings.mStepListenersBatchSize / mPhysicsSettings.mStepListenerBatchesPerJob, default_max_concurrency));
+ 
+ 	// Number of gravity jobs depends on the amount of active bodies.
+ 	// Launch max 1 job per batch of active bodies
+ 	// Leave 1 thread for update broadphase prepare and 1 for determine active constraints
+-	int num_apply_gravity_jobs = max(1, min(((int)num_active_rigid_bodies + cApplyGravityBatchSize - 1) / cApplyGravityBatchSize, max_concurrency - 2));
++	int default_num_apply_gravity_jobs = max(1, min(((int)num_active_rigid_bodies + cApplyGravityBatchSize - 1) / cApplyGravityBatchSize, default_max_concurrency - 2));
+ 
+ 	// Number of determine active constraints jobs to run depends on number of constraints.
+ 	// Leave 1 thread for update broadphase prepare and 1 for apply gravity
+-	int num_determine_active_constraints_jobs = max(1, min(((int)mConstraintManager.GetNumConstraints() + cDetermineActiveConstraintsBatchSize - 1) / cDetermineActiveConstraintsBatchSize, max_concurrency - 2));
++	int default_num_determine_active_constraints_jobs = max(1, min(((int)mConstraintManager.GetNumConstraints() + cDetermineActiveConstraintsBatchSize - 1) / cDetermineActiveConstraintsBatchSize, default_max_concurrency - 2));
+ 
+ 	// Number of setup velocity constraints jobs to run depends on number of constraints.
+-	int num_setup_velocity_constraints_jobs = max(1, min(((int)mConstraintManager.GetNumConstraints() + cSetupVelocityConstraintsBatchSize - 1) / cSetupVelocityConstraintsBatchSize, max_concurrency));
++	int default_num_setup_velocity_constraints_jobs = max(1, min(((int)mConstraintManager.GetNumConstraints() + cSetupVelocityConstraintsBatchSize - 1) / cSetupVelocityConstraintsBatchSize, default_max_concurrency));
+ 
+ 	// Number of find collisions jobs to run depends on number of active bodies.
+ 	// Note that when we have more than 1 thread, we always spawn at least 2 find collisions jobs so that the first job can wait for build islands from constraints
+ 	// (which may activate additional bodies that need to be processed) while the second job can start processing collision work.
+-	int num_find_collisions_jobs = max(max_concurrency == 1? 1 : 2, min(((int)num_active_rigid_bodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize, max_concurrency));
++	int default_num_find_collisions_jobs = max(default_max_concurrency == 1? 1 : 2, min(((int)num_active_rigid_bodies + cActiveBodiesBatchSize - 1) / cActiveBodiesBatchSize, default_max_concurrency));
+ 
+ 	// Number of integrate velocity jobs depends on number of active bodies.
+-	int num_integrate_velocity_jobs = max(1, min(((int)num_active_rigid_bodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize, max_concurrency));
++	int default_num_integrate_velocity_jobs = max(1, min(((int)num_active_rigid_bodies + cIntegrateVelocityBatchSize - 1) / cIntegrateVelocityBatchSize, default_max_concurrency));
+ 
+ 	{
+ 		JPH_PROFILE("Build Jobs");
+@@ -270,6 +272,15 @@
+ 		{
+ 			bool is_first_step = step_idx == 0;
+ 			bool is_last_step = step_idx == inCollisionSteps - 1;
++            bool small_microstep = mPhysicsSettings.mSelectiveSubstepMask != 0 && !is_first_step;
++            int max_concurrency = small_microstep? 1 : default_max_concurrency;
++            int num_step_listener_jobs = small_microstep? (default_num_step_listener_jobs == 0? 0 : 1) : default_num_step_listener_jobs;
++            int num_apply_gravity_jobs = small_microstep? 1 : default_num_apply_gravity_jobs;
++            int num_determine_active_constraints_jobs = small_microstep? 1 : default_num_determine_active_constraints_jobs;
++            int num_setup_velocity_constraints_jobs = small_microstep? 1 : default_num_setup_velocity_constraints_jobs;
++            int num_find_collisions_jobs = small_microstep? 1 : default_num_find_collisions_jobs;
++            int num_integrate_velocity_jobs = small_microstep? 1 : default_num_integrate_velocity_jobs;
++
+ 
+ 			PhysicsUpdateContext::Step &step = context.mSteps[step_idx];
+ 			step.mContext = &context;
+@@ -468,6 +479,7 @@
+ 					#endif
+ 
+ 						// Store the number of active bodies at the start of the step
++						next_step->mContext->mSelectiveFirstStep = false;
+ 						next_step->mNumActiveBodiesAtStepStart = mBodyManager.GetNumActiveBodies(EBodyType::RigidBody);
+ 
+ 						// Clear the large island splitter
+@@ -482,6 +494,15 @@
+ 
+ 						// Restart the contact manager
+ 						mContactManager.RecycleConstraintBuffer();
++                        if (mPhysicsSettings.mSelectiveSubstepMask != 0)
++                        {
++                            uint32 pairs = 0, manifolds = 0;
++                            EPhysicsUpdateError error;
++                            mContactManager.CarryDeferredContacts(pairs, manifolds, error);
++                            next_step->mNumBodyPairs = pairs;
++                            next_step->mNumManifolds = manifolds;
++                            next_step->mContext->mErrors.fetch_or(uint32(error), memory_order_relaxed);
++                        }
+ 
+ 						// Kick the jobs of the next step (in the same order as the first step)
+ 						next_step->mBroadPhasePrepare.RemoveDependency();
+@@ -732,8 +753,8 @@
+ void PhysicsSystem::JobDetermineActiveConstraints(PhysicsUpdateContext::Step *ioStep) const
+ {
+ #ifdef JPH_ENABLE_ASSERTS
+-	// No body access
+-	BodyAccess::Grant grant(BodyAccess::EAccess::None, BodyAccess::EAccess::None);
++	// Read body selection while all bodies are locked.
++	BodyAccess::Grant grant(BodyAccess::EAccess::Read, BodyAccess::EAccess::Read);
+ #endif
+ 
+ 	uint32 num_constraints = mConstraintManager.GetNumConstraints();
+@@ -753,7 +774,23 @@
+ 		// Store the active constraints at the start of the step (bodies get activated during the step which in turn may activate constraints leading to an inconsistent shapshot)
+ 		mConstraintManager.GetActiveConstraints(constraint_idx, constraint_idx_end, active_constraints, num_active_constraints);
+ 
+-		// Copy the block of active constraints to the global list of active constraints
++		// Keep nonselected joints at the coarse rate, even in a shared contact island.
++        uint32 kept = 0;
++        for (uint32 i = 0; i < num_active_constraints; ++i)
++        {
++            Constraint *c = active_constraints[i];
++            bool fast = mPhysicsSettings.mSelectiveSubstepMask == 0;
++            if (c->GetType() == EConstraintType::TwoBodyConstraint)
++            {
++                auto *two = static_cast<TwoBodyConstraint *>(c);
++                fast |= ((two->GetBody1()->GetUserData() | two->GetBody2()->GetUserData()) & mPhysicsSettings.mSelectiveSubstepMask) != 0;
++            }
++            if (!fast && !ioStep->mIsFirst) continue;
++            c->mSelectiveDeltaTime = fast? ioStep->mContext->mStepDeltaTime : ioStep->mContext->mSelectiveFrameDeltaTime;
++            active_constraints[kept++] = c;
++        }
++        num_active_constraints = kept;
++        // Copy the block of active constraints to the global list of active constraints
+ 		if (num_active_constraints > 0)
+ 		{
+ 			uint32 active_constraint_idx = ioStep->mNumActiveConstraints.fetch_add(num_active_constraints);
+@@ -794,15 +831,18 @@
+ 		while (active_body_idx < active_body_idx_end)
+ 		{
+ 			Body &body = mBodyManager.GetBody(active_bodies[active_body_idx]);
++            bool coarse = mPhysicsSettings.mSelectiveSubstepMask != 0 && (body.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0;
++            if (coarse && !ioStep->mIsFirst) { ++active_body_idx; continue; }
++            float body_dt = coarse? ioContext->mSelectiveFrameDeltaTime : delta_time;
+ 			if (body.IsDynamic())
+ 			{
+ 				MotionProperties *mp = body.GetMotionProperties();
+ 				Quat rotation = body.GetRotation();
+ 
+ 				if (body.GetApplyGyroscopicForce())
+-					mp->ApplyGyroscopicForceInternal(rotation, delta_time);
+-
+-				mp->ApplyForceTorqueAndDragInternal(rotation, mGravity, delta_time);
++					mp->ApplyGyroscopicForceInternal(rotation, body_dt);
++
++				mp->ApplyForceTorqueAndDragInternal(rotation, mGravity, body_dt);
+ 			}
+ 			active_body_idx++;
+ 		}
+@@ -982,7 +1022,16 @@
+ 				uint32 batch_size = active_bodies_read_idx_end - active_bodies_read_idx;
+ 				memcpy(active_bodies, mBodyManager.GetActiveBodiesUnsafe(EBodyType::RigidBody) + active_bodies_read_idx, batch_size * sizeof(BodyID));
+ 
+-				// Find pairs in the broadphase
++				// Only the selected bodies need new collision queries on microsteps.
++                if (mPhysicsSettings.mSelectiveSubstepMask != 0 && !ioStep->mIsFirst)
++                {
++                    uint32 kept = 0;
++                    for (uint32 i = 0; i < batch_size; ++i)
++                        if ((mBodyManager.GetBody(active_bodies[i]).GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) != 0)
++                            active_bodies[kept++] = active_bodies[i];
++                    batch_size = kept;
++                }
++                // Find pairs in the broadphase
+ 				mBroadPhase->FindCollidingPairs(active_bodies, batch_size, mPhysicsSettings.mSpeculativeContactDistance, *mObjectVsBroadPhaseLayerFilter, *mObjectLayerPairFilter, add_pair);
+ 
+ 				// Check if we have enough pairs in the buffer to start a new job
+@@ -1067,6 +1116,13 @@
+ 
+ void PhysicsSystem::ProcessBodyPair(ContactAllocator &ioContactAllocator, const BodyPair &inBodyPair)
+ {
++    if (mPhysicsSettings.mSelectiveSubstepMask != 0 && !mContactManager.IsSelectiveFirstStep())
++    {
++        const Body &a = mBodyManager.GetBody(inBodyPair.mBodyA);
++        const Body &b = mBodyManager.GetBody(inBodyPair.mBodyB);
++        uint64 mask = mPhysicsSettings.mSelectiveSubstepMask;
++        if ((a.IsDynamic() && (a.GetUserData() & mask) == 0) || (b.IsDynamic() && (b.GetUserData() & mask) == 0)) return;
++    }
+ 	// Fetch body pair
+ 	Body *body1 = &mBodyManager.GetBody(inBodyPair.mBodyA);
+ 	Body *body2 = &mBodyManager.GetBody(inBodyPair.mBodyB);
+@@ -1636,6 +1692,14 @@
+ 			BodyID body_id = active_bodies[active_body_idx];
+ 			Body &body = mBodyManager.GetBody(body_id);
+ 			MotionProperties *mp = body.GetMotionProperties();
++            bool coarse = mPhysicsSettings.mSelectiveSubstepMask != 0 && (body.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0;
++            if (coarse && !ioStep->mIsFirst)
++            {
++                if (active_body_idx < ioStep->mNumActiveBodyToCCDBody) ioStep->mActiveBodyToCCDBody[active_body_idx] = -1;
++                ++active_body_idx;
++                continue;
++            }
++            float body_dt = coarse? ioContext->mSelectiveFrameDeltaTime : delta_time;
+ 
+ 			JPH_DET_LOG("JobIntegrateVelocity: id: " << body_id << " v: " << body.GetLinearVelocity() << " w: " << body.GetAngularVelocity());
+ 			// Velocity constraint arithmetic can itself overflow. The stock clamp
+@@ -1666,10 +1730,10 @@
+ 			// time step) resulting in a lot of stolen time and the body appearing to be frozen in an unnatural pose (like it is glued at an angle to the surface). (2) obviously has some negative side effects
+ 			// too as simulating the rotation first may cause it to tunnel through a small object that the linear cast might have otherwise detected. In any case a linear cast is not good for detecting
+ 			// tunneling due to angular rotation, so we don't care about that too much (you'd need a full cast to take angular effects into account).
+-			body.AddRotationStep(body.GetAngularVelocity() * delta_time);
++			body.AddRotationStep(body.GetAngularVelocity() * body_dt);
+ 
+ 			// Get delta position
+-			Vec3 delta_pos = body.GetLinearVelocity() * delta_time;
++			Vec3 delta_pos = body.GetLinearVelocity() * body_dt;
+ 			if (!body.CanApplyPositionStep(delta_pos))
+ 				body.MarkNumericalFailure();
+ 			if (body.HasNumericalFailure())
+@@ -2559,7 +2623,25 @@
+ 	BodyID *bodies_begin, *bodies_end;
+ 	mIslandBuilder.GetBodiesInIsland(inIslandIndex, bodies_begin, bodies_end);
+ 
+-	// Only check sleeping in the last step
++	// No transform writes occurred on wholly deferred islands. Force buffers
++    // still belong to the outer frame and must be cleared at its final step.
++    if (mPhysicsSettings.mSelectiveSubstepMask != 0 && !ioStep->mIsFirst && !mPhysicsSettings.mAllowSleeping)
++    {
++        bool any_fast = false;
++        for (const BodyID *id = bodies_begin; id < bodies_end; ++id)
++            any_fast |= (mBodyManager.GetBody(*id).GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) != 0;
++        if (!any_fast)
++        {
++            if (ioStep->mIsLast)
++                for (const BodyID *id = bodies_begin; id < bodies_end; ++id)
++                {
++                    auto *mp = mBodyManager.GetBody(*id).GetMotionProperties();
++                    mp->ResetForce(); mp->ResetTorque();
++                }
++            return;
++        }
++    }
++    // Only check sleeping in the last step
+ 	// Also resets force and torque used during the apply gravity phase
+ 	if (ioStep->mIsLast)
+ 	{
+--- a/Jolt/Physics/Constraints/Constraint.h
++++ b/Jolt/Physics/Constraints/Constraint.h
+@@ -107,6 +107,11 @@
+ class JPH_EXPORT Constraint : public RefTarget<Constraint>, public NonCopyable
+ {
+ public:
++    // Per-constraint timestep history; retained only in this isolated lab build.
++    float mSelectiveDeltaTime = 0;
++    float mSelectivePreviousDeltaTime = 0;
++    float mSelectiveWarmStartRatio = 0;
++
+ 	JPH_OVERRIDE_NEW_DELETE
+ 
+ 	/// Constructor
+--- a/Jolt/Physics/Constraints/ConstraintManager.cpp
++++ b/Jolt/Physics/Constraints/ConstraintManager.cpp
+@@ -136,7 +136,13 @@
+ 	JPH_PROFILE_FUNCTION();
+ 
+ 	for (Constraint **c = inActiveConstraints, **c_end = inActiveConstraints + inNumActiveConstraints; c < c_end; ++c)
+-		(*c)->SetupVelocityConstraint(inDeltaTime);
++		{
++            Constraint *constraint = *c;
++            float dt = constraint->mSelectiveDeltaTime > 0? constraint->mSelectiveDeltaTime : inDeltaTime;
++            constraint->mSelectiveWarmStartRatio = constraint->mSelectivePreviousDeltaTime > 0? dt / constraint->mSelectivePreviousDeltaTime : 0;
++            constraint->mSelectivePreviousDeltaTime = dt;
++            constraint->SetupVelocityConstraint(dt);
++        }
+ }
+ 
+ template <class ConstraintCallback>
+@@ -148,7 +154,7 @@
+ 	{
+ 		Constraint *c = inActiveConstraints[*constraint_idx];
+ 		ioCallback(c);
+-		c->WarmStartVelocityConstraint(inWarmStartImpulseRatio);
++		c->WarmStartVelocityConstraint(inWarmStartImpulseRatio == 0? 0 : c->mSelectiveWarmStartRatio);
+ 	}
+ }
+ 
+@@ -171,7 +177,7 @@
+ 			if (two_body->GetBody1()->HasNumericalFailure() || two_body->GetBody2()->HasNumericalFailure())
+ 				continue;
+ 		}
+-		any_impulse_applied |= c->SolveVelocityConstraint(inDeltaTime);
++		any_impulse_applied |= c->SolveVelocityConstraint(c->mSelectiveDeltaTime > 0? c->mSelectiveDeltaTime : inDeltaTime);
+ 	}
+ 
+ 	return any_impulse_applied;
+@@ -192,7 +198,7 @@
+ 			if (two_body->GetBody1()->HasNumericalFailure() || two_body->GetBody2()->HasNumericalFailure())
+ 				continue;
+ 		}
+-		any_impulse_applied |= c->SolvePositionConstraint(inDeltaTime, inBaumgarte);
++		any_impulse_applied |= c->SolvePositionConstraint(c->mSelectiveDeltaTime > 0? c->mSelectiveDeltaTime : inDeltaTime, inBaumgarte);
+ 	}
+ 
+ 	return any_impulse_applied;
+--- a/Jolt/Physics/Constraints/ContactConstraintManager.cpp
++++ b/Jolt/Physics/Constraints/ContactConstraintManager.cpp
+@@ -271,6 +271,7 @@
+ void ContactConstraintManager::CachedManifold::SaveState(StateRecorder &inStream) const
+ {
+ 	inStream.Write(mContactNormal);
++	inStream.Write(mSelectiveLastSolvedDeltaTime);
+ 	inStream.Write(mFrictionLambda);
+ 	inStream.Write(mAngularFrictionLambda);
+ }
+@@ -278,6 +279,7 @@
+ void ContactConstraintManager::CachedManifold::RestoreState(StateRecorder &inStream)
+ {
+ 	inStream.Read(mContactNormal);
++	inStream.Read(mSelectiveLastSolvedDeltaTime);
+ 	inStream.Read(mFrictionLambda);
+ 	inStream.Read(mAngularFrictionLambda);
+ }
+@@ -859,6 +861,8 @@
+ 
+ 	// Get time step and gravity
+ 	float delta_time = mUpdateContext->mStepDeltaTime;
++        if (mPhysicsSettings.mSelectiveSubstepMask != 0 && ((inBody1.IsDynamic() && (inBody1.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0) || (inBody2.IsDynamic() && (inBody2.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0)))
++            delta_time = mUpdateContext->mSelectiveFrameDeltaTime;
+ 	Vec3 gravity = mUpdateContext->mPhysicsSystem->GetGravity();
+ 
+ 	// Copy manifolds
+@@ -887,7 +891,15 @@
+ 		output_cm->mNextWithSameBodyPair = output_handle;
+ 		output_handle = mWriteCache->ToHandle(output_kv);
+ 
+-		// Calculate default contact settings
++		// Carry the coarse cache through the intervening microsteps without
++        // allocating/solving its constraints or emitting extra callbacks.
++        if (mPhysicsSettings.mSelectiveSubstepMask != 0 && !mUpdateContext->mSelectiveFirstStep && ((inBody1.IsDynamic() && (inBody1.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0) || (inBody2.IsDynamic() && (inBody2.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0)))
++        {
++            input_cm.mFlags |= (uint16)CachedManifold::EFlags::ContactPersisted;
++            input_handle = input_cm.mNextWithSameBodyPair;
++            continue;
++        }
++        // Calculate default contact settings
+ 		ContactSettings settings;
+ 		settings.mCombinedFriction = mCombineFriction(inBody1, input_key.GetSubShapeID1(), inBody2, input_key.GetSubShapeID2());
+ 		settings.mCombinedRestitution = mCombineRestitution(inBody1, input_key.GetSubShapeID1(), inBody2, input_key.GetSubShapeID2());
+@@ -1170,6 +1182,7 @@
+ 
+ 	// Get the contact points for the old cache entry
+ 	const MKeyValue *old_manifold_kv = mReadCache->Find(key, key_hash);
++    new_manifold->mSelectiveLastSolvedDeltaTime = old_manifold_kv? old_manifold_kv->GetValue().mSelectiveLastSolvedDeltaTime : 0;
+ 	const CachedContactPoint *ccp_start;
+ 	const CachedContactPoint *ccp_end;
+ 	if (old_manifold_kv != nullptr)
+@@ -1222,6 +1235,8 @@
+ 
+ 		// Get time step and gravity
+ 		float delta_time = mUpdateContext->mStepDeltaTime;
++        if (mPhysicsSettings.mSelectiveSubstepMask != 0 && ((inBody1.IsDynamic() && (inBody1.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0) || (inBody2.IsDynamic() && (inBody2.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0)))
++            delta_time = mUpdateContext->mSelectiveFrameDeltaTime;
+ 		Vec3 gravity = mUpdateContext->mPhysicsSystem->GetGravity();
+ 
+ 		// Calculate scaled mass and inertia
+@@ -1674,9 +1689,17 @@
+ 		// Dispatch to the correct templated form
+ 		Body &body1 = *constraint.mBody1;
+ 		Body &body2 = *constraint.mBody2;
++        if (mPhysicsSettings.mSelectiveSubstepMask != 0 && !mUpdateContext->mSelectiveFirstStep && ((body1.IsDynamic() && (body1.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0) || (body2.IsDynamic() && (body2.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0)))
++            continue;
+ 		MotionProperties *motion_properties1 = body1.GetMotionPropertiesUnchecked();
+ 		MotionProperties *motion_properties2 = body2.GetMotionPropertiesUnchecked();
+-		table[(int)body1.GetMotionType()][(int)body2.GetMotionType()](constraint, motion_properties1, motion_properties2, inWarmStartImpulseRatio);
++		auto &cached = mWriteCache->FromHandle(constraint.mCachedManifoldHandle)->GetValue();
++        float dt = mUpdateContext->mStepDeltaTime;
++        uint64 mask = mPhysicsSettings.mSelectiveSubstepMask;
++        if (mask != 0 && ((body1.IsDynamic() && (body1.GetUserData() & mask) == 0) || (body2.IsDynamic() && (body2.GetUserData() & mask) == 0))) dt = mUpdateContext->mSelectiveFrameDeltaTime;
++        float ratio = inWarmStartImpulseRatio == 0 || cached.mSelectiveLastSolvedDeltaTime == 0? 0 : dt / cached.mSelectiveLastSolvedDeltaTime;
++        table[(int)body1.GetMotionType()][(int)body2.GetMotionType()](constraint, motion_properties1, motion_properties2, ratio);
++        cached.mSelectiveLastSolvedDeltaTime = dt;
+ 
+ 		// Call callbacks
+ 		if (body1.IsDynamic())
+@@ -1820,6 +1843,8 @@
+ 		// Dispatch to the correct templated form
+ 		Body &body1 = *constraint.mBody1;
+ 		Body &body2 = *constraint.mBody2;
++        if (mPhysicsSettings.mSelectiveSubstepMask != 0 && !mUpdateContext->mSelectiveFirstStep && ((body1.IsDynamic() && (body1.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0) || (body2.IsDynamic() && (body2.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0)))
++            continue;
+ 		if (body1.HasNumericalFailure() || body2.HasNumericalFailure())
+ 			continue;
+ 		any_impulse_applied |= table[(int)body1.GetMotionType()][(int)body2.GetMotionType()](constraint, body1.GetMotionPropertiesUnchecked(), body2.GetMotionPropertiesUnchecked());
+@@ -2021,6 +2046,8 @@
+ 		// Fetch bodies
+ 		Body &body1 = *constraint.mBody1;
+ 		Body &body2 = *constraint.mBody2;
++        if (mPhysicsSettings.mSelectiveSubstepMask != 0 && !mUpdateContext->mSelectiveFirstStep && ((body1.IsDynamic() && (body1.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0) || (body2.IsDynamic() && (body2.GetUserData() & mPhysicsSettings.mSelectiveSubstepMask) == 0)))
++            continue;
+ 		if (body1.HasNumericalFailure() || body2.HasNumericalFailure())
+ 			continue;
+ 
+@@ -2029,6 +2056,49 @@
+ 	}
+ 
+ 	return any_impulse_applied;
++}
++
++bool ContactConstraintManager::IsSelectiveFirstStep() const { return mUpdateContext->mSelectiveFirstStep; }
++
++void ContactConstraintManager::CarryDeferredContacts(uint32 &outPairs, uint32 &outManifolds, EPhysicsUpdateError &outError)
++{
++    // All preceding jobs have joined; body IDs and the read cache are stable.
++    ContactAllocator allocator(GetContactAllocator());
++    Array<const BPKeyValue *> pairs;
++    mReadCache->GetAllBodyPairsSorted(pairs);
++    for (const BPKeyValue *entry : pairs)
++    {
++        const BodyPair &key = entry->GetKey();
++        const Body &a = mUpdateContext->mBodyManager->GetBody(key.mBodyA);
++        const Body &b = mUpdateContext->mBodyManager->GetBody(key.mBodyB);
++        uint64 mask = mPhysicsSettings.mSelectiveSubstepMask;
++        bool deferred = (a.IsDynamic() && (a.GetUserData() & mask) == 0) || (b.IsDynamic() && (b.GetUserData() & mask) == 0);
++        if (!deferred) continue;
++        BPKeyValue *dest = mWriteCache->Create(allocator, key, key.GetHash());
++        if (!dest) break;
++        auto &out = dest->GetValue();
++        const auto &in = entry->GetValue();
++        memcpy(&out, &in, sizeof(CachedBodyPair));
++        uint32 head = ManifoldMap::cInvalidHandle;
++        for (uint32 h = in.mFirstCachedManifold; h != ManifoldMap::cInvalidHandle;)
++        {
++            const auto *old = mReadCache->FromHandle(h);
++            const auto &value = old->GetValue();
++            auto *next = mWriteCache->Create(allocator, old->GetKey(), old->GetKey().GetHash(), value.mNumContactPoints);
++            if (!next) break;
++            auto &copy = next->GetValue();
++            memcpy(&copy, &value, CachedManifold::sGetRequiredTotalSize(value.mNumContactPoints));
++            copy.mFlags.store(0, memory_order_relaxed);
++            copy.mNextWithSameBodyPair = head;
++            head = mWriteCache->ToHandle(next);
++            value.mFlags |= (uint16)CachedManifold::EFlags::ContactPersisted;
++            h = value.mNextWithSameBodyPair;
++        }
++        out.mFirstCachedManifold = head;
++    }
++    outPairs = allocator.mNumBodyPairs;
++    outManifolds = allocator.mNumManifolds;
++    outError = allocator.mErrors;
+ }
+ 
+ void ContactConstraintManager::RecycleConstraintBuffer()
+--- a/Jolt/Physics/Constraints/ContactConstraintManager.h
++++ b/Jolt/Physics/Constraints/ContactConstraintManager.h
+@@ -238,6 +238,8 @@
+ 
+ 	/// Recycle the constraint buffer. Should be called between collision simulation steps.
+ 	void						RecycleConstraintBuffer();
++    void CarryDeferredContacts(uint32 &outPairs, uint32 &outManifolds, EPhysicsUpdateError &outError);
++    bool IsSelectiveFirstStep() const;
+ 
+ 	/// Terminate the constraint buffer. Should be called after simulation ends.
+ 	void						FinishConstraintBuffer();
+@@ -318,6 +320,7 @@
+ 		};
+ 
+ 		/// @see EFlags
++		float mSelectiveLastSolvedDeltaTime = 0;
+ 		mutable atomic<uint16>	mFlags { 0 };
+ 
+ 		/// Number of contact points in the array below
+@@ -327,7 +330,7 @@
+ 		CachedContactPoint		mContactPoints[1];
+ 	};
+ 
+-	static_assert(sizeof(CachedManifold) == 60, "This structure is expect to not contain any waste due to alignment");
++	static_assert(sizeof(CachedManifold) == 64, "This structure is expect to not contain any waste due to alignment");
+ 	static_assert(alignof(CachedManifold) == 4, "Assuming 4 byte aligned");
+ 
+ 	/// Define a map that maps SubShapeIDPair -> manifold

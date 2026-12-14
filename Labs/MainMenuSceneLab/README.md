@@ -28,15 +28,17 @@ it at launch). Drag it by its title bar. Its tabs:
 | Tab | Controls |
 | --- | --- |
 | Camera | distance, height, left/right, tilt, turn, field of view |
-| Lights | spotlight (brightness, cone, position, tilt, reach, falloff, bulb size, tint), hot spot, hot spot glow, mannequin-only lights, background lights |
+| Lights | spotlight (brightness, cone, position, tilt, reach, falloff, bulb size, tint), hot spot, hot spot glow, upper-left light and its halo, mannequin-only lights, background lights |
 | Smoke | light cone haze and shafts, drifting smoke in the cone, floor smoke |
 | Floor | Codex's ground and water controls, reflection cards |
 | Body | wet look, metal finish |
-| Menu | menu, title and build tag |
+| Menu | menu, title, build tag, selected glow and weight |
 | Image | brightness (exposure), glow (bloom), vignette, lens stars |
 | Weather | rain, upper smoke bank and mist of the original rain look |
+| Perf | one checkbox per optimisation, the three trade-offs, Unreal scalability groups (Low to Cinematic) |
+| Background | the painted backgrounds as thumbnails (click to pick), brightness, distance, size, position, mirrored in the floor, colour grading (saturation, contrast, shadows, warmth, tint) |
 
-`-Show` opens the panel on Lights. **Save look** writes to the settings file the lab was launched
+`-Show` opens the panel on Lights, `-Background` on Background. **Save look** writes to the settings file the lab was launched
 with, so with the command above it saves `showtime.json`.
 
 Tune by editing a copy of the JSON and re-capturing; no rebuild is needed. The
@@ -61,6 +63,9 @@ keys are applied live by `ApplyShowtimeSettings()` in `MainMenuSceneLab.cpp`:
 | Background lights | `horizon_lights` (brightness, 0 = off), `horizon_count`, `horizon_width`, `horizon_y`, `horizon_distance`, `horizon_height`, `horizon_size`, `horizon_size_var`, `horizon_spacing_var`, `horizon_gaps`, `horizon_depth_var`, `horizon_height_var`, `horizon_bright_var`, `horizon_stars` (share of much brighter lamps), `horizon_star_boost`, `horizon_twinkle`, `horizon_twinkle_speed`, `horizon_g/b` (tint), `horizon_reflect` (mirrored in the liquid), `horizon_seed` (arrangement): tiny real emissive spheres far behind the scene (`M_HorizonLamp`, one instanced mesh), lit by nothing and lighting nothing; bloom and the planar reflection treat them like any bright object |
 | Lens stars | `lens_star` (1 switches bloom to convolution with the lens pattern `T_StarKernel`, built from `Tools/make_star_kernel.py`), `lens_star_intensity`, `lens_star_size`, `lens_star_threshold`, `lens_star_boost`. Like a real star filter it spikes every very bright point, so a strong setting also streaks chrome highlights |
 | Camera | `camera_x` (distance, negative), `camera_y`, `camera_z`, `camera_pitch`, `camera_yaw`, `camera_fov`; all live |
+| Upper-left light | `side_light` (cd, 0 = off), `side_scatter`, `side_outer`, `side_inner`, `side_x/y/z` (lamp, cm from the body), `side_aim_x/y/z`, `side_range` (reach), `side_g/b` (tint), `side_halo` (halo brightness as a share of the beam, 0 = off), `side_halo_width`, `side_halo_reach` (times `side_range`): spotlights on lighting channel 1 only, so they show in the haze and light nothing else |
+| Background | `amphi_image` (1 to 6), `amphi_bright` (0 = hidden), `amphi_distance` (cm from the camera), `amphi_scale` (1 = fills the frame), `amphi_shift_x/y` (share of width/height), `amphi_reflect` (1 = mirrored in the floor), `amphi_swap`, `amphi_flip_u/v`; grading of the plate only, neutral by default: `amphi_saturation` (1), `amphi_contrast` (1, a power curve around a dark mid-tone, linear .04), `amphi_lift` (0; ±1 adds or removes .01 linear in the shadows), `amphi_warmth` (0; red ×(1+.5w), blue ×(1−.5w)), `amphi_tint` (0; green ×(1+.35t)) |
+| Selected label | `menu_select_glow` (orange glow around the letters), `menu_select_bold` (optional 1 px outline in the letter colour; 0 keeps the thin strokes) |
 
 How it works:
 
@@ -125,14 +130,16 @@ moves). The first, painted version of the look is kept at
 ### Showtime title and menu
 
 `showtime.json` also turns on the Showtime menu (`menu_style` 1) and title
-(`title_enabled` 1, `build_tag` 1); the Menu tab's last section, SHOWTIME STYLE,
+(`title_enabled` 1, `build_tag` 0: the C17 tag is hidden); the Menu tab's last section, SHOWTIME STYLE,
 holds their sliders. The old framed panel is unchanged at `menu_style` 0.
 
 - **Menu** (`PaintShowtime` in `SceneMenu.h`, all Slate, no images except the
   shell): a faint dark column with gold side hairlines, gold rules with a
   shell and two beads above and below the list, Cormorant SC labels, and a
   glowing copper frame with stepped Art Deco ends, an inner line, warm light
-  spilling below it and a diamond on its bottom edge around the selected row.
+  spilling below it and a pearl on its bottom edge around the selected row.
+  The selected label glows warm and is a little heavier (`menu_select_glow`,
+  `menu_select_bold`).
   The frame cross-fades between rows as the selection moves and breathes
   slightly (`menu_motion`). Row layout: `menu_x` 88, `menu_y` 200,
   `menu_width` 380, `menu_height` 430, `menu_top` 102.5, `menu_row_spacing`
@@ -147,6 +154,134 @@ holds their sliders. The old framed panel is unchanged at `menu_style` 0.
   X), `Orient_Horizontal` top to bottom (stops on Y).
 
 Evidence: `Resources/Showtime/unreal-2026-11-21.png`.
+
+### Reference 25 refinements (November 22)
+
+From the user's refined reference `Resources/Showtime/refs/ref-25-amphitheatre.png`:
+
+- **Upper-left light.** A real spotlight about 7 m from the camera, just out
+  of frame at the top left, aimed across the screen (`side_*`). A 5° cone with
+  a soft edge (`side_inner` 0) and a short reach (`side_range` 600) gives a band
+  that fades out before the title. A second, wider (22°) and dimmer (30%) cone
+  from the same lamp (`side_halo*`) is its soft spill: the fuzzy glow of lit haze
+  around the ray. Path, width, core and halo brightness were matched column by
+  column against the reference (`Saved/Showtime/band.py`: core within about 10
+  levels, halo within 5). A longer reach lets the beam enter the denser haze
+  sphere around the mannequin, where it ends in a bright lump.
+- **Background.** Plates live in `Resources/Showtime/backgrounds/bg-1.png` to
+  `bg-9.png` and are read from disk at startup (`FImageUtils`, uncompressed): drop
+  a 16:9 PNG there and it appears in the Background tab, no rebuild or import.
+  A missing file falls back to its imported `T_Background_N` (`Tools/amphi_material.py`
+  imports 1 to 6 as BC7). `bg-1` to `bg-6` are the user's first six; `bg-7` is
+  solved from reference 27 (below) and is the default. The plate is fitted to
+  the frame of the saved camera (`camera_*`, not the live camera), at
+  `amphi_distance` 45 m, so an image shows exactly as composed. The fitted plane's
+  V runs bottom to top, so the runtime flips it once: until November 23 every
+  background was shown upside down. The floor in front hides the plate below the
+  horizon; with `amphi_reflect` on, the far strip of floor mirrors the auditorium.
+- **Selected label.** Seven outline-only passes (10 to 2 px, alpha .03 to .08)
+  draw an orange glow under the letters; no weight outline, and the drop shadow
+  fades out on the selected row, so the strokes stay as thin as the reference.
+  Slate gotchas: `FSlateDrawElement::MakeText` drops text whose tint alpha is 0,
+  outline included, so the passes use alpha .002; the outline glyph is placed at
+  the fill's origin, so each pass is shifted back by its outline size; and Slate
+  converts colours to sRGB, so the earlier (1, .6, .34) showed as pale peach.
+  (1, .42, .14) shows as orange, about (255, 174, 105).
+- C17 build tag hidden (`build_tag` 0).
+
+### Reference 27: background solved from the reference (November 23)
+
+Target: `Resources/Showtime/refs/ref-27-target.png` (the user's composite; its C17 tag
+and older white menu glow are ignored).
+
+- **Plate solver** (`Saved/Showtime/plate.py`). Per pixel, in display-linear light:
+  render = base + V × plate, with *base* a capture without a plate and V measured
+  from a capture with a flat grey plate (`Saved/Showtime/calib-grey.png`, used as a
+  temporary `bg-8.png`). Where the plate clearly dominates, it is solved directly
+  and corrected from fresh captures (`plate.py step`; 1.1 levels mean error there
+  after four steps). Everywhere else it is only filled, smoothly and no brighter
+  than the trusted background at the same height. "Everywhere else" means the
+  menu column, the title, the mannequin, the show light's cone (a wedge around
+  the lamp, apex 982,-39 on screen) and wherever our own scene adds most of the
+  light. Fine detail is copied only well away from all of these. This keeps the
+  reference's cone rays, beam and letter glow out of the backdrop; an earlier
+  pass that allowed them painted faint rays into it and was discarded.
+  Re-solve after a lighting change: capture base and grey with the new look,
+  `plate.py init <ref> <base> <grey>`, then capture and `plate.py step` two or
+  three times.
+- **Show light shafts.** `M_BeamGobo` takes up to eight shafts from
+  `beam_shaft<i>_angle/_width/_amp` (defaults: the first target's seven). Fitted
+  to the reference's fan with `Saved/Showtime/fan.py` (angular profile around the
+  lamp) and `fanplot.py`: correlation 0.52 with the honest plate. Measured
+  mapping: a shaft shows on screen several degrees left of its pattern angle and
+  the offset is not constant, so single-shaft probes mislead; tune the full set.
+  The 10° calibration comb cannot reveal the offset (it is close to one tooth).
+  Captures are reproducible (two runs: correlation 1.00), but the shafts' slow
+  randomness (`beam_ray_irregular`) is kept low (.08) so a still frame matches.
+- **Look changes.** `spot_intensity` 37, `spot_outer` 60, `beam_ray_base` .3,
+  `beam_wisp` 10, `beam_anisotropy` .45 (forward scattering brightens the cone near
+  the lamp more than lower down), `side_halo` .2, floor smoke `amount` .22,
+  `height` 30, `radius` 800, `scale` 100, `y` 120, `fade` .85, `pool_scatter` 2.6.
+- **Result.** Mean difference from the reference over the frame (above the C17
+  row): 9.0 levels, from 11.0 with yesterday's background 1. Background regions
+  are within 1 to 4 levels. What remains: the cone's top near the lamp is dimmer
+  than the reference (its shafts are crisper there), the smoke's wisps differ in
+  shape, and the floor's right edge is a little lighter.
+
+Background colour grading (`M_Amphitheatre`, Background tab, COLOUR) touches the
+plate only. At neutral it reproduces the matched render to 0.9 levels; warmth +1
+with saturation 2 turns the tiers from 41/31/27 to 56/30/18.
+
+Evidence: `Resources/Showtime/unreal-2026-11-23-ref27.png`.
+
+### Performance (November 21–22)
+
+Measured offscreen at 1280×720 on the RTX 4060 laptop with Unreal's CSV profiler
+(`Saved/Showtime/profile.ps1`). The A/B harness `Saved/Showtime/abtest.py` captures an image at the same
+pose, profiles 900 frames, diffs the image and logs GPU temperature; `reread.py` re-reads
+every capture. Under load the GPU sits at 85–88 °C and throttles to about half its clock, so
+identical runs differ by up to 3–4 ms; decisions use bracketing baselines and side-by-side crops.
+The CPU is not the limit (about 5 ms of real work); frame time is GPU time plus about 3 ms.
+
+The **Perf** tab holds every optimisation as its own checkbox (keys `opt_*`). The **Optimised**
+checkbox above the tabs (key `perf_optimised`, on in `showtime.json`) ticks or unticks all eight; an
+`opt_*` key that was never set follows it. Together they take the look from about 31 ms (32 fps) to
+about 20.5 ms (49 fps) with no visible change in side-by-side crops. A `perf_*` key, when present,
+overrides its knob directly for A/B tests.
+
+| Perf tab checkbox (`opt_*` key) | Engine knob (optimised value) | Measured saving |
+| --- | --- | --- |
+| Floor smoke at 1/3 resolution (`opt_smoke_res`) | `perf_smoke_screen_ds` 3 | smoke 15 → 1.6 ms (with the next row) |
+| Fewer floor smoke samples (`opt_smoke_steps`): voxel depth 96 → 48 | `perf_smoke_res_x` 48 | |
+| Fog: 112 slices over 10 m (`opt_fog_slices`), same spacing at the cone | `perf_fog_grid_z` 112, `perf_fog_distance` 1000 | about 3–4 ms |
+| Render at 70% with a finer fog grid (`opt_render70`): TSR upscales, fog grid 3 → 2 px | `perf_screen_pct` 70, `perf_fog_grid` 2 | about 5 ms |
+| Shadows on the key studio lights only (`opt_rig_shadows`): pearl rim, silver edge | `perf_rig_shadow_mask` 3 | about 3 ms |
+| Smaller haze sphere (`opt_haze`) | `perf_haze_scale` 0.6 | about 1 ms |
+| TSR history at 100% (`opt_tsr`) | `perf_tsr_history` 100 | about 0.8 ms |
+| Occlusion queries off (`opt_occlusion`): nothing to cull, removes CPU–GPU waits | `perf_occlusion` 0 | about 0.7 ms |
+| Rig lights at zero brightness switched off (always) | — | shadow maps for nothing |
+
+To reach 60 fps one visible trade-off is still needed (not applied, the user's call):
+
+| Option | Frame | What changes |
+| --- | --- | --- |
+| Screen-space reflections (`trade_ssr`, live; swaps in `M_WaterSSR`, a duplicate of Codex's water with SSR on, and hides the planar reflection) | 16.8 ms, about 60 fps | leg reflections grainier and dimmer |
+| Floor smoke out of the reflection (`trade_reflect_smoke`) + coarser fog (`trade_fog96`, 96 slices) | about 17–17.5 ms, 57–60 fps | the mist reflected under the shoes goes; gaps between shafts slightly softer |
+
+**Scalability.** The lab runs every group at Epic. The Perf tab's sliders (`scal_*`) apply Unreal's
+presets through its scalability API; for variables an optimisation also sets (TSR history, lens-star
+bloom resolution), "optimisation off" follows the current preset. The lab's config pins render
+resolution, shadow-map size, the fog grid and the smoke step cap, so presets cannot change those.
+Measured on the optimised look (about 20.5 ms): Effects at High (32-bit scene colour) and Post-process
+at High within noise (about −1 ms each), Anti-aliasing and Shadows at High no gain, every group at High
+or at Medium no gain; no visible change (no banding). Presets are not a lever in this scene.
+
+Rejected (visible): smoke height layers 16–32, step cap 128, fog grid 4 px at full resolution,
+render scale 67–90% with the 3 px fog grid, reflection at 50–60% (no gain), all rig shadows off,
+no spot shadow in the fog, haze sphere 45%, TAA (unreliable). No gain: lens stars (at the preset's
+50% they cost almost nothing), light-function slot 256, smoke lighting cache, smoke shadows, fog range
+alone. 80 fps is not reachable on this laptop without replacing the volumetric cone. `max_fps`
+(default 120) replaces the engine config's 60 cap.
 
 ## First checkout and launch
 

@@ -1,0 +1,57 @@
+--- a/JoltJS.h	2026-11-09 05:42:16.685467852 +0100
++++ b/JoltJS.h	2026-11-09 05:42:16.684646316 +0100
+@@ -392,6 +392,32 @@
+ };
+ 
+ /// Main API for JavaScript
++/// MiniLab (lab/pair substeps): two fighters at N collision steps in the shared world, everyone else once per frame.
++/// A thin JS wrapper around the export's host helper (PairPromotion.h, unchanged): it tags the selected bodies with bit 63
++/// of their user data (out of reach of the 32-bit JS user data) and sets PhysicsSettings::mSelectiveSubstepMask. Begin
++/// and End only between updates; while active, JoltInterface.Step(dt, N > 1) substeps the pair. Nothing calls it today.
++#include "PairPromotion.h"
++class PairSubsteps
++{
++public:
++							PairSubsteps(PhysicsSystem *inSystem) : mSystem(inSystem) { }
++	void					AddFirst(const BodyID &inID)					{ mFirst.push_back(inID); }
++	void					AddSecond(const BodyID &inID)					{ mSecond.push_back(inID); }
++	void					Clear()											{ mFirst.clear(); mSecond.clear(); }
++	bool					Begin()											{ return mPromotion.Begin(*mSystem, mFirst, mSecond, mReason); }
++	const char *			GetReason() const								{ return mReason.c_str(); }
++	void					End()											{ mPromotion.End(); }
++	bool					IsActive() const								{ return mPromotion.Active(); }
++	bool					IsSelected(const BodyID &inID) const			{ return (mSystem->GetBodyInterfaceNoLock().GetUserData(inID) & PairPromotion::Tag) != 0; }
++
++private:
++	PhysicsSystem *			mSystem;
++	BodyIDVector			mFirst;
++	BodyIDVector			mSecond;
++	PairPromotion			mPromotion;
++	std::string				mReason;
++};
++
+ class JoltInterface
+ {
+ public:
+--- a/JoltJS.idl	2026-11-09 05:42:16.685467852 +0100
++++ b/JoltJS.idl	2026-11-09 05:42:16.684678476 +0100
+@@ -4071,6 +4071,19 @@
+ 	attribute AssertFailedHandler mAssertFailedHandler;
+ };
+ 
++// MiniLab: pair substeps (see PairSubsteps in JoltJS.h)
++interface PairSubsteps {
++	void PairSubsteps(PhysicsSystem inSystem);
++	void AddFirst([Const, Ref] BodyID inID);
++	void AddSecond([Const, Ref] BodyID inID);
++	void Clear();
++	boolean Begin();
++	[Const] DOMString GetReason();
++	void End();
++	boolean IsActive();
++	boolean IsSelected([Const, Ref] BodyID inID);
++};
++
+ interface JoltInterface {
+ 	void JoltInterface([Const, Ref] JoltSettings inSettings);
+ 	void Step(float inDeltaTime, long inCollisionSteps);

@@ -10,6 +10,8 @@
 #include "Engine/Texture2D.h"
 #include "Engine/PlanarReflection.h"
 #include "Engine/PostProcessVolume.h"
+#include "Scalability.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/RectLight.h"
 #include "Engine/PointLight.h"
@@ -23,6 +25,7 @@
 #include "Components/RectLightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/DirectionalLightComponent.h"
+#include "ImageUtils.h"
 #include "Components/PlanarReflectionComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
@@ -115,7 +118,7 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
  UAnimSequence* Idle=nullptr;UAnimSequence* StepClip=nullptr;UAnimSequence* WalkClip=nullptr;UAnimSequence* ActiveClip=nullptr;
  // Show-light look. Groups: 0 studio rects, 1 crimson bounce, 2 smoke backlight, 3 directional fill.
  struct FRigLight{ULightComponent* Light=nullptr;float Base=0;int32 Group=0;};TArray<FRigLight> Rig;
- USpotLightComponent* Spot=nullptr;USpotLightComponent* PoolLight=nullptr;UPointLightComponent* RingLight=nullptr;UPointLightComponent* GlowLight=nullptr;UMaterialInstanceDynamic* GoboMID=nullptr;
+ USpotLightComponent* Spot=nullptr;USpotLightComponent* PoolLight=nullptr;UPointLightComponent* RingLight=nullptr;UPointLightComponent* GlowLight=nullptr;USpotLightComponent* SideLight=nullptr;USpotLightComponent* SideHalo=nullptr;AStaticMeshActor* AmphiActor=nullptr;TArray<UTexture2D*> Backdrops;UMaterialInstanceDynamic* AmphiMID=nullptr;UMaterialInstanceDynamic* GoboMID=nullptr;
  // Distant lamps on the horizon: one instanced sphere per lamp, rebuilt when the layout keys change.
  AActor* HorizonActor=nullptr;UInstancedStaticMeshComponent* HorizonLamps=nullptr;UMaterialInstanceDynamic* HorizonMID=nullptr;FString HorizonLayout;UTexture2D* StarKernel=nullptr;
  UPlanarReflectionComponent* Planar=nullptr;APostProcessVolume* Post=nullptr;AStaticMeshActor* HazeActor=nullptr;UMaterialInstanceDynamic* HazeMID=nullptr;UDirectionalLightComponent* FloorLight=nullptr;AStaticMeshActor* BackdropActor=nullptr;UMaterialInstanceDynamic* BackdropMID=nullptr;
@@ -420,6 +423,7 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
    BodyMID->SetScalarParameterValue(TEXT("RunoffSpeed"),Setting(TEXT("runoff_speed"),.3f));BodyMID->SetScalarParameterValue(TEXT("TrailAmount"),Setting(TEXT("trail_amount"),.45f));
   }
  }
+ static void SetCVarF(const TCHAR* Name,float Value){if(auto Var=IConsoleManager::Get().FindConsoleVariable(Name);Var&&!FMath::IsNearlyEqual(Var->GetFloat(),Value))Var->Set(Value,ECVF_SetByCode);}
  static void SetCVar(const TCHAR* Name,int32 Value){if(auto Var=IConsoleManager::Get().FindConsoleVariable(Name);Var&&Var->GetInt()!=Value)Var->Set(Value,ECVF_SetByCode);}
  // Everything the overhead show-light look adds. With the default keys this
  // leaves the original lights, materials and atmosphere exactly as built.
@@ -433,7 +437,12 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
   // Only the show light may scatter in the haze and floor smoke.
   // rig_floor 0: the old studio rig lights only the mannequin, never the liquid or the bed.
   for(const auto& R:Rig)if(R.Light)R.Light->SetLightingChannels(Setting(TEXT("rig_floor"),1)>.5f,false,true);
-  for(const auto& R:Rig)if(R.Light){R.Light->SetIntensity(R.Base*(R.Group==3?1.f:Gain)*FMath::Max(0.f,Setting(Groups[R.Group],R.Group==4?0:1)));R.Light->SetVolumetricScatteringIntensity(bLocalVolumes?0.f:1.f);}
+  // A light at zero brightness is switched off entirely, so it renders no shadow maps for nothing.
+  // perf_rig_shadow_mask: bit i keeps shadows on rig light i (0 pearl rim, 1 cool silver edge, 2 soft frontal,
+  // 3 crimson bounce, 4 low silver edge, 5 upper backlight, 6 leg fill). Default: all.
+  const int32 ShadowMask=int32(Perf(TEXT("perf_rig_shadow_mask"),255,3,TEXT("opt_rig_shadows")));int32 RigIndex=0;
+  for(const auto& R:Rig)if(R.Light){const float I=R.Base*(R.Group==3?1.f:Gain)*FMath::Max(0.f,Setting(Groups[R.Group],R.Group==4?0:1));R.Light->SetIntensity(I);R.Light->SetVisibility(I>0);R.Light->SetVolumetricScatteringIntensity(bLocalVolumes?0.f:1.f);
+   if(R.Group!=3)R.Light->SetCastShadows(Setting(TEXT("perf_rig_shadows"),1)>.5f&&((ShadowMask>>RigIndex)&1));++RigIndex;}
   const FVector BodyAt=FVector(0,140,0)+ManualOffset;
   if(Spot){
    const float Intensity=FMath::Max(0.f,Setting(TEXT("spot_intensity"),0)),Exponent=Setting(TEXT("spot_falloff"),0);
@@ -456,6 +465,10 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
     // The camera's direction in the lamp's space, for the light function (the engine maps UV.x to local Z and UV.y to local Y).
     if(Camera){const FVector Local=Spot->GetComponentTransform().InverseTransformVectorNoScale(Camera->GetActorLocation()-Spot->GetComponentLocation()).GetSafeNormal();GoboMID->SetVectorParameterValue(TEXT("RayCamDir"),FLinearColor(Local.X,Local.Y,Local.Z,0));}
     {const FVector Down=Spot->GetComponentTransform().InverseTransformVectorNoScale(FVector(0,0,-1));GoboMID->SetVectorParameterValue(TEXT("RayDown"),FLinearColor(Down.X,Down.Y,Down.Z,0));GoboMID->SetScalarParameterValue(TEXT("RayComb"),Setting(TEXT("beam_ray_comb"),0));}
+    // Shaft layout: (screen angle, width, strength) per shaft; defaults are the first target's seven.
+    {static const float Default[8][3]={{-34,7,.5f},{-24,6.5f,.4f},{-7.5f,4.8f,.2f},{2.5f,4.8f,.35f},{16.5f,6.5f,.4f},{23,5,.25f},{34.5f,7,.45f},{0,5,0}};
+     for(int32 I=0;I<8;++I)GoboMID->SetVectorParameterValue(*FString::Printf(TEXT("Shaft%d"),I),FLinearColor(Setting(*FString::Printf(TEXT("beam_shaft%d_angle"),I),Default[I][0]),
+      Setting(*FString::Printf(TEXT("beam_shaft%d_width"),I),Default[I][1]),FMath::Max(0.f,Setting(*FString::Printf(TEXT("beam_shaft%d_amp"),I),Default[I][2])),0));}
    }
   }
   if(HorizonLamps&&HorizonMID){
@@ -536,7 +549,7 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
   if(HazeActor&&HazeMID){
    // Uneven haze in the beam: a fog volume around the cone, lit only by the show light.
    const float Wisp=FMath::Max(0.f,Setting(TEXT("beam_wisp"),0));
-   HazeActor->SetActorHiddenInGame(!bBeam||Wisp<=0);HazeActor->SetActorLocation(BodyAt+FVector(20,0,160));
+   HazeActor->SetActorHiddenInGame(!bBeam||Wisp<=0);HazeActor->SetActorLocation(BodyAt+FVector(20,0,160));HazeActor->SetActorScale3D(FVector(9.f*FMath::Clamp(Perf(TEXT("perf_haze_scale"),1,.6f,TEXT("opt_haze")),.1f,2.f)));
    HazeMID->SetScalarParameterValue(TEXT("HazeDensity"),Wisp);HazeMID->SetScalarParameterValue(TEXT("HazeSpeed"),FMath::Clamp(Setting(TEXT("beam_wisp_speed"),1),0.f,20.f));HazeMID->SetScalarParameterValue(TEXT("HazeScale"),FMath::Clamp(Setting(TEXT("beam_wisp_scale"),140),10.f,2000.f));HazeMID->SetScalarParameterValue(TEXT("HazeContrast"),FMath::Clamp(Setting(TEXT("beam_wisp_contrast"),.6f),0.f,1.f));
   }
   if(RingLight){
@@ -564,6 +577,60 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
    GlowLight->SetVolumetricScatteringIntensity(FMath::Max(0.f,Setting(TEXT("glow_scatter"),0)));
    GlowLight->SetLightingChannels(true,false,Setting(TEXT("glow_body"),0)>.5f);
    GlowLight->SetWorldLocation(BodyAt+FVector(Setting(TEXT("pool_x"),0),Setting(TEXT("pool_y"),0),3.5f+FMath::Clamp(Setting(TEXT("glow_z"),120),5.f,1000.f)));
+  }
+  if(SideLight){
+   const float Intensity=FMath::Max(0.f,Setting(TEXT("side_light"),0));
+   SideLight->SetVisibility(Intensity>0);SideLight->SetIntensity(Intensity);
+   SideLight->SetVolumetricScatteringIntensity(FMath::Max(0.f,Setting(TEXT("side_scatter"),30)));
+   const float Outer=FMath::Clamp(Setting(TEXT("side_outer"),5),1.f,80.f);
+   SideLight->SetOuterConeAngle(Outer);SideLight->SetInnerConeAngle(FMath::Clamp(Setting(TEXT("side_inner"),0),0.f,Outer));
+   SideLight->SetAttenuationRadius(FMath::Clamp(Setting(TEXT("side_range"),600),100.f,10000.f));
+   SideLight->SetLightColor(FLinearColor(1,Setting(TEXT("side_g"),.62f),Setting(TEXT("side_b"),.5f)));
+   const FVector From=BodyAt+FVector(Setting(TEXT("side_x"),209),Setting(TEXT("side_y"),-772),Setting(TEXT("side_z"),412));
+   const FVector To=BodyAt+FVector(Setting(TEXT("side_aim_x"),209),Setting(TEXT("side_aim_y"),-302),Setting(TEXT("side_aim_z"),220));
+   SideLight->SetWorldLocationAndRotation(From,(To-From).Rotation());
+   // Halo: the same lamp's soft spill, a wider and dimmer cone from the same place, so the beam sits in a
+   // faint glow of lit haze rather than in black.
+   if(SideHalo){
+    const float Halo=Intensity*FMath::Max(0.f,Setting(TEXT("side_halo"),0));
+    SideHalo->SetVisibility(Halo>0);SideHalo->SetIntensity(Halo);
+    SideHalo->SetVolumetricScatteringIntensity(SideLight->VolumetricScatteringIntensity);
+    SideHalo->SetOuterConeAngle(FMath::Clamp(Setting(TEXT("side_halo_width"),18),1.f,80.f));SideHalo->SetInnerConeAngle(0);
+    SideHalo->SetAttenuationRadius(FMath::Clamp(Setting(TEXT("side_range"),600)*FMath::Max(.1f,Setting(TEXT("side_halo_reach"),1.2f)),100.f,10000.f));
+    SideHalo->SetLightColor(SideLight->GetLightColor());SideHalo->SetWorldLocationAndRotation(From,(To-From).Rotation());
+   }
+  }
+  if(AmphiActor&&AmphiMID){
+   // Background: one of the user's painted plates, fitted to the configured camera frame (not the live
+   // camera, so the body close-up does not drag it along) at a distance behind everything else.
+   const float Bright=FMath::Max(0.f,Setting(TEXT("amphi_bright"),0));
+   AmphiActor->SetActorHiddenInGame(Bright<=0||Backdrops.IsEmpty());AmphiMID->SetScalarParameterValue(TEXT("Brightness"),Bright);
+   // Colour grading of the plate only (the scene's lights are untouched); every key is neutral at its default.
+   AmphiMID->SetScalarParameterValue(TEXT("Saturation"),FMath::Clamp(Setting(TEXT("amphi_saturation"),1),0.f,3.f));
+   AmphiMID->SetScalarParameterValue(TEXT("Contrast"),FMath::Clamp(Setting(TEXT("amphi_contrast"),1),.2f,3.f));
+   AmphiMID->SetScalarParameterValue(TEXT("Lift"),FMath::Clamp(Setting(TEXT("amphi_lift"),0),-2.f,2.f));
+   {const float Warm=FMath::Clamp(Setting(TEXT("amphi_warmth"),0),-1.f,1.f),Green=FMath::Clamp(Setting(TEXT("amphi_tint"),0),-1.f,1.f);
+    AmphiMID->SetVectorParameterValue(TEXT("Tint"),FLinearColor(1+.5f*Warm,1+.35f*Green,FMath::Max(0.f,1-.5f*Warm),1));}
+   AmphiMID->SetScalarParameterValue(TEXT("UVSwap"),Setting(TEXT("amphi_swap"),1));AmphiMID->SetScalarParameterValue(TEXT("FlipU"),Setting(TEXT("amphi_flip_u"),0));
+   // The camera-fitted plane's V runs bottom to top, so the image is flipped once here to show it upright
+   // (verified against a solved plate: 0.93 correlation flipped, 0.03 as before).
+   AmphiMID->SetScalarParameterValue(TEXT("FlipV"),Setting(TEXT("amphi_flip_v"),0)>.5f?0.f:1.f);
+   if(!Backdrops.IsEmpty()){
+    UTexture2D* Plate=Backdrops[FMath::Clamp(FMath::RoundToInt(Setting(TEXT("amphi_image"),1))-1,0,Backdrops.Num()-1)];
+    AmphiMID->SetTextureParameterValue(TEXT("Plate"),Plate);
+    const float Aspect=FMath::Max(.2f,float(Plate->GetSizeX())/FMath::Max(1,Plate->GetSizeY()));
+    const FRotator View(Setting(TEXT("camera_pitch"),1.3f),Setting(TEXT("camera_yaw"),0),0);const FRotationMatrix Axes(View);
+    const FVector Eye(Setting(TEXT("camera_x"),-465),Setting(TEXT("camera_y"),35),Setting(TEXT("camera_z"),64));
+    const float Distance=FMath::Clamp(Setting(TEXT("amphi_distance"),4500),500.f,20000.f);
+    const float Width=2.f*Distance*FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(Setting(TEXT("camera_fov"),51),10.f,120.f)*.5f))*FMath::Clamp(Setting(TEXT("amphi_scale"),1),.2f,4.f),Height=Width/Aspect;
+    AmphiActor->SetActorLocationAndRotation(Eye+Axes.GetScaledAxis(EAxis::X)*Distance+Axes.GetScaledAxis(EAxis::Y)*Setting(TEXT("amphi_shift_x"),0)*Width+Axes.GetScaledAxis(EAxis::Z)*Setting(TEXT("amphi_shift_y"),0)*Height,
+     (View.Quaternion()*FRotator(90,0,0).Quaternion()).Rotator());
+    AmphiActor->SetActorScale3D(FVector(Height/100.f,Width/100.f,1));
+   }
+   if(Planar){
+    const bool bMirror=Setting(TEXT("amphi_reflect"),1)>.5f;const bool bHidden=Planar->HiddenActors.Contains(AmphiActor);
+    if(bMirror==bHidden){if(bMirror)Planar->HiddenActors.Remove(AmphiActor);else Planar->HiddenActors.Add(AmphiActor);Planar->MarkRenderStateDirty();}
+   }
   }
   if(PoolLight){
    const float Intensity=FMath::Max(0.f,Setting(TEXT("pool_intensity"),0)),Outer=FMath::Clamp(Setting(TEXT("pool_outer"),35),1.f,80.f);
@@ -630,7 +697,96 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
   const float SmokeDepth=Setting(TEXT("floor_smoke_depth"),0)>1?FMath::Clamp(Setting(TEXT("floor_smoke_depth"),0),20.f,3000.f):SmokeReach;
   SceneVolume.ApplyFloor(Setting(TEXT("floor_smoke_amount"),0),BodyAt+FVector(Setting(TEXT("floor_smoke_x"),0),Setting(TEXT("floor_smoke_y"),0),3.5f+SmokeHalf),FVector(SmokeDepth,SmokeReach,SmokeHalf),Setting(TEXT("floor_smoke_softness"),.6f),Setting(TEXT("floor_smoke_glow"),0),Setting(TEXT("floor_smoke_scale"),160),Setting(TEXT("floor_smoke_sharp"),3),Setting(TEXT("floor_smoke_fade"),.47f));
   // The finer froxel grid and light-function slot are paid for only while the beam is on.
-  if(bBeam){SetCVar(TEXT("r.VolumetricFog.GridPixelSize"),FMath::Clamp(int32(Setting(TEXT("beam_grid"),4)),2,16));SetCVar(TEXT("r.VolumetricFog.GridSizeZ"),FMath::Clamp(int32(Setting(TEXT("beam_grid_z"),192)),64,384));SetCVar(TEXT("r.LightFunctionAtlas.SlotResolution"),512);}
+  ApplyPerformance(bBeam);
+ }
+ // Performance. Each knob is a setting of its own so it can be measured alone; "perf_optimised"
+ // replaces the whole set with the values proven to leave the picture unchanged (see README).
+ // Performance (Perf tab). Each optimisation has its own toggle key (opt_*); a toggle that was never set
+ // follows the Optimised checkbox (perf_optimised). Trade-offs (trade_*) change the picture and are off
+ // unless ticked. A perf_* key, when present, overrides its knob directly (for A/B tests).
+ bool OptOn(const TCHAR* Toggle)const{return Setting(Toggle,Setting(TEXT("perf_optimised"),0))>.5f;}
+ bool TradeOn(const TCHAR* Toggle)const{return Setting(Toggle,0)>.5f;}
+ float Perf(const TCHAR* Key,float Original,float Optimised,const TCHAR* Toggle=nullptr)const{return Setting(Key,Toggle&&OptOn(Toggle)?Optimised:Original);}
+ // Value an engine variable had before this lab first touched it (ini or scalability at launch).
+ TMap<FString,float> CVarStartup;
+ float Startup(const TCHAR* Name,float Fallback){
+  if(const float* Known=CVarStartup.Find(Name))return *Known;
+  const auto Var=IConsoleManager::Get().FindConsoleVariable(Name);const float V=Var?Var->GetFloat():Fallback;CVarStartup.Add(Name,V);return V;
+ }
+ // What the current scalability level of Group sets for CVar (BaseScalability.ini), so that "optimisation
+ // off" follows the scalability sliders for variables both touch.
+ static float ScalabilityValue(const TCHAR* CVar,const TCHAR* Group,int32 Level,float Fallback){
+  FString V;const FString Section=Level>=4?FString::Printf(TEXT("%s@Cine"),Group):FString::Printf(TEXT("%s@%d"),Group,Level);
+  return GConfig&&GConfig->GetString(*Section,CVar,V,GScalabilityIni)?FCString::Atof(*V):Fallback;
+ }
+ // Scalability groups from the Perf tab (scal_*). A group without a key stays at its launch level.
+ void ApplyScalability(){
+  const Scalability::FQualityLevels Now=Scalability::GetQualityLevels();Scalability::FQualityLevels Want=Now;
+  auto Pick=[this](const TCHAR* Key,int32 Current){return FMath::Clamp(FMath::RoundToInt(Setting(Key,Current)),0,4);};
+  Want.ShadowQuality=Pick(TEXT("scal_shadow"),Now.ShadowQuality);Want.PostProcessQuality=Pick(TEXT("scal_postprocess"),Now.PostProcessQuality);
+  Want.EffectsQuality=Pick(TEXT("scal_effects"),Now.EffectsQuality);Want.AntiAliasingQuality=Pick(TEXT("scal_aa"),Now.AntiAliasingQuality);
+  Want.ReflectionQuality=Pick(TEXT("scal_reflection"),Now.ReflectionQuality);Want.ShadingQuality=Pick(TEXT("scal_shading"),Now.ShadingQuality);
+  Want.TextureQuality=Pick(TEXT("scal_texture"),Now.TextureQuality);Want.ViewDistanceQuality=Pick(TEXT("scal_viewdistance"),Now.ViewDistanceQuality);
+  Want.GlobalIlluminationQuality=Pick(TEXT("scal_gi"),Now.GlobalIlluminationQuality);
+  if(Want.ShadowQuality!=Now.ShadowQuality||Want.PostProcessQuality!=Now.PostProcessQuality||Want.EffectsQuality!=Now.EffectsQuality||Want.AntiAliasingQuality!=Now.AntiAliasingQuality||
+     Want.ReflectionQuality!=Now.ReflectionQuality||Want.ShadingQuality!=Now.ShadingQuality||Want.TextureQuality!=Now.TextureQuality||Want.ViewDistanceQuality!=Now.ViewDistanceQuality||
+     Want.GlobalIlluminationQuality!=Now.GlobalIlluminationQuality)Scalability::SetQualityLevels(Want);
+ }
+ // The liquid's material: Codex's M_Water with the planar reflection, or its duplicate M_WaterSSR with
+ // screen-space reflections (trade-off). Swapped live; the current parameters are carried over.
+ UMaterialInstanceDynamic* WaterMIDPlanar=nullptr;UMaterialInstanceDynamic* WaterMIDSSR=nullptr;
+ bool UseWaterSSR(bool bSSR){
+  if(!WaterMesh||!WaterMID)return false;
+  if(!WaterMIDPlanar)WaterMIDPlanar=WaterMID;
+  if(bSSR&&!WaterMIDSSR){if(auto M=Mat(TEXT("M_WaterSSR")))WaterMIDSSR=UMaterialInstanceDynamic::Create(M,WaterMesh);if(!WaterMIDSSR)return false;}
+  UMaterialInstanceDynamic* Target=bSSR?WaterMIDSSR:WaterMIDPlanar;
+  if(Target!=WaterMID){Target->CopyParameterOverrides(WaterMID);WaterMesh->SetMaterial(0,Target);WaterMID=Target;}
+  return true;
+ }
+ void ApplyPerformance(bool bBeam){
+  ApplyScalability();
+  const Scalability::FQualityLevels Q=Scalability::GetQualityLevels();
+  if(bBeam){
+   // opt_render70 pairs 70% rendering with a 1 px finer fog grid so the shafts keep their sharpness.
+   SetCVar(TEXT("r.VolumetricFog.GridPixelSize"),FMath::Clamp(int32(Perf(TEXT("perf_fog_grid"),Setting(TEXT("beam_grid"),4),FMath::Max(2.f,Setting(TEXT("beam_grid"),4)-1.f),TEXT("opt_render70"))),2,16));
+   const float GridZ=Setting(TEXT("beam_grid_z"),192);
+   const float Slices=TradeOn(TEXT("trade_fog96"))?FMath::Min(GridZ,96.f):OptOn(TEXT("opt_fog_slices"))?FMath::Min(GridZ,112.f):GridZ;
+   SetCVar(TEXT("r.VolumetricFog.GridSizeZ"),FMath::Clamp(int32(Setting(TEXT("perf_fog_grid_z"),Slices)),64,384));
+   SetCVar(TEXT("r.LightFunctionAtlas.SlotResolution"),FMath::Clamp(int32(Perf(TEXT("perf_lfa_slot"),512,512)),64,1024));
+  }
+  SceneVolume.SetQuality(FIntVector(int32(Perf(TEXT("perf_smoke_res_x"),96,48,TEXT("opt_smoke_steps"))),int32(Perf(TEXT("perf_smoke_res_y"),192,192)),int32(Perf(TEXT("perf_smoke_res_z"),64,64))),
+   Perf(TEXT("perf_smoke_light_ds"),2,2));
+  SetCVarF(TEXT("r.HeterogeneousVolumes.DownsampleFactor"),FMath::Clamp(Perf(TEXT("perf_smoke_screen_ds"),1,3,TEXT("opt_smoke_res")),1.f,4.f));
+  {const float V=Startup(TEXT("r.HeterogeneousVolumes.Shadows"),0);SetCVar(TEXT("r.HeterogeneousVolumes.Shadows"),int32(Perf(TEXT("perf_smoke_shadows"),V,V)));}
+  {const float V=Startup(TEXT("r.HeterogeneousVolumes.MaxStepCount"),0);SetCVar(TEXT("r.HeterogeneousVolumes.MaxStepCount"),int32(Perf(TEXT("perf_smoke_steps"),V,V)));}
+  {const float Bloom=ScalabilityValue(TEXT("r.Bloom.ScreenPercentage"),TEXT("PostProcessQuality"),Q.PostProcessQuality,Startup(TEXT("r.Bloom.ScreenPercentage"),50));
+   SetCVarF(TEXT("r.Bloom.ScreenPercentage"),FMath::Clamp(Perf(TEXT("perf_bloom_pct"),Bloom,Bloom),10.f,100.f));}
+  {const float History=ScalabilityValue(TEXT("r.TSR.History.ScreenPercentage"),TEXT("AntiAliasingQuality"),Q.AntiAliasingQuality,Startup(TEXT("r.TSR.History.ScreenPercentage"),100));
+   SetCVarF(TEXT("r.TSR.History.ScreenPercentage"),FMath::Clamp(Perf(TEXT("perf_tsr_history"),History,FMath::Min(History,100.f),TEXT("opt_tsr")),50.f,200.f));}
+  // Reflection: planar (Codex) or screen-space (trade_ssr). perf_planar 0 removes it (measurement only).
+  {const bool bSSR=(TradeOn(TEXT("trade_ssr"))||Setting(TEXT("perf_water_ssr"),0)>.5f)&&UseWaterSSR(true);if(!bSSR)UseWaterSSR(false);
+   const bool bPlanar=!bSSR&&Setting(TEXT("perf_planar"),1)>.5f;
+   if(Planar&&Planar->IsVisible()!=bPlanar)Planar->SetVisibility(bPlanar);
+   const float SSRq=ScalabilityValue(TEXT("r.SSR.Quality"),TEXT("ReflectionQuality"),Q.ReflectionQuality,3);
+   SetCVar(TEXT("r.SSR.Quality"),bSSR?int32(Setting(TEXT("perf_ssr_quality"),SSRq)):int32(Startup(TEXT("r.SSR.Quality"),0)));}
+  if(Planar){const float Pct=FMath::Clamp(Perf(TEXT("perf_reflection_pct"),100,100),25.f,100.f);if(!FMath::IsNearlyEqual(Planar->ScreenPercentage,Pct)){Planar->ScreenPercentage=Pct;Planar->MarkRenderStateDirty();}
+   // What the reflection view renders besides the scene geometry.
+   const bool bSmoke=Setting(TEXT("perf_reflect_smoke"),TradeOn(TEXT("trade_reflect_smoke"))?0.f:1.f)>.5f,bAO=Perf(TEXT("perf_reflect_ao"),1,1)>.5f,bShadows=Perf(TEXT("perf_reflect_shadows"),1,1)>.5f;
+   if(bool(Planar->ShowFlags.HeterogeneousVolumes)!=bSmoke||bool(Planar->ShowFlags.AmbientOcclusion)!=bAO||bool(Planar->ShowFlags.DynamicShadows)!=bShadows){
+    Planar->ShowFlags.SetHeterogeneousVolumes(bSmoke);Planar->ShowFlags.SetAmbientOcclusion(bAO);Planar->ShowFlags.SetDynamicShadows(bShadows);Planar->MarkRenderStateDirty();}
+  }
+  // Internal render resolution (TSR upscales to the window), anti-aliasing method and shadow-map size.
+  {const float Pct=Startup(TEXT("r.ScreenPercentage"),100);SetCVarF(TEXT("r.ScreenPercentage"),FMath::Clamp(Perf(TEXT("perf_screen_pct"),Pct,FMath::Min(Pct,70.f),TEXT("opt_render70")),25.f,100.f));}
+  {const float Aa=Startup(TEXT("r.AntiAliasingMethod"),4);SetCVar(TEXT("r.AntiAliasingMethod"),int32(Perf(TEXT("perf_aa"),Aa,Aa)));}
+  {const float Res=Startup(TEXT("r.Shadow.MaxResolution"),2048);SetCVar(TEXT("r.Shadow.MaxResolution"),int32(Perf(TEXT("perf_shadow_res"),Res,Res)));}
+  // Cone fog: range of the froxel grid (with opt_fog_slices: 10 m, same slice spacing at the cone).
+  if(bBeam&&SceneVolume.Atmosphere)SceneVolume.Atmosphere->SetVolumetricFogDistance(FMath::Clamp(Perf(TEXT("perf_fog_distance"),1800,1000,TEXT("opt_fog_slices")),200.f,20000.f));
+  {const float Scale=Startup(TEXT("r.VolumetricFog.DepthDistributionScale"),32);SetCVarF(TEXT("r.VolumetricFog.DepthDistributionScale"),FMath::Clamp(Perf(TEXT("perf_fog_depth_scale"),Scale,Scale),1.f,256.f));}
+  if(Spot)Spot->SetCastVolumetricShadow(Setting(TEXT("perf_spot_volshadow"),1)>.5f);
+  // Occlusion queries make the render thread wait on GPU results; this scene has nothing to cull.
+  {const float Occ=Startup(TEXT("r.AllowOcclusionQueries"),1);SetCVar(TEXT("r.AllowOcclusionQueries"),int32(Perf(TEXT("perf_occlusion"),Occ,0,TEXT("opt_occlusion"))));}
+  // Frame cap (0 = uncapped). The engine config's 60 hid any headroom above it.
+  SetCVarF(TEXT("t.MaxFPS"),FMath::Max(0.f,Setting(TEXT("max_fps"),120)));
  }
  static float RainHash(int32 X,int32 Y,uint32 Salt){uint32 H=uint32(X)*374761393u+uint32(Y)*668265263u+Salt*1442695041u;H=(H^(H>>13))*1274126177u;H=H^(H>>16);return float(H&0x00ffffffu)/16777216.f;}
  void MakeWeather(){
@@ -714,12 +870,13 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
  }
  void MakeControls(){
   FSceneControlsCallbacks C;
-  C.InitialTab=FParse::Param(FCommandLine::Get(),TEXT("SceneShowTab"))?1:FParse::Param(FCommandLine::Get(),TEXT("SceneMenuTab"))?5:FParse::Param(FCommandLine::Get(),TEXT("SceneWaterTab"))?3:bBodyCloseup?4:FParse::Param(FCommandLine::Get(),TEXT("SceneGroundTab"))?3:(FParse::Param(FCommandLine::Get(),TEXT("SceneAirTab"))?7:1);
+  C.InitialTab=FParse::Param(FCommandLine::Get(),TEXT("SceneBackgroundTab"))?9:FParse::Param(FCommandLine::Get(),TEXT("ScenePerfTab"))?8:FParse::Param(FCommandLine::Get(),TEXT("SceneShowTab"))?1:FParse::Param(FCommandLine::Get(),TEXT("SceneMenuTab"))?5:FParse::Param(FCommandLine::Get(),TEXT("SceneWaterTab"))?3:bBodyCloseup?4:FParse::Param(FCommandLine::Get(),TEXT("SceneGroundTab"))?3:(FParse::Param(FCommandLine::Get(),TEXT("SceneAirTab"))?7:1);
   C.Get=[this](FName Key,float Default){return Setting(*Key.ToString(),Default);};
   C.Set=[this](FName Key,float Value){SetStudioParameter(Key,Value);};
   C.ResetPosition=[this](){ResetBodyPosition();};C.ClearWaves=[this](){ClearWaterWaves();};
   C.Save=[this](){SaveSettings();};C.Revert=[this](){LoadSettings();ApplyWeatherSettings();WriteRecovery();SceneStatus=TEXT("Restored the saved look.");};
   C.StatusText=[this](){return FText::FromString(SceneStatus);};
+  for(UTexture2D* Plate:Backdrops){FSlateBrush& Thumb=C.Backdrops.AddDefaulted_GetRef();Thumb.SetResourceObject(Plate);Thumb.ImageSize=FVector2D(128,72);Thumb.DrawAs=ESlateBrushDrawType::Image;}
   C.BodyView=[this](){return bBodyCloseup;};C.ToggleBodyView=[this](){bBodyCloseup=!bBodyCloseup;UpdateCamera();};
   Gizmo=SNew(SSceneGizmo).Controller(World->GetFirstPlayerController()).Body(Body)
    .GetOffset([this](){return ManualOffset;}).SetOffset([this](FVector P){SetBodyOffset(P);});
@@ -911,6 +1068,26 @@ class FMainMenuSceneModule:public FDefaultGameModuleImpl {
   RingLight=Cast<UPointLightComponent>(RingActor->GetLightComponent());RingLight->SetMobility(EComponentMobility::Movable);RingLight->SetIntensityUnits(ELightUnits::Candelas);RingLight->SetCastShadows(false);RingLight->SetVolumetricScatteringIntensity(0);RingLight->SetSourceRadius(2);RingLight->SetLightingChannels(true,false,true);RingLight->SetVisibility(false);
   auto GlowActor=World->SpawnActor<APointLight>(FVector(0,140,120),FRotator::ZeroRotator);GlowActor->SetActorLabel(TEXT("Hot spot glow - light spreading from the hot spot"));
   GlowLight=Cast<UPointLightComponent>(GlowActor->GetLightComponent());GlowLight->SetMobility(EComponentMobility::Movable);GlowLight->SetIntensityUnits(ELightUnits::Candelas);GlowLight->SetCastShadows(false);GlowLight->SetVolumetricScatteringIntensity(0);GlowLight->SetSourceRadius(20);GlowLight->SetLightingChannels(true,false,false);GlowLight->SetVisibility(false);
+  // Upper-left haze light: a real spot off-screen at the top left. It is on lighting channel 1, which no
+  // surface uses, so it lights only the volumetric haze (fog ignores lighting channels) and draws a beam.
+  auto SideActor=World->SpawnActor<ASpotLight>(FVector(300,-900,650),FRotator::ZeroRotator);SideActor->SetActorLabel(TEXT("Upper-left haze light - beam in the haze only"));
+  SideLight=Cast<USpotLightComponent>(SideActor->GetLightComponent());SideLight->SetMobility(EComponentMobility::Movable);SideLight->SetIntensityUnits(ELightUnits::Candelas);SideLight->SetCastShadows(false);SideLight->SetLightingChannels(false,true,false);SideLight->SetVisibility(false);
+  SideHalo=NewObject<USpotLightComponent>(SideActor,TEXT("Halo"));SideHalo->SetMobility(EComponentMobility::Movable);SideHalo->SetupAttachment(SideActor->GetRootComponent());SideHalo->RegisterComponent();
+  SideHalo->SetIntensityUnits(ELightUnits::Candelas);SideHalo->SetCastShadows(false);SideHalo->SetLightingChannels(false,true,false);SideHalo->SetVisibility(false);
+  // Amphitheatre: a painted backdrop plate (user's choice: "fake background") far behind the stage.
+  // Backgrounds: Resources/Showtime/backgrounds/bg-1.png .. bg-9.png are read straight from disk at startup
+  // (uncompressed, no rebuild or import needed); a missing file falls back to its imported T_Background_N.
+  for(int32 Index=1;Index<=9;++Index){
+   const FString File=FPaths::ProjectDir()/FString::Printf(TEXT("Resources/Showtime/backgrounds/bg-%d.png"),Index);
+   UTexture2D* Plate=FPaths::FileExists(File)?FImageUtils::ImportFileAsTexture2D(File):nullptr;
+   if(!Plate)Plate=LoadObject<UTexture2D>(nullptr,*FString::Printf(TEXT("/Game/MenuScene/T_Background_%d.T_Background_%d"),Index,Index),nullptr,LOAD_NoWarn|LOAD_Quiet);
+   if(Plate){Plate->AddToRoot();Backdrops.Add(Plate);}
+  }
+  if(auto AmphiMaterial=Mat(TEXT("M_Amphitheatre"))){
+   AmphiActor=Static(TEXT("Background - the user's painted plate"),FVector(2500,140,600),FVector(1,36,24),AmphiMaterial);AmphiActor->SetActorRotation(FRotator(90,0,0));
+   AmphiMID=UMaterialInstanceDynamic::Create(AmphiMaterial,AmphiActor);AmphiActor->GetStaticMeshComponent()->SetMaterial(0,AmphiMID);
+   AmphiActor->GetStaticMeshComponent()->SetCastShadow(false);AmphiActor->GetStaticMeshComponent()->SetLightingChannels(false,false,false);AmphiActor->SetActorHiddenInGame(true);
+  }
   if(auto LampMaterial=Mat(TEXT("M_HorizonLamp"))){
    HorizonActor=World->SpawnActor<AActor>();HorizonActor->SetActorLabel(TEXT("Background lights - distant lamps on the horizon"));
    HorizonLamps=NewObject<UInstancedStaticMeshComponent>(HorizonActor);HorizonActor->SetRootComponent(HorizonLamps);

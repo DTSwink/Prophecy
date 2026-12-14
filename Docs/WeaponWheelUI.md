@@ -7,7 +7,92 @@ image: see [Showtime look](../Labs/MainMenuSceneLab/README.md#showtime-look-nove
 and its "Showtime title and menu" section (`menu_style` 1). The concept notes below
 are the history that led there.
 
+## Current art direction — November 5: SHOWTIME BABY menu
+
+**Resume here.** We are refining concept images for the LEFT main menu. The title
+and scene in the latest supplied reference are approved. No final new menu has
+been chosen or implemented. The user is refreshing context to continue this work.
+
+The durable source is [latest reference](../Labs/MainMenuSceneLab/Concepts/ShowtimeBaby20261105-Nuanced-UI-I/reference.png),
+copied from `codex-clipboard-e390ccbd-e8e3-407a-8595-c5484ec79d12.png`.
+Use this project copy instead of depending on the clipboard temp file.
+Keep SHOWTIME large / BABY small and centered above, including the title's approved
+gold fans/pearls and shading. Keep mannequin, pose, water, smoke, reflections,
+camera and grading fixed. Redesign only the menu, approximately x90–475/y200–635
+in the1280×720 reference. Five labels stay Continue / New Game / Load Game /
+Settings / Quit, in that order, Continue selected. The old C17 stamp in images
+is inherited from the source; it does not identify a new variant.
+
+### Latest review — three corrections, not yet accepted
+
+All are in `Labs/MainMenuSceneLab/Concepts/ShowtimeBaby20261105-Nuanced-UI-I/`:
+
+| ID | File | Direction |
+| --- | --- | --- |
+| I01 | [I01-smoked-platinum.png](../Labs/MainMenuSceneLab/Concepts/ShowtimeBaby20261105-Nuanced-UI-I/I01-smoked-platinum.png) | Charcoal glass, subdued warm-silver double edge, fine serif type, dark selected row. |
+| I02 | [I02-warm-smoked-bronze.png](../Labs/MainMenuSceneLab/Concepts/ShowtimeBaby20261105-Nuanced-UI-I/I02-warm-smoked-bronze.png) | Warmer smoky depth, hairline bronze border, concentrated Continue highlight. |
+| I03 | [I03-glass-and-ivory.png](../Labs/MainMenuSceneLab/Concepts/ShowtimeBaby20261105-Nuanced-UI-I/I03-glass-and-ivory.png) | More transparent, open corner brackets, ivory lettering and thin selection underline. |
+
+Exact prompts/method are in that folder's `prompts.json`. All three were generated,
+visually inspected, saved and shown inline. **I01 is only the assistant's stated
+preference; the user has not approved I01, I02 or I03.** Next step is to take the
+user's feedback on these, then refine the chosen visual language. Do not treat the
+context refresh as approval or begin a runtime port automatically.
+
+### Taste corrections that must survive the refresh
+
+- The user liked the reference's grading and placement, but disliked the menu's
+  fan corners and four outer pearl balls. Those objections do not apply to the
+  approved title. The latest I studies also remove the pearls under Continue.
+- F01–F20 changed mostly outlines: user said this was too limited. Variation can
+  include selection, transparency, material, typography, hierarchy and detailing.
+- G01–G20 exaggerated machined/gilded ornament, thick buttons and decorative
+  construction: rejected as **too fancy and too similar to the title**.
+- H attempted diverse colors, sans-serif/app layouts and pale blocks. User stopped
+  it after H09: **“ugly and looks alien compared to the rest”**, asking for nuance.
+  H has only9 actual variants; its20-entry prompt manifest is a plan, not20 outputs.
+  Do not complete the remaining H prompts or revive that direction unasked.
+- The working correction is subtle finish within the scene's visual language:
+  fine serif lettering, smoke, translucent black, restrained warm silver/champagne
+  and controlled highlights. Avoid swinging between bare outline swaps and ornate
+  jewelry, or equating variety with unrelated app design. This correction is still
+  awaiting user evaluation; it is not a newly approved final style.
+
+### Saved concept trail and workflow
+
+All folders below are under `Labs/MainMenuSceneLab/Concepts/` and are local artwork.
+Earlier rounds are reference history, not instructions to resume them.
+
+| Folder | Useful context |
+| --- | --- |
+| `ShowtimeBaby20261104`, `ShowtimeBaby20261104-Nouveau`, `ShowtimeBaby20261104-Nouveau-B`, `ShowtimeBaby20261104-B18-Refined` | Title exploration; initial12 and later B18 informed the selected family. |
+| `ShowtimeBaby20261105-Neutral-C` |20 reduced-red palettes; C17 smoked amber selected. |
+| `ShowtimeBaby20261105-Title-Luminosity-D` |10 title-brightness trials; user set this approach aside. |
+| `ShowtimeBaby20261105-Scene-Integration-E` |20 title-lighting/material trials; use latest supplied reference for the chosen result, not a guessed E number. |
+| `ShowtimeBaby20261105-Menu-Frames-F` |20 frame-only studies; insufficient scope. |
+| `ShowtimeBaby20261105-Crafted-UI-G` |20 complete but over-ornate redesigns; rejected. G18's accidental floor reflection was corrected. |
+| `ShowtimeBaby20261105-Reframed-UI-H` |9 generated before rejection; stop here. |
+| `ShowtimeBaby20261105-Nuanced-UI-I` |Current3 corrections plus durable reference and prompt manifest. |
+
+Use built-in ImageGen through the imagegen skill, one image at a time. User
+explicitly preferred continued image generation over pixel-based brightness edits.
+Save outputs/prompts in the project. Show full images directly in chat, with clear
+variant labels; HTML-gallery-only delivery failed for the user. Generated concepts
+are visual approximations, not pixel-identical preservation, runtime assets or
+working controls. Inspect the background too: no invented menu reflection on water.
+
+The laptop previously became unresponsive under load. No parallel generation,
+unnecessary Unreal builds, local renders or desktop takeover for concept work.
+These rounds did not change native code, scene tuning, Blueprints, assets or run
+builds/pushes. Preserve unrelated dirty work. For a later authorized implementation,
+read the native baseline below and lab README; use SaveLive rather than repeatedly
+asking the user to save. Existing lab rebuild authorization remains, but does not
+mean a build is needed for image exploration.
+
 ## Main-menu scene — October30: native reference menu
+
+Historical implementation baseline; the November5 artwork above is not integrated.
+Process IDs and open-window statements in dated sections are historical evidence.
 
 Native Slate menu added to the isolated MainMenuSceneLab, over the approved live
 background. Reference-space frame112/66,400×544; vector triple rules, curved
@@ -368,7 +453,7 @@ Full build/run/architecture notes: `Labs/MainMenuSceneLab/README.md`.
 
 ## Main menu concepts - October 27, 2026: twenty larger ruby-and-gold refinements
 
-Current review gallery: `Labs/MainMenuConcepts/2026-10-27-ruby-refinements/index.html`.
+Historical review gallery: `Labs/MainMenuConcepts/2026-10-27-ruby-refinements/index.html`.
 User selected the ruby-and-gold framed menu and requested 20 more sophisticated
 versions, each longer/taller and wider. Exact supplied attachment
 `codex-clipboard-896cceb5-e77b-4f25-b8e1-dbd60686d2c7.png` is copied losslessly

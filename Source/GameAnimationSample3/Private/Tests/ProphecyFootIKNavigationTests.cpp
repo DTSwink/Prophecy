@@ -28,6 +28,27 @@ bool FFootIKNavigationCarrierTest::RunTest(const FString&)
     for(int32 I=0;I<12;++I)Box(FVector(217.5+35*I,0,14*(I+1)-3),FVector(17.5,180,3),FQuat::Identity,TEXT("FootIKFeet"),true);
     auto* Agent=World->SpawnActor<AProphecyAgent>();Agent->TeleportManagedRootLowPoint(FVector::ZeroVector,0);
     Begin(Agent,0);TestTrue(TEXT("Navigation owns a separate carrier"),Active(Agent));
+    // A separate weapon actor blocks this channel just like a terrain box.
+    // Filter by relationship, not weapon class or collision configuration.
+    auto* Equipment=Box(FVector(80,0,4),FVector(30,30,1),FQuat::Identity,NAME_None);
+    auto CheckSupport=[&](const TCHAR* Label,double ExpectedZ)
+    {
+        FMove Move;
+        TestTrue(Label,PrepareMove(Agent,FVector(80,0,0),Move)&&Move.HasSupport&&FMath::Abs(Move.ActualRoot.Z-ExpectedZ)<.2);
+    };
+    CheckSupport(TEXT("Unrelated blocking prop remains valid support"),5);
+    Equipment->SetOwner(Agent);
+    CheckSupport(TEXT("Owned weapon cannot elevate navigation root"),0);
+    auto* Holder=Box(FVector(-400,0,20),FVector(1,1,1),FQuat::Identity,NAME_None);
+    Holder->SetOwner(Agent);Equipment->SetOwner(Holder);
+    CheckSupport(TEXT("Nested owned equipment cannot elevate navigation root"),0);
+    Equipment->SetOwner(nullptr);Equipment->AttachToActor(Agent,FAttachmentTransformRules::KeepWorldTransform);
+    CheckSupport(TEXT("Attached unowned equipment cannot elevate navigation root"),0);
+    Equipment->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+    auto* OtherAgent=World->SpawnActor<AProphecyAgent>();OtherAgent->TeleportManagedRootLowPoint(FVector(-1000,0,0),0);
+    Equipment->SetOwner(OtherAgent);
+    CheckSupport(TEXT("Another agent's equipment is not terrain"),0);
+    Equipment->Destroy();Holder->Destroy();OtherAgent->Destroy();
     double LargestVirtualZ=0,MaxStep=0;FVector Previous=Agent->GetRootLowPoint();bool Complete=true;
     auto MoveTo=[&](double X)
     {

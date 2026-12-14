@@ -1,0 +1,172 @@
+{
+  "trials": [
+    {
+      "report": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Saved\\Benchmarks\\substeps1_contact100_PA_20261109.json.gz",
+      "substeps": 1,
+      "count": 100,
+      "validated_frames": 360,
+      "measured_frames": 300,
+      "discarded_handoff_frames": 60,
+      "world": {
+        "mean_ms": 21.891601756215096,
+        "median_ms": 22.815600037574768,
+        "p95_ms": 26.444200426340103
+      },
+      "all_frames_world": {
+        "mean_ms": 21.89595444748799,
+        "median_ms": 22.815600037574768,
+        "p95_ms": 27.31359750032425
+      },
+      "jolt": {
+        "mean_ms": 5.159080699086189,
+        "median_ms": 4.946401342749596,
+        "p95_ms": 6.307501345872879
+      },
+      "physics_update": {
+        "mean_ms": 4.432470177610715,
+        "median_ms": 4.280351102352142,
+        "p95_ms": 5.446299910545349
+      },
+      "bodies": [
+        2301
+      ],
+      "active_bodies": [
+        2300
+      ],
+      "joints": [
+        2200
+      ],
+      "nn_steps": 180,
+      "hits": 52833,
+      "game_thread_processor_control": {
+        "owning_benchmark_subsystem": "/Engine/Maps/Entry.Entry:ProphecyPhysicsBenchmarkSubsystem_0",
+        "requested": true,
+        "scope": "Explicit benchmark-only hard affinity for this game thread, derived from all logical processors in the highest exposed EfficiencyClass. Applied after fixture/worker creation, before measured timing. No process/worker affinity, priority, CPU-set, power or QoS policy is changed. Not a production default or a code-only speedup.",
+        "game_thread_id": 8340,
+        "original_game_thread_affinity": {
+          "group": 0,
+          "mask_hex": "0xfff"
+        },
+        "original_process_mask_hex": "0xfff",
+        "original_system_mask_hex": "0xfff",
+        "selected_efficiency_class": 1,
+        "selected_logical_processors": [
+          {
+            "cpu_set_id": 256,
+            "group": 0,
+            "logical_processor_index": 0,
+            "core_index": 0,
+            "efficiency_class": 1,
+            "flags_at_selection": 0
+          },
+          {
+            "cpu_set_id": 257,
+            "group": 0,
+            "logical_processor_index": 1,
+            "core_index": 0,
+            "efficiency_class": 1,
+            "flags_at_selection": 0
+          },
+          {
+            "cpu_set_id": 258,
+            "group": 0,
+            "logical_processor_index": 2,
+            "core_index": 2,
+            "efficiency_class": 1,
+            "flags_at_selection": 0
+          },
+          {
+            "cpu_set_id": 259,
+            "group": 0,
+            "logical_processor_index": 3,
+            "core_index": 2,
+            "efficiency_class": 1,
+            "flags_at_selection": 0
+          },
+          {
+            "cpu_set_id": 260,
+            "group": 0,
+            "logical_processor_index": 4,
+            "core_index": 4,
+            "efficiency_class": 1,
+            "flags_at_selection": 0
+          },
+          {
+            "cpu_set_id": 261,
+            "group": 0,
+            "logical_processor_index": 5,
+            "core_index": 4,
+            "efficiency_class": 1,
+            "flags_at_selection": 0
+          },
+          {
+            "cpu_set_id": 262,
+            "group": 0,
+            "logical_processor_index": 6,
+            "core_index": 6,
+            "efficiency_class": 1,
+            "flags_at_selection": 0
+          },
+          {
+            "cpu_set_id": 263,
+            "group": 0,
+            "logical_processor_index": 7,
+            "core_index": 6,
+            "efficiency_class": 1,
+            "flags_at_selection": 1
+          }
+        ],
+        "requested_game_thread_affinity": {
+          "group": 0,
+          "mask_hex": "0xff"
+        },
+        "applied_game_thread_affinity": {
+          "group": 0,
+          "mask_hex": "0xff"
+        },
+        "process_affinity_unchanged_after_apply": true,
+        "restored_game_thread_affinity": {
+          "group": 0,
+          "mask_hex": "0xfff"
+        },
+        "applied": true,
+        "restoration_pending": false,
+        "restored": true
+      },
+      "sampled_begin_processors": {
+        "2": 99,
+        "0": 43,
+        "3": 25,
+        "5": 12,
+        "4": 35,
+        "6": 49,
+        "1": 30,
+        "7": 7
+      },
+      "nn_inference_ms": 1.3098488888418716,
+      "max_query_position_error_cm": 1.227101338881947e-13,
+      "max_feedback_position_error_cm": 1.2871810645378638e-12
+    }
+  ],
+  "groups": {
+    "1": {
+      "repetitions": 1,
+      "world": {
+        "mean_ms": 21.891601756215096,
+        "trial_mean_min_ms": 21.891601756215096,
+        "trial_mean_max_ms": 21.891601756215096
+      },
+      "jolt": {
+        "mean_ms": 5.159080699086189,
+        "trial_mean_min_ms": 5.159080699086189,
+        "trial_mean_max_ms": 5.159080699086189
+      },
+      "physics_update": {
+        "mean_ms": 4.432470177610715,
+        "trial_mean_min_ms": 4.432470177610715,
+        "trial_mean_max_ms": 4.432470177610715
+      }
+    }
+  },
+  "scope": "CPU wall intervals; no rendered FPS. Trials must use identical workload/settings except substeps."
+}

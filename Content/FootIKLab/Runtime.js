@@ -389,6 +389,9 @@ globalThis.FootIKRequire = /* @__PURE__ */ (function() {
           }
           return y;
         }
+        function frameSampler(frames, fps) {
+          return (t) => frames[Math.max(0, Math.min(frames.length - 1, Math.round(t * fps)))];
+        }
         function prepare(run, input, host = {}) {
           var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t;
           const settings = sanitize(input), terrain = host.terrain || T.create(settings), fps = 120, count = Math.round(run.duration * fps) + 1;
@@ -1326,9 +1329,9 @@ globalThis.FootIKRequire = /* @__PURE__ */ (function() {
             metrics.maxPelvis = Math.max(metrics.maxPelvis, Math.abs(pelvisOffset));
             frames.push({ pose, raw: base[i], feet, pelvisOffset, pelvisTransfer: pelvisTransfers[i], root: base[i].points[0], influence: w });
           }
-          return __spreadProps(__spreadValues({ frames, terrain, settings, metrics, speed, duration: run.duration, fps }, host.capture ? { checkpoint: { plans, planned, legs, base, raw } } : {}), { sample: (t) => frames[clamp(Math.round(t * fps), 0, count - 1)] });
+          return __spreadProps(__spreadValues({ frames, terrain, settings, metrics, speed, duration: run.duration, fps }, host.capture ? { checkpoint: { plans, planned, legs, base, raw } } : {}), { sample: frameSampler(frames, fps) });
         }
-        const api = { defaults, sanitize, commandYaw, rootHeading, decode, travelAt, at, prepare, geometry, stableLeg, solve, yawPose, createPinYaw, softReach };
+        const api = { defaults, sanitize, commandYaw, rootHeading, decode, travelAt, at, prepare, frameSampler, geometry, stableLeg, solve, yawPose, createPinYaw, softReach };
         if (typeof module !== "undefined") module.exports = api;
         else root.FootIK = api;
       })(globalThis);
@@ -2191,7 +2194,7 @@ globalThis.FootIKRequire = /* @__PURE__ */ (function() {
             frames[i] = { pose, raw, feet, root: raw.points[0], pelvisOffset: 0, pelvisTransfer: 0, influence: 0, nn: true };
           }
           const handoff = { frame: plan.index / 2, time: plan.time, policyHz: 30, historySeconds: 1 / 30, inferences: data.inferences, cache: data.cache, seconds: data.seconds, blendSeconds: blend, maxPenetration };
-          return __spreadProps(__spreadValues({}, model), { frames, handoff, sample: (t) => frames[Math.max(0, Math.min(frames.length - 1, Math.round(t * model.fps)))] });
+          return __spreadProps(__spreadValues({}, model), { frames, handoff, sample: K.frameSampler(frames, model.fps) });
         }
         function prepare(run, settings, resume, cancelled = () => false) {
           const model = K.prepare(run, settings), plan = requestFor(model, run);
@@ -4909,7 +4912,7 @@ globalThis.FootIKRequire = /* @__PURE__ */ (function() {
         }
         const planned = base.map((p, i) => ({ pelvisOffset: 0, targets: legs[i].map((l) => p.points[l.foot]), planted: [false, false] }));
         const frames = base.map((pose, i) => ({ pose, raw: pose, feet: legs[i].map((l) => ({ side: l.side, state: "NN", target: pose.points[l.foot], contact: null, error: 0, penetration: 0 })), pelvisOffset: 0, root: pose.points[0], influence: 0 }));
-        return { frames, terrain, settings, metrics: { maxPenetration: 0, maxReachError: 0, maxPelvis: 0, maxFlatDeviation: 0, pins: [0, 0] }, speed, duration: run.duration, fps, checkpoint: { plans, planned, legs, base, raw }, sample: (t) => frames[Math.max(0, Math.min(frames.length - 1, Math.round(t * fps)))] };
+        return { frames, terrain, settings, metrics: { maxPenetration: 0, maxReachError: 0, maxPelvis: 0, maxFlatDeviation: 0, pins: [0, 0] }, speed, duration: run.duration, fps, checkpoint: { plans, planned, legs, base, raw }, sample: K.frameSampler(frames, fps) };
       }
       function cropSource(source, rows) {
         var _a;
@@ -4923,7 +4926,7 @@ globalThis.FootIKRequire = /* @__PURE__ */ (function() {
         if (!model) return model;
         const frames = model.frames.slice(ticks), c = model.checkpoint;
         const checkpoint = c ? { plans: c.plans.map((plan) => Object.fromEntries(Object.entries(plan).map(([key, value]) => [key, key === "swings" ? value.filter((s) => s.end >= ticks).map((s) => __spreadProps(__spreadValues({}, s), { start: Math.max(0, s.start - ticks), end: s.end - ticks })) : Array.isArray(value) ? value.slice(ticks) : value]))), planned: c.planned.slice(ticks), legs: c.legs.slice(ticks), base: c.base.slice(ticks), raw: c.raw.slice(ticks) } : null;
-        return __spreadProps(__spreadValues({}, model), { frames, checkpoint, duration: model.duration - ticks / model.fps, sample: (t) => frames[Math.max(0, Math.min(frames.length - 1, Math.round(t * model.fps)))] });
+        return __spreadProps(__spreadValues({}, model), { frames, checkpoint, duration: model.duration - ticks / model.fps, sample: K.frameSampler(frames, model.fps) });
       }
       function boundary(previous, candidate, through, baseline) {
         if (through < 1) return { safe: true, positionM: 0, velocityChangeMps: 0, pinShiftM: 0 };

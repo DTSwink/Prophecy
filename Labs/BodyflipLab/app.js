@@ -401,7 +401,7 @@ function vanillaView(){
  let frame=attackTime>=0?attackTime*source.meta.fps:0;
  if(attackTime<0&&segment){const track=segment.attack,armed=track.armedTime??track.start+track.duration;frame=source.meta.phases.armed+(simTime-armed)*source.meta.fps;}
  frame=clamp(frame,0,source.poses.length-1);
- const i=Math.min(source.poses.length-2,Math.floor(frame)),pose=C.blend(source.poses[i],source.poses[i+1],frame-i,parents);
+ const pose=C.clipAt(source,frame,parents);
  // A constant translation centers inspection while preserving recorded root travel.
  const offset=sub([0,1.2,0],source.poses[0].points[0]);
  return {pose:{...pose,points:pose.points.map(p=>add(p,offset))},frame,name};

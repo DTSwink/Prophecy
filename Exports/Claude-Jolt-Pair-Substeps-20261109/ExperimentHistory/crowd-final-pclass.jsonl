@@ -1,0 +1,6 @@
+{"kind":"crowd","mode":0,"workers":7,"run":0,"bodies":2300,"joints":2200,"mean_ms":3.42017967,"p95_ms":4.0142,"max_joint_error_cm":9.66358886,"coarse_probe":[12.970784,0.08217662,13.3598551]}
+{"kind":"crowd","mode":2,"workers":7,"run":0,"bodies":2300,"joints":2200,"mean_ms":5.81164033,"p95_ms":6.3337,"max_joint_error_cm":9.66358886,"coarse_probe":[12.970784,0.08217662,13.3598551]}
+{"kind":"crowd","mode":1,"workers":7,"run":0,"bodies":2300,"joints":2200,"mean_ms":11.8660387,"p95_ms":12.8444,"max_joint_error_cm":5.75113885,"coarse_probe":[12.7694514,0.0699896852,13.6256715]}
+{"kind":"crowd","mode":1,"workers":7,"run":1,"bodies":2300,"joints":2200,"mean_ms":15.0766523,"p95_ms":16.331,"max_joint_error_cm":5.75113885,"coarse_probe":[12.7694514,0.0699896852,13.6256715]}
+{"kind":"crowd","mode":2,"workers":7,"run":1,"bodies":2300,"joints":2200,"mean_ms":7.69296467,"p95_ms":8.4919,"max_joint_error_cm":9.66358886,"coarse_probe":[12.970784,0.08217662,13.3598551]}
+{"kind":"crowd","mode":0,"workers":7,"run":1,"bodies":2300,"joints":2200,"mean_ms":4.21476333,"p95_ms":4.6975,"max_joint_error_cm":9.66358886,"coarse_probe":[12.970784,0.08217662,13.3598551]}

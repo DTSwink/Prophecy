@@ -17,6 +17,7 @@ class CreativeTools:
         self.w=w;self.mode='edit';self.items=[];self.edit_audio=None;self.edit_session=None
         self.main=main;self.grain_sidebar=False;self.sequence_sidebar=False;self.adapting=False
         self.volume_curve=Settings().volume_curve;self.pitch_curve=Settings().pitch_curve
+        self.volume_bend=Settings().volume_bend;self.pitch_bend=Settings().pitch_bend
         self.seed=1;self.restoring=False
         self.crossfade_button=button('Crossfade',self.crossfade_clicked);self.crossfade_button.setCheckable(True)
         header.insertWidget(2,self.crossfade_button)
@@ -30,6 +31,7 @@ class CreativeTools:
         views.addStretch();views.addWidget(button('Reset view',self.reset_view))
         surface.insertLayout(2,views)
         w.wave.envelopeChanged.connect(self.envelope_changed)
+        w.wave.curvatureChanged.connect(self.bend_changed)
         self.envelope_strip=QFrame();self.envelope_strip.setObjectName('eqStrip')
         env_layout=QHBoxLayout(self.envelope_strip);env_layout.setContentsMargins(4,6,4,7);env_layout.setSpacing(12)
         self.envelope_knobs=[];self.envelope_resets=[]
@@ -48,6 +50,7 @@ class CreativeTools:
             value.valueChanged.connect(lambda number,index=i:self.knob_changed(index,'value',number))
             slider.valueChanged.connect(lambda number,index=i:self.knob_changed(index,'slider',number))
             slider.mouseDoubleClickEvent=lambda event,index=i:self.reset_point(index)
+            slider.wheelEvent=lambda event,index=i:self.bend_wheel(index,event)
         surface.insertWidget(2,self.envelope_strip)
         self.select_view('eq')
         self.grain_panel=QFrame();self.grain_panel.setObjectName('strip')
@@ -100,9 +103,11 @@ class CreativeTools:
         values={key:control.value() for key,control in self.grains.items()}
         for key in ('grain_position','grain_scatter','grain_reverse','grain_length'):values[key]/=100
         return dict(values,grain_width=0.,granular=self.granular_button.isChecked(),grain_freeze=self.freeze.isChecked(),grain_seed=self.seed,
-                    volume_curve=self.volume_curve,pitch_curve=self.pitch_curve)
+                    volume_curve=self.volume_curve,pitch_curve=self.pitch_curve,
+                    volume_bend=self.volume_bend,pitch_bend=self.pitch_bend)
 
     def reset(self):
+        self.w.wave.curve_feedback=None
         self.restore(Settings());self.select_view('eq')
         self.show_panel('sequence' if self.mode=='stitch' else None)
 
@@ -115,6 +120,7 @@ class CreativeTools:
         self.granular_button.setChecked(s.granular)
         self.volume_curve=tuple(tuple(p) for p in s.volume_curve)
         self.pitch_curve=tuple(tuple(p) for p in s.pitch_curve)
+        self.volume_bend=tuple(s.volume_bend);self.pitch_bend=tuple(s.pitch_bend)
 
     def toggle_granular(self,enabled):
         # A lit button whose panel is covered opens that panel on the first click.
@@ -191,6 +197,7 @@ class CreativeTools:
         self.w.eq_strip.setVisible(mode=='eq');self.envelope_strip.setVisible(mode!='eq')
         if mode!='eq':self.sync_knobs()
         self.w.wave.update()
+        self.w.history_changed()
 
     def sync_knobs(self):
         mode=self.w.wave.view_mode
@@ -205,12 +212,13 @@ class CreativeTools:
             for i,(position,value,slider) in enumerate(self.envelope_knobs):
                 position.setRange(0 if i==0 else points[i-1][0]*100+.1,100 if i==4 else points[i+1][0]*100-.1)
                 position.setValue(points[i][0]*100);position.setEnabled(0<i<4)
+                # Fine drag range; numeric entry still accepts older wider envelopes.
                 value.setRange(0 if mode=='volume' else -24,200 if mode=='volume' else 24)
-                value.setDecimals(0 if mode=='volume' else 1);value.setSingleStep(1 if mode=='volume' else .1)
+                value.setDecimals(0 if mode=='volume' else 3);value.setSingleStep(1 if mode=='volume' else .1/7)
                 value.setSuffix(' %' if mode=='volume' else ' st')
                 value.setValue(points[i][1]*(100 if mode=='volume' else 1))
                 slider.setRange(0 if mode=='volume' else -240,200 if mode=='volume' else 240)
-                slider.setValue(round(points[i][1]*(100 if mode=='volume' else 10)))
+                slider.setValue(round(points[i][1]*(100 if mode=='volume' else 70)))
                 slider.setStyleSheet(f'QSlider::sub-page:horizontal {{background:{color};}} QSlider::handle:horizontal {{background:{color};}}')
         finally:self.restoring=False
 
@@ -219,11 +227,12 @@ class CreativeTools:
         mode=self.w.wave.view_mode;key='volume_curve' if mode=='volume' else 'pitch_curve'
         points=list(getattr(self,key));t,value=points[index]
         if kind=='time':t=number/100
-        else:value=number/(100 if mode=='volume' else (10 if kind=='slider' else 1))
+        else:value=number/(100 if mode=='volume' else (70 if kind=='slider' else 1))
         points[index]=(t,value);self.envelope_changed(key,tuple(points))
 
     def reset_point(self,index):
         mode=self.w.wave.view_mode;key='volume_curve' if mode=='volume' else 'pitch_curve'
+        bend=list(getattr(self,mode+'_bend'));bend[max(1,index)]=0.;setattr(self,mode+'_bend',tuple(bend))
         points=list(getattr(self,key));points[index]=(points[index][0],1. if mode=='volume' else 0.)
         self.envelope_changed(key,tuple(points))
 
@@ -234,23 +243,35 @@ class CreativeTools:
             for spin,freq,width,default in zip(w.eq_spins,w.eq_freqs,w.eq_widths,Settings().eq_frequencies):
                 spin.setValue(0);freq.setValue(min(default,freq.maximum()));width.setValue(.85)
             w.resetting=False
-        elif mode=='volume':self.volume_curve=Settings().volume_curve
-        else:self.pitch_curve=Settings().pitch_curve
+        elif mode=='volume':self.volume_curve=Settings().volume_curve;self.volume_bend=Settings().volume_bend
+        else:self.pitch_curve=Settings().pitch_curve;self.pitch_bend=Settings().pitch_bend
         self.sync_knobs()
         w.edited()
 
     def envelope_changed(self,key,points):
         setattr(self,key,points);self.sync_knobs();self.w.edited()
 
+    def bend_wheel(self,index,event):
+        delta=event.angleDelta().y()/120 if event.angleDelta().y() else event.pixelDelta().y()/60
+        self.bend_changed(self.w.wave.view_mode,index,delta);event.accept()
+
+    def bend_changed(self,mode,index,delta):
+        if mode not in ('volume','pitch') or not delta:return
+        # Point one has no incoming segment; its wheel shapes the first segment.
+        index=max(1,index);key=mode+'_bend';bend=list(getattr(self,key))
+        bend[index]=float(np.clip(bend[index]+delta*.25,-4,4));setattr(self,key,tuple(bend))
+        self.w.wave.curve_feedback=(mode,index)
+        self.w.edited();self.w.status.setText(f'{mode.title()} point {index+1} · incoming curve {bend[index]:+.2f}')
+
     def snapshot_edit(self):
         w=self.w
         return {'settings':asdict(w.current_settings()),'output_name':w.output_name.text(),
-                'loop':w.loop.isChecked(),'play_original':w.play_original_check.isChecked(),
+                'loop':w.loop.isChecked(),'play_original':w.play_mode=='original',
                 'creative_view':w.wave.view_mode,
                 'creative_panel':'grains' if self.grain_panel.isVisible() else ('sequence' if self.sequence_panel.isVisible() else None)}
 
-    def choose_file(self,path):
-        if self.mode=='edit':self.w.load(path)
+    def choose_file(self,path,autoplay=False):
+        if self.mode=='edit':self.w.load(path,autoplay=autoplay)
         else:self.w.status.setText(f'{Path(path).name} selected. Add source / Add mix inserts it into the sequence.')
 
     def switch_mode(self,index):
@@ -275,6 +296,7 @@ class CreativeTools:
         w.wave.source=None;w.wave.processed=None;w.wave.sequence_markers=[];w.wave.clear_playback()
         w.clip_title.setText('Add clips to the sequence' if self.mode=='stitch' else 'Choose a sound')
         w.metadata.setText('');w.update_enabled()
+        w.history_changed()
 
     def add_selected(self,pane):
         item=pane.list.currentItem()
@@ -368,7 +390,7 @@ class CreativeTools:
                 settings['end']=audio.duration if end is None or end==previous_duration else min(end,audio.duration)
             w.install_audio(audio,analysis,session)
             w.wave.sequence_markers=audio.assembly['markers'];w.wave.update()
-            if not session:w.output_name.setText('sequence_mix')
+            if not session and not w.output_name.text():w.output_name.setText('sequence')
             self.sequence_info.setText(f'{len(items)} clips · {audio.duration:.2f}s · overlap shown on waveform')
             w.status.setText('Sequence ready. Crossfades are capped at half of each neighbouring clip.')
         w.job(work,done,stop_playback=False)
@@ -383,8 +405,23 @@ class CreativeTools:
         if new_name is None:
             new_name,ok=QInputDialog.getText(w,'Rename WAV','New filename (without .wav)',text=path.stem)
             if not ok:return
-        try:new_path=rename_wav(path,new_name)
-        except (OSError,ValueError) as error:w.show_error(str(error));return
+        from studio_history import FileChange
+        if not hasattr(w,'history'):w.ensure_history()
+        w.history.flush();change=None;renamed=False;orders_before=pane.read_orders()
+        try:
+            destination=path.with_name(output_stem(new_name)+'.wav')
+            if destination==path:return
+            if destination.exists() or destination.with_suffix('.recipe.json').exists():
+                raise ValueError('That name already exists. Choose another name.')
+            change=FileChange(w.state_dir/'undo-files',[path,path.with_suffix('.recipe.json'),destination,destination.with_suffix('.recipe.json')])
+            new_path=rename_wav(path,new_name);renamed=True
+            pane.rename_order(path,new_path);change.finish()
+        except (OSError,ValueError) as error:
+            if change:
+                if renamed:change.restore_before(verify=False)
+                change.discard()
+            if pane.read_orders()!=orders_before:pane.write_orders(orders_before)
+            w.show_error(str(error));return
         for audio in [w.audio,self.edit_audio]+[item['audio'] for item in self.items]:
             if audio is None:continue
             if audio.path==path:audio.path=new_path
@@ -393,12 +430,13 @@ class CreativeTools:
                 for clip in audio.assembly['clips']:
                     if clip['path']==str(path):clip['path']=str(new_path)
         if w.audio and w.audio.path==new_path and not w.audio.assembly:w.clip_title.setText(new_path.name)
-        if w.output_name.text()==path.stem+'_mix':w.output_name.setText(new_path.stem+'_mix')
+        if w.output_name.text() in (path.stem,path.stem+'_mix'):w.output_name.setText(new_path.stem)
         pane.refresh();self.refresh_list(self.sequence.currentRow())
         for i in range(pane.list.count()):
             if pane.list.item(i).data(Qt.ItemDataRole.UserRole)==str(new_path):
                 pane.list.blockSignals(True);pane.list.setCurrentRow(i);pane.list.blockSignals(False);break
         w.status.setText(f'Renamed to {new_path.name}. Audio samples and current settings are unchanged.')
+        w.history.file_done(change,'rename of '+path.name);w.update_replace()
 
     def session_fields(self):
         return {'creative_view':self.w.wave.view_mode,'studio_mode':self.mode,

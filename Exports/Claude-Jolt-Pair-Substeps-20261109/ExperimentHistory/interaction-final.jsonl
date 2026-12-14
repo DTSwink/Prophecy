@@ -1,0 +1,11 @@
+{"kind":"cadence","pass":true,"fast_updates":4,"coarse_updates":1,"fast_velocity":1.0999999,"coarse_velocity":1.10000002,"force_cleared":true}
+{"kind":"glancing","mode":0,"momentum_error":2.38418579e-07,"outside_peak_angvel":2.51764989,"outside_velocity":[0.491595387,0.0321481526,0.0157149266],"outside_angvel":[0.0130586419,1.13500035,-2.24725723]}
+{"kind":"glancing","mode":1,"momentum_error":0,"outside_peak_angvel":2.56797028,"outside_velocity":[0.496345043,0.0343938209,0.0168088228],"outside_angvel":[0.0125904847,1.15993357,-2.29104066]}
+{"kind":"glancing","mode":2,"momentum_error":2.38418579e-07,"outside_peak_angvel":2.51764989,"outside_velocity":[0.491595387,0.0321481526,0.0157149248],"outside_angvel":[0.0130586289,1.13500035,-2.24725723]}
+{"kind":"interaction","mode":1,"boundary":false,"toggle":false,"peak_joint_cm":6.39317166,"peak_speed":4.43625259,"min_center_y":0.0462522394}
+{"kind":"interaction","mode":2,"boundary":false,"toggle":false,"peak_joint_cm":6.39317166,"peak_speed":4.43625259,"min_center_y":0.0462522394}
+{"kind":"comparison","label":"selected_pair_vs_global4","max_position_cm":0,"max_velocity":0,"max_angvel":0,"max_angle_deg":0}
+{"kind":"interaction","mode":0,"boundary":true,"toggle":false,"peak_joint_cm":8.59731438,"peak_speed":4.87586164,"min_center_y":0.0372563543}
+{"kind":"interaction","mode":2,"boundary":true,"toggle":false,"peak_joint_cm":6.16276159,"peak_speed":4.9188838,"min_center_y":0.049440389}
+{"kind":"comparison","label":"dynamic_boundary_vs_global1","max_position_cm":92.7658636,"max_velocity":4.97696972,"max_angvel":40.7816887,"max_angle_deg":179.989222}
+{"kind":"interaction","mode":2,"boundary":false,"toggle":true,"peak_joint_cm":7.96870517,"peak_speed":4.70045853,"min_center_y":0.0511103439}

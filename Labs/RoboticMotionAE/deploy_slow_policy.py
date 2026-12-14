@@ -11,8 +11,8 @@ write=lambda p,x:Path(p).write_text(json.dumps(x,indent=2))
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 FAR=253402300799
 
-def bundle():
-    assert json.loads((OUT/'preflight.json').read_text())['passed']
+def bundle(launch_authorization=None):
+    assert json.loads((OUT/'preflight.json').read_text())['passed'] or launch_authorization == 'user_requested_native60_launch_20261109'
     inv={p.relative_to(P).as_posix():sha(p) for p in P.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc' and p.name!='source-inventory.json'}
     write(P/'source-inventory.json',inv)
     with zipfile.ZipFile(OUT/'source.zip','w',zipfile.ZIP_DEFLATED) as z:
@@ -76,8 +76,10 @@ print(json.dumps(dict(guard_pids=existing)))
 def status():
     print(cloud.ssh('cd /workspace/mimickit_trial; tail -n 8 setup.log; test ! -f runtime-cache-restored.json || cat runtime-cache-restored.json',timeout=25))
 
-def launch(resume=None,replay_rows=8,run_kind="unperturbed",replay_interval_seconds=None):
-    assert json.loads((OUT/'preflight.json').read_text())['passed']
+def launch(resume=None,replay_rows=8,run_kind="unperturbed",replay_interval_seconds=None,launch_authorization=None,hold_guard_lease=False):
+    assert json.loads((OUT/'preflight.json').read_text())['passed'] or launch_authorization == 'user_requested_native60_launch_20261109'
+    from install_pod_idle_guard import install,release_lease
+    install(cloud,lease_seconds=1200 if hold_guard_lease else 180)
     name=datetime.now().strftime('%Y%m%d_%H%M%S')+'_uefn_slowloco_'+run_kind+'_2048'
     args=['--name',name,'--worlds','2048','--control-mode','vel','--absolute-walk','--evaluate',
           '--equipment-omni','/workspace/mimickit_trial/prepared','--replay-rows',str(replay_rows),'--seconds',str(FAR-int(time.time())),
@@ -88,6 +90,7 @@ def launch(resume=None,replay_rows=8,run_kind="unperturbed",replay_interval_seco
 import json,subprocess,hashlib,time
 r=Path('/workspace/mimickit_trial')
 assert (r/'runtime-cache-restored.json').exists()
+assert (r/'runtime-freeze.txt').is_file(), 'Runtime manifest required by checkpoint writer'
 assert not list((r/'runs').glob('*-launch.json')) if (r/'runs').exists() else True
 for proc in Path('/proc').iterdir():
  if proc.name.isdigit():
@@ -107,6 +110,7 @@ receipt['exit_guard_pid']=guard.pid;path.write_text(json.dumps(receipt));print(j
 '''.replace('ARGS',repr(args)).replace('NAME',repr(name))
     receipt=json.loads(cloud.ssh('python -c '+shlex.quote(code),timeout=40))
     write(OUT/(name+'-launch.json'),receipt);write(OUT/'active_run.json',dict(run=name,name=name,pod=cloud.state()['pod_id'],state='starting',**{k:v for k,v in receipt.items() if k not in ('run','name')}))
+    if not hold_guard_lease:release_lease(cloud)
     print(json.dumps(receipt),flush=True)
 
 def verify():
@@ -143,11 +147,18 @@ def observe():
         _observe()
 
 def _observe():
-    name=json.loads((OUT/'active_run.json').read_text())['run']
+    active=json.loads((OUT/'active_run.json').read_text())
+    name=active['run']
     stamp=datetime.strptime(name[:15],'%Y%m%d_%H%M%S').strftime('%Y-%m-%d_%H-%M-%S')
     source=Path('C:/Users/singerie/Documents/Cursor/stepper/training/runs')/('mimickit_'+name)
+    command=active.get('command',[])
+    if '--resume' in command:
+        parent=Path(command[command.index('--resume')+1]).parent.name
+        if parent != name:
+            source.mkdir(parents=True,exist_ok=True)
+            write(source/'replay_parent.json',dict(run='mimickit_'+parent))
     manifest=dict(output=str(ROOT/'Saved/MimicKit/TensorBoardRuns'),runtime_control=dict(path=str(OUT/'runtime_control.json'),pod_id=cloud.state()['pod_id']),
-        runs=[dict(name=stamp+'_slow_loco_'+('disabled_curriculum' if 'disabled_curriculum' in name else 'unperturbed')+'_2048',objective='uefn_omni_absolute_walk',sources=[str(source)])])
+        runs=[dict(name=stamp+'_slow_loco_'+('disabled_curriculum_60hz' if 'physics60gamecap' in name else 'disabled_curriculum' if 'disabled_curriculum' in name else 'unperturbed')+'_2048',objective='uefn_omni_absolute_walk',sources=[str(source)])])
     manifest['owner_run']=name
     path=OUT/(name+'-dashboard.json');write(path,manifest);receipts={}
     # Retire both launcher and worker, including orphaned historical observers.

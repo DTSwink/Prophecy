@@ -1,0 +1,1 @@
+﻿Seller 00/02/04/06 = Saved/Speech/accent/r2/NN_C_s1234.mp3 (eleven_v4, '[heavy southern French accent]' + emotion tag, seed 1234), audio only: face animation still from the approved takes (assets/audio_approved). Nov 6 2026.

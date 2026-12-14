@@ -26,6 +26,13 @@ def getup_pelvis_horizontal_cost(velocity: torch.Tensor, limit: torch.Tensor):
 
 
 @torch.jit.script
+def bounded_negative_cost(cost: torch.Tensor, maximum: float, scale: float):
+    """Monotone dense cost in (-maximum, 0], without an early-failure incentive."""
+    cost = cost.clamp_min(0.)
+    return -maximum * cost / (scale + cost)
+
+
+@torch.jit.script
 def getup_foot_costs(command: torch.Tensor, foot_rot: torch.Tensor,
                     calf_rot: torch.Tensor, idle_local: torch.Tensor):
     # Physical commanded ankle angular velocity, after the environment clamp.
@@ -133,8 +140,15 @@ class PerturbedOmniEnv(RecoveryOmniEnv):
         self._idle_position_getup = cfg.get('getup_objective') == 'idle_frame0_body_positions'
         self._getup_position_weight = float(cfg.get('getup_position_mse_weight', 1.))
         self._getup_reward_form = cfg.get('getup_position_reward_form', 'reciprocal_sum')
-        if self._getup_reward_form not in ('reciprocal_sum', 'linear_cost'):
+        if self._getup_reward_form not in ('reciprocal_sum', 'linear_cost', 'bounded_negative_cost'):
             raise ValueError('Unknown perturbed get-up position reward')
+        self._getup_running_cost_cap = float(cfg.get('getup_running_cost_cap', .99))
+        self._getup_running_cost_scale = float(cfg.get('getup_running_cost_scale', 10.))
+        if self._getup_reward_form == 'bounded_negative_cost':
+            if not 0 < self._getup_running_cost_cap < 1:
+                raise ValueError('Bounded get-up running cost cap must be between zero and one')
+            if self._getup_running_cost_scale <= 0:
+                raise ValueError('Bounded get-up running cost scale must be positive')
         self._getup_blend = cfg.get('getup_pose_blend') == 'uniform_0_1'
         self._getup_upper_half_probability = float(cfg.get('getup_upper_half_probability', .5))
         if not 0 < self._getup_upper_half_probability < 1:
@@ -706,16 +720,22 @@ class PerturbedOmniEnv(RecoveryOmniEnv):
 
     def _update_reward(self):
         super()._update_reward()
-        if self._perturb_ready and self._idle_position_getup and self._getup_reward_form == 'linear_cost':
+        if (self._perturb_ready and self._idle_position_getup
+                and self._getup_reward_form in ('linear_cost', 'bounded_negative_cost')):
             rows = self._perturbed_getup
-            self._reward_buf[rows] = 1. - self.loss_terms[rows, 0]
+            cost = self.loss_terms[rows, 0].clone()
             if self._perturb_cfg.get('getup_ae_regularizer', False):
-                self._reward_buf[rows] -= self.loss_terms[rows, self.loss_term_names.index('motion_prior')]
+                cost += self.loss_terms[rows, self.loss_term_names.index('motion_prior')]
             if self._foot_regularizers_enabled:
                 for term in ('feet_target_velocity', 'feet_idle_local_rotation'):
-                    self._reward_buf[rows] -= self.loss_terms[rows, self.loss_term_names.index(term)]
+                    cost += self.loss_terms[rows, self.loss_term_names.index(term)]
             if self._pelvis_horizontal_enabled:
-                self._reward_buf[rows] -= self.loss_terms[rows, self.loss_term_names.index('pelvis_horizontal_speed_excess')]
+                cost += self.loss_terms[rows, self.loss_term_names.index('pelvis_horizontal_speed_excess')]
+            if self._getup_reward_form == 'linear_cost':
+                self._reward_buf[rows] = 1. - cost
+            else:
+                self._reward_buf[rows] = bounded_negative_cost(
+                    cost, self._getup_running_cost_cap, self._getup_running_cost_scale)
         if not self._perturb_ready or not self._additive_head_reward:
             return
         self._head_height_reward.copy_(getup_head_height_reward(
@@ -917,6 +937,13 @@ class PerturbedOmniEnv(RecoveryOmniEnv):
             result['reset_floor_lift_m'] = float(self._reset_floor_lift[world])
             result['reset_floor_clearance_corrected'] = self._limp_floor_support is not None
         if getup and self._idle_position_getup:
+            if self._getup_reward_form == 'linear_cost':
+                reward_definition = '1 - sum of weighted physical costs'
+            elif self._getup_reward_form == 'bounded_negative_cost':
+                reward_definition = (f'-{self._getup_running_cost_cap:g} * weighted physical cost / '
+                                     f'({self._getup_running_cost_scale:g} + weighted physical cost)')
+            else:
+                reward_definition = '1/(1+weighted position MSE)'
             result.update(ae_tracking_only=False, target_position_mode='idle frame 0; pelvis XY following; fixed world height and heading',
                 phase_target_mode='autoregressive input; fixed idle frame-0 MSE target',
                 head_height_loss_after_tick=None, head_height_reward_after_tick=None,
@@ -926,13 +953,13 @@ class PerturbedOmniEnv(RecoveryOmniEnv):
                 getup_failure_penalty=float(self._perturb_cfg.get('getup_failure_penalty',0.)),
                 getup_success_bonus=float(self._perturb_cfg.get('getup_success_value',0.))*float(self._perturb_cfg.get('getup_success_discount',0.)),
                 reward_from_loss=self._getup_reward_form,
-                reward_definition=('1 - weighted position MSE' if self._getup_reward_form == 'linear_cost'
-                                   else '1/(1+weighted position MSE)'),
+                reward_definition=reward_definition,
+                getup_running_cost_cap=self._getup_running_cost_cap,
+                getup_running_cost_scale=self._getup_running_cost_scale,
                 pelvis_linear_velocity_multiplier=1., getup_objective='idle_frame0_body_positions')
             if self._perturb_cfg.get('getup_ae_regularizer', False):
                 result.update(active_loss_terms=['position_mse', 'motion_prior'], ae_disabled=False,
-                    getup_ae_regularizer=True, getup_ae_weight=self._ae_weight,
-                    reward_definition='1 - weighted position MSE - weighted AE cost')
+                    getup_ae_regularizer=True, getup_ae_weight=self._ae_weight)
             if self._foot_regularizers_enabled:
                 result['active_loss_terms'] += ['feet_target_velocity', 'feet_idle_local_rotation']
                 result['foot_regularizers'] = dict(self._perturb_cfg['getup_foot_regularizers'])

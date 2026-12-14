@@ -59,4 +59,9 @@ Cheap expression wrinkles in the face material, driven by the same curve names a
   channel table `wrinkle_layout.json`. Base normal in, wrinkled normal out (slope-space add).
 - Cost: neutral face 0 extra reads (uniform branch); expressive 5 reads + ~30 ALU, face pixels only.
 - Import: `Tools/FaceExpressions/import_face_wrinkle_textures.py` (sRGB off, BC7 / TC_Masks, not saved).
-- Build: `Tools/FaceExpressions/wr_build.py`. Status and next steps: `FaceJournal.md`.
+- Build: `Tools/FaceExpressions/wr_build.py`, then `wr_color.py`. Status and next steps: `FaceJournal.md`.
+- Colour (same node, Additional Output `OutColor`): local blood change in WrinkleMasks_3.BA (no extra
+  read), whole-face flush via `T_Face_FlushRegion` (128, 1 read while flushed), pallor on Dead (ALU only).
+  Extra params: FlushExtra, FlushStrength, PaleStrength, DeathTime (-1 alive; set once at death), PaleDuration
+  (default 8 s) + a Time node input. Pallor eases in on the GPU clock, never snaps. Body material:
+  `Exports/FaceWrinkles/FacePallorBody.hlsl` with the same params.

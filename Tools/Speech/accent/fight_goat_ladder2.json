@@ -1,0 +1,109 @@
+{
+ "name": "fight_goat_ladder2",
+ "voices": {
+  "S1": {
+   "name": "Marcel_FR",
+   "voice_id": "kENkNtk0xyzG09WW40xE"
+  },
+  "S2": {
+   "name": "Victor_FR",
+   "voice_id": "GPAQQPp9dazaB2bl4zg9"
+  }
+ },
+ "defaults": {
+  "model_id": "eleven_v4",
+  "seed": 1234
+ },
+ "requests": [
+  {
+   "id": "00_S2_L1_s9",
+   "speaker": "S2",
+   "line": "00",
+   "level": 1,
+   "seed": 9,
+   "classical": "Ei! Ta cabra èra encara dins mon òrt. Agacha mos cauls!",
+   "english": "Hey! Your goat was in my garden again. Look at my cabbages!",
+   "text": "[heavy southern French accent] [annoyed] Ei! To cabro èro encaro dins moun òrt. Agacho mou cauls!"
+  },
+  {
+   "id": "00_S2_L1_s5",
+   "speaker": "S2",
+   "line": "00",
+   "level": 1,
+   "seed": 5,
+   "classical": "Ei! Ta cabra èra encara dins mon òrt. Agacha mos cauls!",
+   "english": "Hey! Your goat was in my garden again. Look at my cabbages!",
+   "text": "[heavy southern French accent] [annoyed] Ei! To cabro èro encaro dins moun òrt. Agacho mou cauls!"
+  },
+  {
+   "id": "00_S2_L2_s77",
+   "speaker": "S2",
+   "line": "00",
+   "level": 2,
+   "seed": 77,
+   "classical": "Ei! Ta cabra èra encara dins mon òrt. Agacha mos cauls!",
+   "english": "Hey! Your goat was in my garden again. Look at my cabbages!",
+   "text": "[heavy southern French accent] [annoyed] Ei! Te cabre ère encare dins moun òrt. Agache mou cauls!"
+  },
+  {
+   "id": "02_S2_L2_s77",
+   "speaker": "S2",
+   "line": "02",
+   "level": 2,
+   "seed": 77,
+   "classical": "Alara un fantauma amb de banas a manjat mos cauls. L'ai vist amb mos uèlhs!",
+   "english": "Then a ghost with horns ate my cabbages. I saw it with my own eyes!",
+   "text": "[heavy southern French accent] [angry] Alare un fantaume amb dé banes a manjat mou cauls. L'aï vist amb mou uèills!"
+  },
+  {
+   "id": "02_S2_L1_s9",
+   "speaker": "S2",
+   "line": "02",
+   "level": 1,
+   "seed": 9,
+   "classical": "Alara un fantauma amb de banas a manjat mos cauls. L'ai vist amb mos uèlhs!",
+   "english": "Then a ghost with horns ate my cabbages. I saw it with my own eyes!",
+   "text": "[heavy southern French accent] [angry] Alaro un fantaumo amb dé bano a manjat mou cauls. L'aï vist amb mou uèills!"
+  },
+  {
+   "id": "02_S2_L2_s9",
+   "speaker": "S2",
+   "line": "02",
+   "level": 2,
+   "seed": 9,
+   "classical": "Alara un fantauma amb de banas a manjat mos cauls. L'ai vist amb mos uèlhs!",
+   "english": "Then a ghost with horns ate my cabbages. I saw it with my own eyes!",
+   "text": "[heavy southern French accent] [angry] Alare un fantaume amb dé banes a manjat mou cauls. L'aï vist amb mou uèills!"
+  },
+  {
+   "id": "11_S1_L0_s1234",
+   "speaker": "S1",
+   "line": "11",
+   "level": 0,
+   "seed": 1234,
+   "classical": "N'i a pro, ara!",
+   "english": "That's enough!",
+   "text": "[heavy southern French accent] [furious roar] N'i a pro, ara!"
+  },
+  {
+   "id": "11_S1_L1_s1234",
+   "speaker": "S1",
+   "line": "11",
+   "level": 1,
+   "seed": 1234,
+   "classical": "N'i a pro, ara!",
+   "english": "That's enough!",
+   "text": "[heavy southern French accent] [furious roar] N'i a prou, aro!"
+  },
+  {
+   "id": "11_S1_L1_s77",
+   "speaker": "S1",
+   "line": "11",
+   "level": 1,
+   "seed": 77,
+   "classical": "N'i a pro, ara!",
+   "english": "That's enough!",
+   "text": "[heavy southern French accent] [furious roar] N'i a prou, aro!"
+  }
+ ]
+}

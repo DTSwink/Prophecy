@@ -1,5 +1,74 @@
 # MimicKit humanoid trial
 
+## November 9 — original locomotion runLR60 fine-tune running
+
+Original329638 on separate RTX4000Ada agvm1bwopoo431,60Hz physics/30Hz policy,
+2048vanilla runLR worlds (unarmed/drawn), no perturbations. Equivalent direct
+solref preserves the original physical stiffness before fine-tuning; measured
+zero-shot failures and full-batch PPO verified. GPU retained until stopped.
+Dedicated TB8040, completion curves start at the frozen baseline. See
+[RunLR60 contract, results and state](RunLR60FineTune.md) and TrainingJournal.md.
+Separate slow-loco remains untouched; no production Unreal change.
+
+## November 8 - recovery sideways limits (prepared; GPU capacity unavailable)
+
+User authorized an until-stopped RTX4000Ada recovery fine-tune, separate from
+active slow-loco. State/package/plan/evidence: `Saved/MimicKitRecoveryLateral`.
+Resume accepted pelvismax161960_final (3,668,983,808 samples), SHA
+`0dc58150f87f1cb25816235f9e565638e9972d262b9203c5da0d14c0ea736a2b`.
+Preserve1024 worlds,30/70 normal/perturbed, balancedfront/back, half normal
+random-frame starts, uniform limp blending/perturbed+, AE/foot/pelvis costs,
+Adam/noise/GAE, native configured MuJoCo and every existing reset/failure rule.
+
+New `perturbed_motion.getup_lateral_termination` applies to all recovery rows.
+From episode tick15 inclusive, FAIL if either measurement strictly exceeds:
+
+- Sideways thigh spread76.609805281degrees:1.05 times the larger reference peak.
+  Inverse pelvis rotation maps hip-to-knee vectors to local coordinates. Signed
+  outward angle is atan2(outwardY,hypot(X,Z)); sum left and right. Normalize root
+  quaternion before measuring. This excludes sagittal walking/flexion angles.
+- Lateral ankle separation0.541700851m:1.05 times the larger reference peak.
+  Absolute pelvis-localY difference of the two foot body origins, not mesh edges.
+
+FAIL overrides success and invokes existing100 terminal penalty exactly once,
+before PPO copies reward; existing terminal bootstrap semantics retained.
+Row replay metadata records both thresholds, axes and first active tick.
+No new shaping loss. Original clips pass at every frame. Local independent
+geometry checks and actual done-method integration test pass; GPU verification
+still required. Demonstration's wide peak precedes15 and remains allowed.
+
+`deploy_getup_lateral.py` uses its own state directory. Source was uploaded and
+readback verified; checkpoint retained both locally and persistently. Allocation
+failed twice in Community and Secure at ceiling$0.28/hour; no owned recovery pod.
+No timer or automatic retries created. On a later authorized retry, reconcile
+then allocate/connect/provision/runtime; launch only after exact checkpoint/source
+hashes and runtime restore pass. Setup guarded20minutes, fresh15minute launch
+verification window. Verify twice with advancing finite statuses, resume state,
+persistent readback and independently reconstructed replay failure flags; start
+scoped bridge/dashboard, release until stopped, then verify continued advancement.
+On failure stop owned candidate only. Separate slow-loco is untouched.
+
+## November8 - idle push lab uses latest original locomotion checkpoint
+
+Selected latest original walk/run/idle329638 (14,561,116,160samples), dated
+October31 00:35Warsaw, after persistent run listing and local SHA/CRC verification.
+Separate slow-loco branch excluded by user. Local copy already existed.
+Lab8850 now serves a frozen snapshot with checkpoint-matching source/configs,
+normalizers/actions/phase; old122776 remains intact. One-agent allocation and
+direct frozen-model inference bypass training cohort quotas/optimizers. Corrected
+CPU body's reported velocities using production child-axis/COM reconstruction;
+all15 bodies agree with independent MuJoCo Jacobians within1.553e-6, armed/unarmed.
+90-tick idle/hand-push smoke and pelvis pushes pass. HTTP verifies exact checkpoint
+and stable paused tick0. No cloud GPU, training restart or Unreal change.
+Details: [idle lab README](../Labs/MimicKitIdleLive/README.md), evidence
+Saved/MimicKitIdleLive/latest-audit-20261108.
+
+November4 local storage cleanup recycled only leg-losses-20261028's completed
+transfer chunks and source.zlib (141.48MB). Complete checkpoint/source archives
+were hash/CRC verified and retained; no unique checkpoint, dataset, replay or
+training state removed. Cloud/jobs/observers untouched. See TrainingJournal.md
+and `Saved/StorageCleanup20261104/` for exact hashes and bin verification.
+
 **Journal routing:** [Standalone training journal](../TrainingJournal.md) owns training status and experiment history.
 Do not append training-only updates to ProjectJournal.md; reserve it for actual
 Unreal integration and native compatibility notes. This topic keeps technical details.

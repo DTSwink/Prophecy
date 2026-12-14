@@ -1,0 +1,10 @@
+{
+  "file": "vendor/jolt.mjs",
+  "what": "The lab's Jolt, the game's engine: Prophecy's patched Jolt 5.6.0 (Prophecy Intermediate/JoltMigration/Upstream: release v5.6.0 + the numerical safety containment and the contact impulse observer) built to WebAssembly (single-file wasm-compat ES module, the WebAssembly embedded as base64) with the JoltPhysics.js 1.1.0 bindings (the ones made for Jolt v5.6.0)",
+  "build": "Distribution, DOUBLE_PRECISION=ON, CROSS_PLATFORM_DETERMINISTIC=ON (no FMA, -ffp-contract=off; the glue compiled with the same defines and NDEBUG), BUILD_WASM_COMPAT_ONLY=ON, single threaded, no SIMD, OBJECT_LAYER_BITS 32",
+  "toolchain": "Emscripten SDK latest (2026-11-12), Visual Studio 2022 CMake + Ninja; tools/jolt/build_jolt.ps1 rebuilds it",
+  "bindings": "JoltPhysics.js 1.1.0 JoltJS.h / JoltJS.idl, its CMakeLists patched (tools/jolt/JoltPhysics.js-CMakeLists.txt: Jolt from FETCHCONTENT_SOURCE_DIR_JOLTPHYSICS, no typings step, determinism and NDEBUG on the glue)",
+  "replaces": "jolt-physics 1.1.1 from npm (upstream Jolt 6f8bc72, single precision)",
+  "license": "MIT (Jolt Physics, JoltPhysics.js)",
+  "module_sha256": "d863b720dacc3a599d141bbfc48bdaefaf084db2ad4b393256a8767392185062"
+}

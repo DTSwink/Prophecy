@@ -6,6 +6,7 @@
 #include "ProphecyNNLocomotionAnimInstance.h"
 #include "ProphecyManualServoCapture.h"
 #include "ProphecyJoltWorldSubsystem.h"
+#include "ProphecyJoltBlueprintLibrary.h"
 #include "ProphecyJoltCharacterProfiling.h"
 #include "ProphecyJoltBenchmarkProcessorControl.h"
 #include "ProphecyJoltBenchmarkChaosPause.h"
@@ -215,7 +216,14 @@ void UProphecyPhysicsBenchmarkSubsystem::OnWorldBeginPlay(UWorld& World)
     FApp::SetUseFixedTimeStep(true); FApp::SetFixedDeltaTime(1./60.);
     // Runtime-only process settings. No project ini or asset edits.
     UPhysicsSettings::Get()->bSubstepping = false;
-    for (const TCHAR* C : {TEXT("t.IdleWhenNotForeground"),TEXT("r.VSync")})
+    int32 BenchmarkCollisionSubsteps = 1;
+    FParse::Value(FCommandLine::Get(), TEXT("PhysicsBenchCollisionSubsteps="), BenchmarkCollisionSubsteps);
+    if (BenchmarkCollisionSubsteps < 1 || BenchmarkCollisionSubsteps > 16
+        || !UProphecyJoltBlueprintLibrary::SetJoltCollisionSubsteps(&World, BenchmarkCollisionSubsteps > 1, BenchmarkCollisionSubsteps))
+    { Finish(TEXT("Invalid isolated benchmark collision substep request.")); return; }
+    // The fixture performs its own explicit Chaos-to-Jolt handoff after warmup.
+    // ExecCmds is too late: the gameplay auto-owner can already run on tick zero.
+    for (const TCHAR* C : {TEXT("t.IdleWhenNotForeground"),TEXT("r.VSync"),TEXT("Prophecy.Jolt.DefaultPhysics")})
         if (auto* V = IConsoleManager::Get().FindConsoleVariable(C)) V->Set(0,ECVF_SetByCode);
     FString NativeQueryPaddingError;
     if (!ProphecyJolt::BenchmarkQueryPadding::Begin(*this, World, NativeQueryPaddingError))

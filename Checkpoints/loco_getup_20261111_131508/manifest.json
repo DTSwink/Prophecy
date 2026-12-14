@@ -1,0 +1,24 @@
+{
+  "downloaded_local_time": "2026-11-11T13:15:24.137443",
+  "checkpoints": {
+    "loco": {
+      "key": "mimickit/pipeline_20261014/runs/20261111_022239_loco240_current_objectives_2048/checkpoint_0337639.zip",
+      "bytes": 50878921,
+      "sha256": "fbb8a492f4ddcb721605f78e2585a17b05cb319d1a2df7f86055251e36f3117c",
+      "verified_unix": 1794397509.5123303,
+      "run": "20261111_022239_loco240_current_objectives_2048",
+      "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\loco_getup_20261111_131508\\loco_checkpoint_0337639.zip",
+      "verified": true
+    },
+    "getup": {
+      "key": "mimickit/pipeline_20261014/runs/20261111_095723_getup240_step3_ee_speed_1024/checkpoint_0166990.zip",
+      "bytes": 43880282,
+      "sha256": "54fdfe6984046a8e7b02aa1376b6a2b40109120939af153d0bea6c29bcb428db",
+      "verified_unix": 1794397782.7352002,
+      "run": "20261111_095723_getup240_step3_ee_speed_1024",
+      "local": "C:\\Users\\singerie\\Documents\\Unreal Projects\\Prophecy\\Checkpoints\\loco_getup_20261111_131508\\getup_checkpoint_0166990.zip",
+      "verified": true
+    }
+  },
+  "training_unchanged": true
+}

@@ -494,3 +494,18 @@ def test_project_round_trip_and_problems(tmp_path, sounds):
     text = ' '.join(found[project.events[0].id])
     assert '44100 Hz' in text and 'Missing: gone.wav' in text
     assert 'stereo in a 3D one-shot' in ' '.join(found[project.events[4].id])
+
+
+def test_starter_coast_zones_cover_the_map_and_match_the_sketch():
+    from meta_model import surface_at
+    project = starter_project()
+    for x in range(-5900, 5901, 500):
+        for y in range(-4400, 4401, 50):
+            assert sum(zone_targets(project, x + .37, y + .37).values()) == pytest.approx(1.)
+    expected = {(0, -3500): 'Dirt', (-3000, -500): 'Stone', (0, 1200): 'Sand', (0, 3600): 'Water', (2000, 0): 'Wood'}
+    for (x, y), surface in expected.items():
+        assert surface_at(project, x, y) == surface
+    house = next(z for z in project.zones if z.interior)
+    assert house.name == 'House (interior)' and house.priority > max(z.priority for z in project.zones if not z.interior)
+    assert {z.name: z.color for z in project.zones if not z.interior} == {
+        'Forest': '#0cff00', 'Village': '#ffbb00', 'Beach': '#ffee00', 'Ocean': '#0400ff'}

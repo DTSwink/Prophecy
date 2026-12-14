@@ -1,4 +1,4 @@
-"""Import the 5 cloud-baked face wrinkle textures (MetaHuman head UVs, usable by any MetaHuman-UV head).
+"""Import the 6 cloud-baked face wrinkle/colour textures (MetaHuman head UVs, usable by any MetaHuman-UV head).
 
 Run in the live editor (remote Python), no Play needed:
   & 'C:/Users/singerie/Documents/Cursor/stepper/.tools/python310/python.exe' Tools/RunUnrealRemote.py Tools/FaceExpressions/import_face_wrinkle_textures.py
@@ -10,7 +10,7 @@ import unreal
 root = Path(unreal.Paths.project_dir()).resolve()
 src = root / 'Exports/FaceWrinkles'
 dest = '/Game/_mygame/MetaHumans/FaceWrinkles'
-files = ['T_Face_WrinkleDetail.png'] + [f'T_Face_WrinkleMasks_{i}.png' for i in range(4)]
+files = ['T_Face_WrinkleDetail.png'] + [f'T_Face_WrinkleMasks_{i}.png' for i in range(4)] + ['T_Face_FlushRegion.png']
 for f in files:
     assert (src / f).exists(), src / f
     assert not unreal.EditorAssetLibrary.does_asset_exist(f'{dest}/{f[:-4]}'), f'{f[:-4]} already exists: not overwriting'
@@ -24,7 +24,8 @@ for f in files:
     tex = unreal.load_asset(f'{dest}/{f[:-4]}')
     tex.set_editor_property('srgb', False)
     tex.set_editor_property('compression_settings',
-        unreal.TextureCompressionSettings.TC_BC7 if 'Detail' in f else unreal.TextureCompressionSettings.TC_MASKS)
+        unreal.TextureCompressionSettings.TC_BC7 if 'Detail' in f else
+        unreal.TextureCompressionSettings.TC_GRAYSCALE if 'Flush' in f else unreal.TextureCompressionSettings.TC_MASKS)
     tex.set_editor_property('lod_group', unreal.TextureGroup.TEXTUREGROUP_CHARACTER)
     tex.post_edit_change()
     print('WRINKLE_TEXTURE', tex.get_path_name(), tex.blueprint_get_size_x(), 'srgb', tex.get_editor_property('srgb'))

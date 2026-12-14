@@ -1,0 +1,24 @@
+{
+  "native_checks_pass": true,
+  "scope": "synthetic native discrete rigid-body prototype; not Unreal gameplay acceptance",
+  "mode_legend": {
+    "0": "global one step",
+    "1": "global four steps",
+    "2": "only designated pair four steps"
+  },
+  "mean_physics_ms": {
+    "0": 3.539971335,
+    "1": 13.21534885,
+    "2": 6.360237165
+  },
+  "saving_vs_global4_percent": 51.87234754684512,
+  "overhead_vs_global1_percent": 79.66917138892595,
+  "max_momentum_error": 1.90734863e-06,
+  "selected_pair_trace_exact": true,
+  "disabled_baselines_match_installed_project_dll": true,
+  "limits": [
+    "Dynamic outsiders interact at 60 Hz, not 240 Hz.",
+    "A 3-second chaotic boundary rollout diverges from uniform stepping; no visual equivalence claim.",
+    "No UE PHAT, NN, rendering, CCD, sleeping, moving kinematic or soft-body acceptance."
+  ]
+}

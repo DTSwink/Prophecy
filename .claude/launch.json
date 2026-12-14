@@ -1,0 +1,36 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "minilab-attack",
+      "url": "http://127.0.0.1:8891",
+      "port": 8891
+    },
+    {
+      "name": "minilab-blend-loco",
+      "runtimeExecutable": "C:/Users/singerie/Documents/Cursor/stepper/.tools/python310/python.exe",
+      "runtimeArgs": [
+        "C:/Users/singerie/source/MiniLab-blend/server.py",
+        "--port",
+        "8945"
+      ],
+      "url": "http://127.0.0.1:8945",
+      "port": 8945
+    },
+    {
+      "name": "minilab-hair-cloth",
+      "url": "http://127.0.0.1:8955",
+      "port": 8955
+    },
+    {
+      "name": "minilab-blendft-compare",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "C:/Users/singerie/source/MiniLab-blendft/server.py",
+        "--port",
+        "8967"
+      ],
+      "port": 8967
+    }
+  ]
+}

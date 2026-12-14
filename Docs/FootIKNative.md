@@ -1,5 +1,47 @@
 # Foot IK native integration
 
+**November 6 CURRENT — agent equipment filtering and rolling-plan heap leak fixed.**
+The root-support capsule sweep accepted separately owned/attached sword actors as
+terrain. `ProphecyFootIKCollision::BelongsToAgent` now follows both ancestry chains
+(cycle-safe, inline small buffers). Navigation skips the whole equipment actor
+without consuming the terrain retry budget; both horizontal and surface terrain
+capture use the same filter. Unrelated blocking props remain valid support.
+
+The live planner retained retired plans through its playback closures: the
+canonical/flat solver closures captured boundary callbacks, and cropped/handoff
+samplers captured their preceding model. `K.frameSampler` now captures only the
+current frames and rate in a separate context. No motion calculation, contact
+rule or production heap limit changed. Runtime.js/receipt are regenerated;
+footik.js native dependency hashes were revalidated against exact native course,
+rotation and leg fixtures before updating the contract.
+
+Measured baseline: the existing 20-second rebase test grew from24.6 to160.7MB
+post-GC, then exhausted192MB. The identical test now completes at30.6MB with
+unchanged pose/root results. Separate120-second walk/run tests settle at18–19MB;
+repeated stair up/down replans retain only the latest model (29–33MB). The actual
+ClearScript V8 DLL also passes120seconds each of walk/run under the game's24/192MB
+limits:1202plans,28802frames. These endurance sources are recorded NN windows,
+not a claim about live inference performance.
+
+Actual Unreal **GameLifecycle** and **NavigationCarrier** pass after the normal
+build. GameLifecycle uses the real manager/NN, including walk, turn, reverse run,
+stop, forward run, disable and re-enable. Zero input decelerates then remains still
+(47/60 stop ticks have no root movement); the reported9m/s unattended runaway was
+not reproduced. Inspect the other harness's input ownership before changing game
+movement: without the Blueprint input override, ordinary managed route actors can
+still follow endpoint intent. No other lab harness/log was supplied this turn.
+
+Performance remains qualified: worst worker solve2.75s;101/660 active command ticks
+had no fresh publication and used the existing NN fallback. Do not interpret the
+heap fix or lifecycle pass as uninterrupted realtime terrain correction. Automation
+warnings were transient-world cleanup/context warnings, not solver failures.
+Evidence: `Saved/Diagnostics/FootIKPort20261106/receipt.json`, `planner-memory.json`,
+`embedded-memory.json`, `live-game.json`. Owned test processes exited. No assets,
+Blueprint tuning, active editor or player session changed; no upload this turn.
+The test-host copier now follows the current module manifest so newly added
+modules (ProphecyAmbient) do not prevent an isolated editor from starting.
+
+
 **November 4 CURRENT — accepted wall-entry and slide-continuity work ported.**
 Lab commit `8fe5a2c5` was pushed alone to `origin/codex/standalone-sim` (seven
 FootIKLab files; no models, captures or unrelated changes). The user subsequently
@@ -150,8 +192,13 @@ Fidelity and optimization evidence:
 These timings describe their measured workloads, not a universal frame-rate
 multiplier. Tests reuse one owned headless host, one-thread private ORT, and
 read-only project assets. Retained temporary caches are listed in
-`Saved/Diagnostics/FootIKPort20261030/cleanup-pending.json`; their deletion was
-blocked by automatic approval review. No workaround deletion was attempted.
+`Saved/Diagnostics/FootIKPort20261030/cleanup-pending.json`; the October30 attempt
+was blocked by automatic approval review. Under the user's November4 cleanup
+request, those dependency downloads and inactive NativeHost/Intermediate were
+recycled and hash-verified in the bin. Packaged V8, host binaries, math-build,
+fixtures/reports/performance evidence remain; host junctions were not followed.
+The retired wasm probe needs Zig0.15.2 downloaded again. Exact receipt and restore
+details: `Saved/StorageCleanup20261104/` and [Recovery](Recovery.md).
 
 ## Controls and ownership
 

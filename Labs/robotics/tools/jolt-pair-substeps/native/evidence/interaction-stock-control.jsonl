@@ -1,0 +1,8 @@
+{"kind":"interaction","mode":1,"boundary":false,"toggle":false,"peak_joint_cm":6.51026658,"peak_speed":4.6458931,"min_center_y":0.052937775}
+{"kind":"trace_digest","mode":1,"boundary":false,"toggle":false,"fnv64":"1a7ec82b30510436"}
+{"kind":"interaction","mode":0,"boundary":true,"toggle":false,"peak_joint_cm":7.087268,"peak_speed":4.5697484,"min_center_y":0.0423259385}
+{"kind":"trace_digest","mode":0,"boundary":true,"toggle":false,"fnv64":"06999f8d648526c4"}
+{"kind":"contact_events","mode":1,"outsiders":false,"added":67,"persisted":12148,"removed":31,"fnv64":"385c55e8be2cf240"}
+{"kind":"contact_events","mode":0,"outsiders":true,"added":217,"persisted":15138,"removed":79,"fnv64":"1e76f637feb9bd8a"}
+{"kind":"late_activation","mode":1,"outsider":false,"drop":1.205,"active_after":2,"fnv64":"b7679124cd0e2518"}
+{"kind":"late_activation","mode":1,"outsider":false,"drop":1.215,"active_after":2,"fnv64":"c974c05636ae8480"}

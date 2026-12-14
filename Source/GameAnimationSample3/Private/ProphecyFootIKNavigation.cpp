@@ -1,10 +1,29 @@
 #include "ProphecyFootIKNavigation.h"
+#include "ProphecyFootIKCollision.h"
 #include "ProphecyAgent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
+// Equipment can be a separate blocking actor (including nested attachments).
+// It is not terrain, just as the agent carrying it is not terrain. Check both
+// relationships: ownership alone need not imply a scene attachment.
+bool ProphecyFootIKCollision::BelongsToAgent(AActor* Actor)
+{
+    TArray<AActor*,TInlineAllocator<8>> Pending,Visited;
+    if(Actor)Pending.Add(Actor);
+    while(!Pending.IsEmpty())
+    {
+        AActor* Current=Pending.Pop(EAllowShrinking::No);
+        if(!IsValid(Current)||Visited.Contains(Current))continue;
+        if(Current->IsA<AProphecyAgent>())return true;
+        Visited.Add(Current);
+        if(auto* Owner=Current->GetOwner())Pending.Add(Owner);
+        if(auto* Parent=Current->GetAttachParentActor())Pending.Add(Parent);
+    }
+    return false;
+}
 namespace ProphecyFootIKNavigation
 {
 namespace
@@ -63,12 +82,20 @@ struct FQuery
         const FVector Start(DesiredActual.X,DesiredActual.Y,PreviousActual.Z+VerticalReach+HalfHeight);
         const FVector End(DesiredActual.X,DesiredActual.Y,PreviousActual.Z-VerticalReach+HalfHeight);
         auto Query=Params;
-        for(int32 Retry=0;Retry<8;++Retry)
+        for(int32 Retry=0;Retry<8;)
         {
             FHitResult Hit;
             if(!World->SweepSingleByChannel(Hit,Start,End,FQuat::Identity,Channel,Shape,Query))return false;
             auto* Component=Hit.Component.Get();
             if(!Component)return false;
+            if(ProphecyFootIKCollision::BelongsToAgent(Component->GetOwner()))
+            {
+                // Ignoring the whole actor advances the query even for props
+                // with multiple colliders. Equipment does not consume the
+                // terrain retry budget; a loaded inventory must not hide ground.
+                Query.AddIgnoredActor(Component->GetOwner());continue;
+            }
+            ++Retry;
             const bool FeetOnly=Component->ComponentHasTag(TEXT("FootIKFeet"))&&!Component->ComponentHasTag(TEXT("FootIKRoot"));
             const FVector SurfaceNormal=Hit.ImpactNormal.GetSafeNormal();
             if(FeetOnly||Hit.bStartPenetrating||SurfaceNormal.Z<MinimumNormalZ)

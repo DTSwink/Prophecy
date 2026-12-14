@@ -99,3 +99,8 @@ those first. Automatic approval review rejected both whole-host cleanup and
 the narrower verified cache-only deletion with "blocked by policy"; nothing
 was removed. Asset/source/test receipts remain intact. No other agent's cache
 or active build was touched.
+
+November4: the user's new cleanup request authorized recycling this inactive
+NativeHost/Intermediate cache; all bin hashes verified. Host binaries, sources,
+assets, test receipts and separate collision lab remain; no junction followed or
+user editor touched. Receipt: `Saved/StorageCleanup20261104/`.

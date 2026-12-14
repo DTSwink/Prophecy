@@ -14,10 +14,10 @@ from test_creative import clip,studio
 
 def test_clean_blend_is_exact_and_source_cache_survives_other_edits(clip,monkeypatch):
     calls=[]
-    def cleaner(samples,rate,cancel=None):
+    def cleaner(samples,rate,cancel=None,progress=None):
         calls.append((samples.shape,rate));return samples*.4,['Clear strong test result']
     monkeypatch.setattr(engine,'clean_source',cleaner)
-    cache=RenderCache();base=Settings(subtype='FLOAT')
+    cache=RenderCache();base=Settings(subtype='FLOAT',clean_mode='voice')
     assert np.array_equal(render(clip,base,cache=cache)[0],clip.samples) and not calls
     assert np.array_equal(render(clip,replace(base,clean=True,clean_amount=0),cache=cache)[0],clip.samples) and not calls
     full=render(clip,replace(base,clean=True),cache=cache)[0]
@@ -50,9 +50,9 @@ def test_clean_level_match_silence_and_cancel():
 def test_clean_ui_default_strength_center_playback_export_and_reset(studio,clip,monkeypatch):
     from PySide6.QtCore import QPoint,Qt
     from PySide6.QtTest import QTest
-    w,settle=studio;calls=[]
-    monkeypatch.setattr(engine,'clean_source',lambda samples,rate,cancel=None:(calls.append(rate) or samples*.4,['Clear strong']))
-    baseline=w.result[0].copy();source_hash=file_hash(clip.path)
+    w,settle=studio;w.clean_mode.setCurrentIndex(w.clean_mode.findData('voice'));calls=[]
+    monkeypatch.setattr(engine,'clean_source',lambda samples,rate,cancel=None,progress=None:(calls.append(rate) or samples*.4,['Clear strong']))
+    settle();baseline=w.result[0].copy();source_hash=file_hash(clip.path)
     assert not w.clean_button.isChecked() and w.clean_spin.value()==100 and not w.clean_controls.isVisible()
     for width,height in ((1520,970),(1280,800)):
         w.resize(width,height);QTest.qWait(30)
@@ -83,9 +83,11 @@ def test_clean_refresh_restores_amount_and_new_sound_clears_it(studio,clip,tmp_p
     from PySide6.QtWidgets import QApplication
     from app import Studio
     w,settle=studio
-    monkeypatch.setattr(engine,'clean_source',lambda samples,rate,cancel=None:(samples*.4,['Clear strong']))
+    w.clean_mode.setCurrentIndex(w.clean_mode.findData('voice'))
+    monkeypatch.setattr(engine,'clean_source',lambda samples,rate,cancel=None,progress=None:(samples*.4,['Clear strong']))
     w.clean_button.click();w.clean_spin.setValue(37);settle();expected=w.current_settings()
-    w.refresh_app();settle();session=json.loads(w.restart_session.read_text(encoding='utf-8'))
+    w.refresh_app();settle();session=json.loads(w.refresh_session_path.read_text(encoding='utf-8'))
+    assert w.isVisible() and w.restart_session is None
     restored=Studio(tmp_path/'clean-restored',tmp_path,w.target.folder);restored.show();errors=[];restored.show_error=errors.append
     def wait():
         deadline=time.monotonic()+30
@@ -103,8 +105,8 @@ def test_clean_refresh_restores_amount_and_new_sound_clears_it(studio,clip,tmp_p
 def test_clean_off_cancels_work_and_missing_plugin_keeps_bypass_usable(studio,monkeypatch):
     from PySide6.QtWidgets import QApplication
     from app import Studio
-    w,settle=studio;started=threading.Event();cancelled=threading.Event()
-    def waiting(samples,rate,cancel=None):
+    w,settle=studio;w.clean_mode.setCurrentIndex(w.clean_mode.findData('voice'));started=threading.Event();cancelled=threading.Event()
+    def waiting(samples,rate,cancel=None,progress=None):
         started.set()
         try:
             while True:check_cancel(cancel);time.sleep(.01)
@@ -115,7 +117,95 @@ def test_clean_off_cancels_work_and_missing_plugin_keeps_bypass_usable(studio,mo
         QApplication.instance().processEvents();time.sleep(.005);assert time.monotonic()<deadline
     w.clean_button.click();settle()
     assert cancelled.is_set() and not w.result_settings.clean
-    def missing(*args):raise RuntimeError('Clear installation missing')
+    def missing(*args,**kwargs):raise RuntimeError('Clear installation missing')
     monkeypatch.setattr(engine,'clean_source',missing)
     w.clean_button.click();settle();assert 'Clear installation missing' in w.status.text()
     w.clean_button.click();settle();assert w.result is not None and not w.status.problem
+
+
+def test_disk_cache_reuses_exact_result_and_invalidates_changed_audio_and_plugin(tmp_path,monkeypatch):
+    import clean_audio as c
+    monkeypatch.setenv('PROPHECY_CLEAN_CACHE_DIR',str(tmp_path/'cache'))
+    plugin=tmp_path/'Clear.vst3';plugin.write_bytes(b'plugin version one')
+    monkeypatch.setattr(c,'plugin_path',lambda:plugin)
+    samples=np.ones((480,2),np.float32)*.1
+    path=c.cached_path(samples,48000,plugin)
+    expected=samples*.4;notes=['matched']
+    c.write_cache(path,expected,notes)
+    monkeypatch.setattr(c,'CleanupWorker',lambda *a:pytest.fail('Cache hit must not start Clear'))
+    output,actual=c.clean_source(samples,48000)
+    assert np.array_equal(output,expected) and actual==notes
+    assert c.cached_path(samples*2,48000,plugin)!=path
+    assert c.cached_path(samples,44100,plugin)!=path
+    plugin.write_bytes(b'plugin version two changed')
+    assert c.cached_path(samples,48000,plugin)!=path
+    path.write_bytes(b'incomplete cache')
+    assert c.read_cache(path,samples.shape) is None
+
+
+def test_cache_limit_and_unavailable_cache_do_not_block_audio(tmp_path,monkeypatch):
+    import clean_audio as c
+    monkeypatch.setattr(c,'CACHE_LIMIT',3000)
+    x=np.ones((200,1),np.float32)
+    for i in range(4):c.write_cache(tmp_path/(f'{i:064x}'+'.npz'),x,['ok'])
+    assert sum(p.stat().st_size for p in tmp_path.glob('*.npz'))<=3000
+    blocked=tmp_path/'file';blocked.write_text('not a directory')
+    c.write_cache(blocked/'result.npz',x,['ok'])
+
+
+@pytest.mark.skipif(__import__('os').name!='nt',reason='Windows venv launcher regression')
+def test_cancelling_worker_kills_launcher_and_actual_child(tmp_path):
+    import subprocess,sys,ctypes
+    import clean_audio as c
+    script=tmp_path/'child.py';pidfile=tmp_path/'pid.txt'
+    script.write_text('import os,time,sys\nfrom pathlib import Path\nPath(sys.argv[1]).write_text(str(os.getpid()))\ntime.sleep(60)\n')
+    process=subprocess.Popen([sys.executable,str(script),str(pidfile)],creationflags=subprocess.CREATE_NO_WINDOW)
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.OpenProcess.restype=ctypes.c_void_p
+    kernel.WaitForSingleObject.argtypes=[ctypes.c_void_p,ctypes.c_ulong]
+    kernel.CloseHandle.argtypes=[ctypes.c_void_p]
+    handle=None
+    try:
+        deadline=time.monotonic()+10
+        while not pidfile.exists():
+            time.sleep(.02);assert time.monotonic()<deadline
+        handle=kernel.OpenProcess(0x100000,False,int(pidfile.read_text()))
+        assert handle
+        c.stop_process(process)
+        assert kernel.WaitForSingleObject(handle,2000)==0
+        assert process.poll() is not None
+    finally:
+        if process.poll() is None:c.stop_process(process)
+        if handle:kernel.CloseHandle(handle)
+
+
+def test_clean_loading_ring_tracks_work_and_pressed_state(studio,monkeypatch):
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtGui import QFontDatabase
+    from PySide6.QtTest import QTest
+    from pathlib import Path
+    w,settle=studio;w.clean_mode.setCurrentIndex(w.clean_mode.findData('voice'));started=threading.Event();release=threading.Event()
+    QFontDatabase.addApplicationFont('C:/Windows/Fonts/segoeui.ttf')
+    QFontDatabase.addApplicationFont('C:/Windows/Fonts/seguisb.ttf')
+    def slow(samples,rate,cancel=None,progress=lambda message:None):
+        started.set();progress('Loading Clear')
+        while not release.is_set():check_cancel(cancel);time.sleep(.01)
+        return samples*.4,['Clear strong']
+    monkeypatch.setattr(engine,'clean_source',slow)
+    captures=Path(__file__).resolve().parents[2]/'Saved/Diagnostics/SoundStudio20261104/clean-speed'
+    captures.mkdir(parents=True,exist_ok=True)
+    w.resize(1520,970);QTest.qWait(40)
+    w.grab().save(str(captures/'off.png'))
+    assert w.clean_button.text()=='Clean' and not w.clean_spinner.timer.isActive()
+    w.clean_button.click();deadline=time.monotonic()+5
+    while not started.is_set():
+        QApplication.instance().processEvents();time.sleep(.005);assert time.monotonic()<deadline
+    QTest.qWait(100);angle=w.clean_spinner.angle;QTest.qWait(100)
+    assert w.clean_spinner.timer.isActive() and w.clean_spinner.angle!=angle
+    assert w.clean_button.isChecked() and w.clean_button.text()=='Clean ON'
+    w.grab().save(str(captures/'loading.png'))
+    release.set();settle()
+    assert not w.clean_spinner.timer.isActive() and w.clean_button.isChecked()
+    w.grab().save(str(captures/'ready.png'))
+    w.clean_button.click();settle()
+    assert w.clean_button.text()=='Clean' and not w.clean_spinner.timer.isActive()

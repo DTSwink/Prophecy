@@ -58,7 +58,7 @@ function apply(model,run,plan,data){
   frames[i]={pose,raw,feet,root:raw.points[0],pelvisOffset:0,pelvisTransfer:0,influence:0,nn:true};
  }
  const handoff={frame:plan.index/2,time:plan.time,policyHz:30,historySeconds:1/30,inferences:data.inferences,cache:data.cache,seconds:data.seconds,blendSeconds:blend,maxPenetration};
- return {...model,frames,handoff,sample:t=>frames[Math.max(0,Math.min(frames.length-1,Math.round(t*model.fps)))]};
+ return {...model,frames,handoff,sample:K.frameSampler(frames,model.fps)};
 }
 async function prepare(run,settings,resume,cancelled=()=>false){
  const model=K.prepare(run,settings),plan=requestFor(model,run);

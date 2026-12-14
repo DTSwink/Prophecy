@@ -1,8 +1,322 @@
 # Prophecy Sound Studio
 
-Ready on Windows, updated November 3, 2026. Launch **Prophecy Sound Studio** from the desktop.
+Ready on Windows, updated November 7, 2026. Launch **Prophecy Sound Studio** from the desktop.
 Native PySide6 app, independent of Unreal, browsers, training and existing labs.
 All WAV processing is local; no uploads, model downloads or background services.
+
+**November 7 — abe1–6 saved clips aligned95% in place:** user clarified soldier
+variants should align corresponding first/second cries across files, retaining5%
+of existing timing differences. Detected two sustained vocal regions per clip
+using a common-44dBFS short-time RMS threshold. Moved each region95% toward its
+group median onset (0.0935s and1.294s), rounding shifts to48kHz samples. First-cry
+start spread83ms→4.146ms; second423ms→21.146ms. Split/fade joins only in the quiet
+inter-cry gap; both detected cry bodies verified sample-identical after encoding.
+No stretching, pitch/gain change or overlap of cry bodies. Final durations follow
+the second shift, retaining tails. Kept48kHz/16-bit/mono, names, creation dates and
+folder order. Six WAVs and recipes replaced; recipes include external post-process
+shift provenance, updated hashes/metrics (base settings describe pre-alignment).
+Original source files remain unchanged. All12 hashes/timestamps and6 backups
+verified after publication. App not operated; double-click each saved clip to reload.
+Audit/recovery: `Saved/Diagnostics/SoundStudio20261107/abe-sync95/completed.json`;
+plain original WAVs/recipes in adjacent `originals/`, plus FileChange recovery
+manifest under `recovery/`. This external batch is recoverable from those files,
+not automatically added to the running app's Ctrl+Z stack. Script `sync_abe95.py`
+refuses to run again after completion.
+
+**November 7 — reverb pop follow-up: first3ms patch was insufficient.** User
+still hears the pop after refreshing. The earlier two-sample and wet-only checks
+did not establish perceptual removal and must not be described as a complete fix.
+The source roar rises sharply across its final few milliseconds (last1ms RMS
+0.487 versus0.136 around1.98s). The new reverb safety blend covers20ms before
+Freeverb, preserving longer user fades and leaving reverb-off processing alone.
+Cache version is `wet-reverb-edge-v3`; note text records the20ms blend. This
+supersedes the3ms minimum below.
+
+Reproduced the actual `refresh-session.json` settings. Compared previous3ms and
+new20ms renders over the whole final5ms, not just the last sample. Last5ms RMS
+0.19477→0.02201; original file hash unchanged. The real Player callback (fake
+device, non-loop,127-frame buffers) outputs the render bit-for-bit and zero-pads
+its end. A hot Refresh integration test confirms old reverb audio/cache are
+replaced while settings remain. 30 focused tests pass (14 boundary/window tests,
+4 engine regressions,11 transport and1 Refresh). Actual listening confirmation
+is still pending; do not claim the audible artifact is eliminated from metrics.
+Evidence: `Saved/Diagnostics/SoundStudio20261107/check_reverb_pop_window.py`,
+`roar-reverb-window.json`, `roar-reverb-3ms.wav`, `roar-reverb-20ms.wav`.
+The production app was left open for user Refresh; no source/saved mix overwritten.
+
+**Historical first-patch measurements — not a perceptual signoff:** the full
+screenshot identified `male_roaring_AAAH!,__#3-1793737422954.wav`, full 2s trim,
+20ms Fade in, 0ms Fade out, 11% Reverb and unity Volume envelope. Rendering with
+neutral/default hidden settings matches the old 3.45s duration and -4.7dB peak
+protection. The dry-to-tail jump at2.00s measured0.577515 (-4.77dBFS), versus
+0.001038 (-59.68dBFS) after the fix: a54.91dB reduction. Before final quantization,
+audio preceding the final3ms is sample-identical; the wet decay remains. Tail
+length changes the final seeded dither sequence. Source hash unchanged.
+Follow-up isolation compares the corrected full mix against the same render with
+Reverb dry_level=0, with normalization/protection/quantization disabled. Both
+samples straddling2s match the wet-only render exactly: remaining dry cutoff step
+is0. The earlier55dB figure compared total adjacent-sample movement, including
+ordinary reverb movement; it is NOT a residual-click level measurement.
+The first patch used a minimum3ms dry-end fade before Freeverb, retaining longer user
+fades; Reverb-off audio stays unchanged. Wet cache key bumped. 25 checks pass
+across mono/stereo, 8/44.1/48kHz, short/long fades, wet-tail retention, cache parity,
+neutral export and playback transitions. Reproduction script, report and before/
+after WAVs: `Saved/Diagnostics/SoundStudio20261107/check_roar_reverb.py` and
+`roar-reverb-boundary.json`. No subjective listening signoff claimed. User Refresh
+installs the fix; production app not refreshed/restarted and originals untouched.
+
+**November 7 — Pitch/Volume pin wheel:** wheel hit testing now includes the full
+pin outside the graph border, including first/last and minimum/maximum pins.
+Mouse-wheel and high-resolution touchpad deltas shape the incoming segment;
+the first pin shapes the first segment. A graph-header readout shows the segment
+and curvature immediately, and explains when equal endpoint levels keep it flat.
+Pin times/levels stay fixed. Reset and undo retain their existing behavior.
+26 focused checks pass: boundary pins in both modes, pixel/angle wheel deltas,
+immediate graph settings, flat-segment feedback, audio-render differences/cache,
+reset/undo, and waveform navigation/playback. Synthetic temporary audio only.
+Install with the in-app Refresh; the production app has not been restarted.
+
+**November 6 — persistent generation title:** changing source or saved sounds
+keeps the Generate/Replace name, including an intentionally cleared entry. The
+first load supplies its filename only if no title was already entered. Audio
+controls still reset on each load, and the clip header shows the loaded sound.
+Generate continues numbering the retained title. Explicit Reset all retains its
+existing full-reset behavior; Refresh/undo restore the stored title. Sequence
+rebuilds no longer unconditionally replace it with `sequence`.
+
+**November 6 — edit defaults, focus and saved names:** new loads and Reset all now
+use 20 ms Fade in/out and select Voice / Clear for Clean (Clean itself remains off
+until enabled). Individual fade resets also use20ms. Neutral engine Settings and
+original audition keep zero fades; existing edits/recipes restored by Refresh
+retain their explicit values. This supersedes earlier UI zero-fade defaults.
+
+Clicking outside a text/numeric entry clears its focus and selection; Enter commits
+and then clears focus. Enter in the output-name field still generates once.
+Clicking within an editor preserves selection/caret behavior. Space remains normal
+typing inside entries and returns to playback once focus is released.
+
+Renamed32 production saved WAVs from hardness-first to motion-first with spaces:
+`medium kick 1` → `kick medium 1`, plus hook/slash/light/hard variants. All42 saved
+WAV hashes and creation dates verified unchanged. Recipe output names and saved
+folder order were updated; source WAVs were not renamed. `saved_rename.py` retains
+the complete FileChange recovery transaction and writes a pending adoption record.
+Next user Refresh repairs loaded/sequence paths and output names and adopts the
+batch as one Ctrl+Z action. The actual filesystem rename is already complete.
+Recovery: `%LOCALAPPDATA%/ProphecySoundStudio/undo-files/86169f09d164414ab25075f257a0c6fe`;
+audit: `Saved/Diagnostics/SoundStudio20261106/saved-name-standardization.json`.
+27 focused checks passed: defaults/focus/Enter, bulk adoption/undo/conflicts,
+transport, noise controls and hot Refresh. Production window not restarted.
+
+**November 6 — prepared Voice / Clear cache:** `clean_source` first checks
+`%LOCALAPPDATA%/ProphecySoundStudio/CleanCache/Prepared` (or the Prepared subfolder
+under `PROPHECY_CLEAN_CACHE_DIR`). Prepared float32 results preserve the existing
+Clear strong preset, original rate/channels/length and active-level matching.
+The key uses decoded samples, rate/shape, preset version and plug-in identity;
+renaming a source retains reuse, changed audio uses a different entry. Trim, EQ
+and Clean amount still operate normally on the prepared full-source result.
+Prepared results are persistent and exempt from the ordinary 256 MiB LRU eviction.
+
+`prepare_clear.py SOURCE --report REPORT.json` processes WAVs recursively and
+sequentially using one reusable isolated Clear instance, below normal priority.
+It reuses/promotes existing caches, verifies saved samples and source SHA256,
+records per-file outcomes and continues after individual failures. Rerunning
+skips expensive work for prepared contents. This is an explicit batch, not a
+folder watcher: new/modified files still render on demand unless prepared again.
+Original WAVs and saved mixes are not rewritten. Refresh installs the prepared
+lookup in the running app without restarting its window.
+
+Batch use exposed transient Windows sharing locks on worker request/status JSON;
+both readers now retry these like temporarily missing files. Two regression
+checks inject these races. Cache promotion, eviction immunity, write failure,
+recursive/resumed preparation, cancellation/blending and hot Refresh are checked.
+The batch report writer also retries transient Windows sharing locks.
+
+Completed preparation of all 225 current WAVs in `C:/Users/singerie/Documents/Sounds`
+(including subfolders): 225 ready, zero failures after retry. Fresh-process audit
+verified all 225 original SHA256 values unchanged and all cache hits with worker
+creation prohibited. 223 unique cache entries occupy 576,263,338 bytes (~550 MiB).
+Lookup median 2.37 ms, p95 25.36 ms, max 46.84 ms; these measure cache lookup only,
+not downstream effects or waveform drawing. 19 focused regression checks passed.
+Evidence: `Saved/Diagnostics/SoundStudio20261106/clear-preparation.json`,
+`clear-preparation-first-pass.json`, and `clear-verification.json`. Five initial
+worker-lock failures were retried successfully after the fix. No production-window
+refresh/restart was performed; click Refresh once to use prepared lookups.
+
+**November 5 — number new generations from one:** Generate automatically adds
+` 1` when the entered name has no trailing number: `medium kick` produces
+`medium kick 1.wav`, then 2, 3, etc., skipping occupied WAV/recipe slots. Existing
+numeric suffixes and zero padding retain their previous increment behavior.
+After that first numberless generation the name field shows the actual saved
+name, enabling Replace; undo restores the prior typed name. Replace and manual
+rename still use exact names, including older unnumbered files. Loading a source
+does not rename its file. 40 naming/undo/replace/folder/recycle checks pass.
+User Refresh installs; production audio unchanged.
+
+**November 4 — delete renumbering and Loop starts playback:** deleting a numbered
+WAV from SAVED MIXES decrements every higher trailing number with the same prefix
+in that directory (delete `jab 4`: `jab 5` → `jab 4`, `jab 6` → `jab 5`). Existing
+gaps are shifted by one, not globally compacted; leading-zero padding is retained.
+Other prefixes/subfolders and SOURCE-pane deletions are unaffected. WAV bytes are
+unchanged; recipe sidecars move with them and their output names are updated.
+Custom order, creation dates (including NTFS name tunneling), loaded/sequence
+references and matching output names follow the rename. Only the deleted pair
+goes to Recycle Bin. One Ctrl+Z restores the deletion, all original names/recipes,
+dates, order and prior edit. Destination conflicts are checked before recycling;
+partial failures roll back, with recovery copies retained if external files block
+rollback. Undo refuses to overwrite files changed outside the app.
+
+An explicit click turning Loop on starts processed playback if stopped, resumes
+the current original/processed audition if paused, and leaves playing audio at
+its current position. Turning Loop off does not pause. Programmatic restoration
+on load/reset/undo/Refresh does not start audio. A pending preview starts once ready.
+32 focused checks pass across numbering/recycle/recovery, hot Refresh and Loop
+transport, including export from a renamed loaded clip. All test files are isolated;
+production audio/window untouched. User Refresh installs both changes.
+
+**November 4 — EQ double-click tolerance follow-up:** graph EQ now recognizes two
+ordinary clicks on the same pin, even when native double-click recognition does
+not fire. Uses event timestamps and the OS double-click interval, allowing up to
+18 logical pixels between clicks. Release jitter uses per-axis distance (at least
+12 pixels), not summed diagonal distance. Actual drags cancel the reset candidate
+permanently, even when returning to the starting position. No delayed drag start.
+The graph hit region includes the visible rim of pins at low/high frequency and
+CUT boundaries. No OS mouse/touchpad settings changed.
+41 focused checks pass: raw press/release pairs, diagonal drift, slow clicks,
+drag-then-click, boundary pins, prior gestures and live creative UI. Earlier tests
+only injected recognized double-click events; physical hardware remains a user
+verification step after Refresh. Production window was not restarted or refreshed.
+
+**November 4 — consecutive pin drags:** double-click handling previously reset a
+pin without arming its drag, swallowing rapid second drags from mouse or touchpad.
+EQ/Volume/Pitch now start dragging on double-press; reset runs only on release
+without movement beyond the platform drag distance. Another drag starts immediately.
+EQ selects the pin under the second press. Right-button double-clicks do not edit.
+Waveform/trim double-presses use normal scrubbing. No OS input settings changed.
+31 focused checks pass: ten pin-event cases, twenty waveform/trim cases and live
+creative UI playback. These test application events, not physical touchpad hardware.
+User Refresh installs. [Qt event contract](https://doc.qt.io/qt-6.8/qwidget.html#mouseDoubleClickEvent).
+
+**November 4 — adjustable Clean threshold and stable excluded waveform:** Clean's
+**Hiss + gaps** mode now reveals a compact **Threshold** row directly beneath
+the Use auto / amount controls on the right: slider, numeric control and reset.
+It offsets the learned threshold by −24 to +24 dB in 0.5 dB steps: lower keeps
+quieter sounds, higher removes more; zero restores the learned threshold. It is
+included in edit undo, recipes, Refresh and Reset all. Hiss only / Voice hide it.
+Changing threshold reuses the cached spectral denoise pass, recomputing the gate
+and downstream processing rather than rerunning FFmpeg's noise reduction.
+
+The previous 10 ms RMS-only gate missed short impacts in `light hook.wav`:
+its threshold exceeded every RMS block, muting the entire recording. The gate
+now uses linked RMS and sample-peak detectors learned separately from the noise
+reference. It retains 15 ms look-ahead, 100 ms hold and 80 ms smooth release.
+If no event exceeds either threshold, gating is bypassed with a top-bar warning;
+spectral hiss reduction remains active. A cleaner noise-only reference is still
+needed if the selection contains wanted audio. Sources: [FabFilter timing](https://prod.fabfilter.com/help/pro-g/using/timecontrols)
+and [OBS threshold guidance](https://obsproject.com/kb/noise-gate-filter).
+
+The main waveform keeps a bounded source-time min/max overview of processed
+regions. Moving either trim bound, including wrapped selections, no longer fills
+excluded sections with the original waveform. Excluded regions keep their last
+processed appearance under the grey mask; they are not newly processed audio.
+The overview survives Refresh and clears on source changes. Original audition
+still leaves this editing display unchanged. Export/audio data is unaffected.
+
+Validation: 50 focused checks pass (noise DSP/cache/UI, source timeline and hot
+Refresh). Four sample rates cover quiet transients; threshold changes reuse one
+FFT denoise pass; normal/wrapped/zero-end trims preserve cleaned shapes. The real
+30.912 s `light hook.wav`, learned from its first second, now has finite audible
+peaks (~−37.8 dBFS) and a silent first second, rather than an all-zero render.
+The original file's hash is unchanged. Layout inspected at 1280×800; evidence in
+`Saved/Diagnostics/SoundStudio20261104/noise-transients/`. User Refresh installs;
+the production window was not refreshed or restarted.
+
+**November 4 — right-click delete and retained Loop:** right-click a WAV in
+SOURCE or SAVED MIXES and choose **Delete → Recycle Bin**. The clicked WAV and
+its `.recipe.json`, if present, are recycled through Qt's native Windows API;
+there is no permanent-delete fallback. Ctrl+Z restores exact file contents,
+creation date, list position and the previous edit. Undo restores from the session
+backup; the recycled copy remains in Windows Recycle Bin. A partial failure
+restores any already-moved partner; externally recreated files block undo.
+Deleting the loaded sound clears its playback/editor; unrelated playback continues.
+Cached sequence entries referencing the deleted source are removed, also undoable.
+
+Opening/double-clicking another sound now **preserves the current Loop state**.
+Double-click still starts processed playback; Loop off plays once and stops, Loop
+on repeats. New processing controls reset as before. A fresh launch and explicit
+Reset all retain their existing default of Loop on. User Refresh installs without
+restarting the running app. Native API: [QFile.moveToTrash](https://doc.qt.io/qt-6/qfile.html#moveToTrash).
+The installed PySide signature advertises a tuple but Windows returns a bool;
+the adapter handles both. Native worker-thread recycling and undo were checked
+with a uniquely named tiny synthetic WAV, never production audio.
+31 checks passed: recycle/undo and failure recovery, hot refresh, folder gestures,
+and playback with Loop both on/off across source and saved-sound switches.
+
+**November 4 — stable ordering, looping audition and forgiving drag:** Replace
+and file undo retain the WAV's Windows creation date, preserving oldest-first
+ordering. Both folder lists now select on single click and load/play on double
+click. Double-click starts processed playback with fresh controls and keeps Loop,
+including when another original/processed sound was playing or paused.
+
+Drag rows to reorder. Custom order is stored per folder in app-state
+`folder-order.json`, survives Refresh/reopening, preserves filtered-out positions,
+tracks renames and supports Ctrl+Z. Newly discovered files follow saved entries.
+The drag now uses mouse capture instead of a narrow native drop target: it stays
+active above/below the list and outside the window, ignores horizontal overshoot,
+and uses each row's upper/lower half as a generous insertion zone. A bright line
+marks insertion. Beyond top/bottom means first/last; inside the edge scrolls the
+list. Escape, hiding or losing focus cancels and releases capture. Reordering
+never moves/renames the WAV files themselves and does not start playback.
+Production app is untouched; user Refresh installs.
+11 folder-workflow checks pass, including outside-window releases, horizontal
+overshoot, edge scrolling, Escape cancellation, persisted order, undo and looping
+autoplay. Gesture tests use isolated Qt events; no production UI was manipulated.
+
+**November 4 — first-refresh Replace fix:** the first update from the pre-undo
+app still executed its old hot-refresh function. That function installed the new
+Replace button/class but never initialized `history`; Replace/Generate then raised
+`AttributeError` before saving, leaving files unchanged. Layout now schedules service
+initialization after restoration, and save/rename/undo entry points initialize it
+if missing. Success explicitly says **Replaced filename · Ctrl+Z to undo**.
+Regression checks reproduce the absent-history failure, execute a legacy refresh
+function, replace with two distinct pitch envelopes immediately during preview,
+verify decoded saved samples/recipe hashes, then reload. User Refresh installs;
+the production WAVs and running window were not changed during investigation.
+21 focused undo/replacement/hot-refresh checks pass (20-suite + legacy-upgrade check).
+
+**November 4 — Replace, undo and finer envelopes:** Generate keeps collision-safe
+numbering; **Replace** directly beneath it is enabled only when the exact entered
+name already exists as a WAV in the target folder. It replaces that WAV and its
+recipe together. Loading a source or saved sound now uses its exact filename stem,
+without adding `_mix`. Repeated replacements of a loaded mix retain the loaded
+samples as the editing source, avoiding accidental cumulative processing.
+
+**Ctrl+Z** undoes settings, names, source/workspace changes, sequence edits, resets,
+renames, generations and replacements. Undoing Generate removes its new WAV and
+recipe; undoing Replace restores the previous pair byte-for-byte. A slider gesture
+is grouped into one edit. While a file job runs, undo waits until it finishes.
+Search/rename-dialog text editors retain normal text undo. History survives
+**Refresh app**, but is session-only across full exits: at most100 actions, with
+512MiB source-memory and backup budgets (one oversized last action may remain).
+Recovery copies live in the app state folder under `undo-files`. Externally changed
+files block undo instead of being overwritten. A failed write restores the prior
+pair; source files are changed only by explicitly requested rename/replace.
+
+Pitch-envelope sliders and graph now span **±24/7 = ±3.43 semitones**, with
+one-seventh the prior slider and drag sensitivity. Existing wider numeric values
+are preserved rather than silently altered. Mouse wheel over any volume/pitch
+slider or graph point bends the segment entering that point; positive bends arrive
+later, negative earlier. The first point shapes the first segment. EQ slider wheels
+adjust Q/band width. Curvature changes the displayed curve and rendered audio;
+point reset, Reset view and Reset all restore neutral curvature. Neutral envelopes
+still bypass processing exactly. Production app stays running; user Refresh installs.
+
+Validation:65 focused checks passed across undo/replace, curved-envelope DSP/cache,
+creative UI, transport keys, simplified controls, hot refresh, numbered exports,
+source integrity and native Windows end-to-end playback/export/icon behavior.
+One icon assertion requires the real Windows platform (offscreen has no native
+icon handle); it passed on the native platform. Failure injection covers recipe
+publication, undo-journal publication and UI-restore rollback. Isolated UI captures
+at1520×970 and1280×800: `Saved/Diagnostics/SoundStudio20261104/undo-curves/`.
 
 The current interface is the user's requested spectrum-first redesign. The older
 small waveform / tabbed EQ layout is superseded. A large audio canvas dominates
@@ -34,6 +348,167 @@ cleanup; intermediate values blend the time-aligned original and cleaned sound.
 The slider's reset arrow restores 100%. New sounds and Reset all turn Clean off
 and restore 100%; Refresh app preserves both its enabled state and amount.
 
+**November 4 — Clean feedback and speed:** Clean is raised gunmetal when off and
+visibly recessed with **Clean ON** when enabled. A small animated ring immediately
+beside it indicates active processing; it stops on completion, cancellation and
+failure without changing the enabled state. The centre title layout stays fixed.
+The top bar reports the Clear stage and elapsed seconds during a cold run. The
+user clarified that the apparent stall was confusing UI, not a confirmed freeze.
+
+The same Clear strong preset (Eco off) now uses an isolated reusable plugin worker,
+reset between clips. It exits after 90 seconds idle; cancellation terminates the
+Windows venv launcher AND its actual interpreter before releasing temporary files.
+In-place Refresh also retires the old idle worker. Completed float cleanup is
+cached across source reloads/app refreshes in `%LOCALAPPDATA%/ProphecySoundStudio/CleanCache`
+(up to 256 MiB), keyed by source samples/rate/channels, preset and plugin identity.
+Corrupt/unavailable cache entries fall back to processing; sources stay untouched.
+
+Measured on two three-second sections of `whistle follow.wav`: first run 12.718s,
+next different section with the loaded plugin 0.641s, identical cached section
+0.016s. Cold startup varies (earlier runs 34–96s); no instant first-run promise.
+Cached samples are bit-identical. Fresh-versus-reused-plugin correlation was
+0.9999996, relative RMS difference 0.090%; two fresh runs varied more (0.239%).
+21 focused Clean/cache/cancel/hot-refresh/transport checks pass, plus a real-worker
+cancel/temporary-file cleanup in 0.657s. UI off/loading/ready captures and numerical
+receipts: `Saved/Diagnostics/SoundStudio20261104/clean-speed/`. Production app was
+not refreshed or restarted; user clicks Refresh app to install.
+
+**November 4 — transport correction (supersedes the earlier full-source action):**
+Both playback buttons now show only a large play/pause symbol. Play is a drawn triangle and pause is two solid vertical bars, not a Roman-numeral/font glyph; both use sharp 2x icons. Six transport checks pass after the icon correction. Silver is edited
+playback; purple is original. Clicking the active button pauses, clicking it again
+resumes, and clicking the other switches audition and plays. Original bypasses
+processing but now obeys the current IN/OUT trim, including wrapped and equal
+endpoints. Moving bounds during original audition updates its buffer smoothly;
+its source-time playhead and scrubbing use that same trim mapping. The processed
+waveform stays unchanged when switching auditions. Space still controls whichever
+version is active. User Refresh installs the changes without restarting the app.
+
+**November 4 — hiss cleanup (current default):** Clean now defaults to
+**Hiss + gaps**, a noise-profile FFT denoiser followed by a stereo-linked gate.
+It learns from a quiet half-second of the full source, removes up to24dB of hiss
+without makeup gain, then mutes confident quiet gaps with15ms look-ahead,
+100ms hold and80ms release. Native FFmpeg's25ms overlap-add delay and endings are
+explicitly compensated. At100%, deliberately zero gaps stay zero through final
+PCM dither; lower Amount values blend original noise back in. **Hiss only** skips
+the gate for ambience/quiet tails; **Voice / Clear** retains the previous preset
+and its reusable worker/cache. Clean is still OFF and Amount100 on a new sound.
+
+For difficult material, set IN/OUT around at least0.1s of noise alone and click
+**Learn noise**, then restore the trim you want to export. The learned range stays
+attached to that source/edit; **Use auto** clears it. Wrapped noise selections
+work too. New source / Reset all clears the profile and restores Hiss + gaps;
+Refresh and recipes preserve the method/profile. Auto requires >=10dB level
+contrast: sustained tones/ambience with no credible quiet region are left alone,
+with a message to learn noise manually. No automatic classifier can know which
+quiet material the user intends to keep; Hiss only avoids gating desired tails.
+
+On the supplied `whistle follow.wav`, the3.1–3.9s quiet interval changed from
+about-63.87dBFS to exact digital zero; Clear strong previously reduced it only
+0.57dB. The2.1–2.4s whistle RMS changed-0.00184dB. Whole-file render measured
+0.406s after warm-up (first prototype3.641s),19.678s/944555frames retained.
+Saved mono48kHz/16-bit audition: `Documents/Sounds Mixed/whistle follow_clean_hiss.wav`.
+32 focused checks across noise cleanup, Clear, transport and hot refresh pass;
+known-tone/impulse tests cover8/44.1/48/96kHz, stereo linking, cancel, exact gap
+silence, strength blending, wrap and profile reset/restore. Evidence and UI
+captures: `Saved/Diagnostics/SoundStudio20261104/noise-clean/`.
+
+Research: [Audacity profiling](https://www.audacityteam.org/manual/effects/noise-removal-and-repair/noise-reduction/),
+[Audacity gating](https://manual.audacityteam.org/man/noise_gate.html),
+[FFmpeg afftdn](https://ffmpeg.org/ffmpeg-filters.html#afftdn),
+[iZotope spectral noise profiling](https://downloads.izotope.com/docs/rx6/34-spectral-de-noise/index.html),
+and [Clear's voice-separation scope](https://antinodeaudio.com/clear).
+No speech-model download, licensing change or original-file mutation.
+
+**November 4 — loop seam de-click:** the saved whistle edit (IN1.695s,
+OUT4.028s, Hiss only, polish100%, compression22%) had a0.0015564 full-scale
+sample jump when its end reconnected to its beginning. The callback copied the
+selection exactly, including this hard seam; it did not drop/repeat frames.
+Loop monitoring now blends at most3ms on each side into a shared endpoint with
+smoothstep weights. The exact sample count, loop period, trim/source mapping and
+unmodified middle remain intact. The bridge is stereo-linked and cannot increase
+peaks. It is only in playback: source/render/export arrays and fade controls are
+unchanged; non-loop playback remains exact. Very short clips use a proportionally
+smaller bridge, and constant/matching edges are unchanged. Internal wrapped-source
+joins remain part of the rendered sound; this fix targets OUT→IN repetition.
+
+17 callback/transport checks passed (including arbitrary callback sizes and tiny
+clips); the real saved clip's repeat jump becomes0, source bytes remain equal,
+and a muted10-second device run stayed active with no underflow. This establishes
+a seam-click mechanism, not proof that every intermittent pop has the same cause.
+Evidence: `Saved/Diagnostics/SoundStudio20261104/loop-pop/`. User Refresh installs;
+the running user app was not restarted or modified during diagnosis.
+
+**November 4 — local Beautify:** an always-visible **Beautify** slider sits directly
+to the right of Gain, with its own reset arrow. Off/0% bypasses its processing
+exactly; new clips and Reset all restore Off. Its amount is saved in recipes and
+survives in-place Refresh. The current waveform, preview and generated WAV all use
+the same result. Editing it keeps the device stream and transport position; original
+audition still bypasses the edit. Click the user's Refresh app to load the change.
+
+This is an original conventional DSP chain, not sonible smart:chain or its AI:
+
+- Adaptive spectral resonance smoothing: a shared, phase-preserving spectral mask
+  reduces prominent narrow peaks by at most 3 dB, focused on 1–16 kHz. Dominantly
+  tonal frames are protected from being mistaken for harsh broadband material.
+- Gentle warmth: 18% saturation residual at 8x oversampling, using linked-channel
+  drive to retain stereo balance. Only the harmonic residual is resampled.
+- Body: 35% parallel compression, 1.6:1 ratio, 18 ms attack/120 ms release, with a
+  maximum 4 dB reduction in the compressed branch.
+- Definition: at most 0.75 dB of transient emphasis, followed by active-signal RMS
+  compensation (up to ±3 dB). A 2 dB peak-increase cap takes priority over exact
+  matching on extreme material; existing final peak protection still applies.
+
+The amount blends a cached full-strength target with the time-aligned dry signal.
+Gain and the volume envelope run afterward, so level compensation does not undo
+them. Cache keys include upstream effects; source changes clear the cache. This
+adds no dependency, paid plugin, upload or model download. Clean remains the tool
+for removing noise; Beautify is deliberately restrained finishing, not guaranteed
+restoration of a poor recording. Level compensation uses RMS, not a LUFS meter.
+
+On `whistle follow.wav` (19.678 s), mono48kHz/16-bit renders took 0.805 s for the
+first target and 0.178–0.188 s for subsequent amount changes, including export
+preparation/metrics but excluding the UI scheduler and graph analysis. Full-strength
+RMS changed by less than 0.001 dB and peak by +0.257 dB. Off matched the previous
+render exactly; source bytes were unchanged. All487,937 zero frames from the
+float Hiss + gaps result stayed zero after Beautify and PCM export. Initial imports,
+longer clips and upstream changes can cost more; cached targets fit within the
+existing128MiB render-cache budget.
+
+35 focused checks pass across Beautify, hot refresh, transport keys and playback
+transitions. Signal tests cover8/24/44.1/48/96kHz, exact gaps/timing, stereo balance,
+reduced saturation aliasing, cancellation, cache invalidation and a neutral bypass.
+An isolated UI test covers live playback, original audition, export/recipe parity,
+Refresh, individual/global reset and source reload. Both1280×800 and1520×970 layouts
+were inspected; all eight effect labels remain readable. Evidence and screenshots:
+`Saved/Diagnostics/SoundStudio20261104/beautify/`. The production window was not
+refreshed, restarted or otherwise operated during this work.
+
+Research covered ordinary/automatic tonal EQ, dynamic EQ and resonance suppression,
+compression/parallel compression, saturation/excitation, transient shaping, noise
+reduction and gating, level riding, limiting and automatic output compensation.
+The four bounded stages above suit varied mono game SFX without imposing a music
+mastering curve. Existing Clean/EQ/compression/peak controls cover the related
+tasks; spatial widening and automatic reverb are not part of Beautify.
+
+Primary references:
+[sonible's chain modules](https://www.sonible.com/smartchain/),
+[soothe resonance processing](https://oeksound.com/manuals/soothe3/),
+[Voxengo spectral balancing](https://www.voxengo.com/product/teote/),
+[FabFilter dynamic EQ](https://www.fabfilter.com/help/pro-q/using/dynamic-eq),
+[parallel compression](https://www.fabfilter.com/help/pro-c/using/timecontrols),
+[Saturn oversampling](https://www.fabfilter.com/downloads/pdf/help/ffsaturn-manual.pdf),
+[transient shaping](https://ww2.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins/Transmitter.htm)
+and [output-level compensation](https://www.fabfilter.com/help/pro-q/using/output).
+These inform the techniques, not a claim of algorithmic equivalence to those products.
+
+**November 4 — typing shortcut exception:** while an editable text or numeric
+field has focus (including filenames, folder searches and owned rename dialogs),
+Space types normally and Left/Right move the caret. Native QWindow dispatch has
+the same exception. On buttons, sliders and other non-text controls, Space still
+exclusively plays/pauses and arrows seek0.25s; focused Clean/Generate/Reset buttons
+cannot steal it. This supersedes the earlier unconditional text-field interception.
+User Refresh installs the change.
+
 ## Workflow
 
 1. Default source: `C:/Users/singerie/Documents/Sounds`. Subfolders are included.
@@ -61,14 +536,20 @@ and restore 100%; Refresh app preserves both its enabled state and amount.
    gain, normalization and peak protection. A completed intermediate
    preview may play while the newest setting renders, but controls and the EQ
    curve always show your latest edit. Source changes discard obsolete work.
-   Playback continues without stopping or resetting the device. One **Play / Pause** button controls playback. Click the purple **Play original** toggle
-   to bypass all processing and hear the full source, including its original trim,
-   rate and channels. Click it again to hear the current edit. Switching keeps the
-   audio stream running and preserves paused/playing state and playback time
-   (clamped/wrapped if the other version is shorter). Your settings and exports
-   are unchanged by this listening toggle. During playback the spectrum
-   measures a short window at the audible position. The waveform starts with a
-   two-second window and follows playback at its right edge. Waveform timestamps
+   Playback continues without stopping or resetting the device. **Play original**
+   is a purple action button: it starts/resumes the untouched source immediately,
+   including its full length, rate and channels. It has no checked/toggled state;
+   repeated clicks keep original audio playing. The main button reads **Play edit**
+   during original audition and returns to processed playback when clicked.
+   Space pauses/resumes whichever version is playing. Switching versions preserves
+   the source position and uses the existing stream when already playing. The
+   waveform always displays the current edit: auditioning original never changes
+   its samples, channel layout or scale. The spectrum follows the audible version.
+   Your settings and exports are unchanged. During playback the spectrum
+   measures a short window at the audible position. The waveform initially shows
+   the whole clip. Play, Pause and Stop preserve its current zoom and position;
+   only mouse-wheel zoom changes the scale. When zoomed in, playback follows at
+   the right edge once the playhead reaches the visible window. Waveform timestamps
    and the trim bar stay on the full source timeline: moving IN/OUT never rebases
    or shrinks the waveform. The trim bar has a red playback line for both original
    and processed audio, with speed/reverse/wrap mapping. Retained samples stay
@@ -80,19 +561,25 @@ and restore 100%; Refresh app preserves both its enabled state and amount.
    around the pointer (20 ms to the whole clip); it never changes sound duration,
    pitch or the fixed64x amplitude scale. These gestures work in all three views
    and with original bypass. Playing seeks use the existing device callback;
-   paused seeks remain paused. Stop returns to the whole-clip view; loading a new
-   sound or Reset all restores the default time window. Preview and export share
+   paused seeks remain paused. Loading a new sound or Reset all restores the
+   whole-clip view. Preview and export share
    the rendered samples; bypassed
    source-rate changes are resampled only for monitoring on the running device.
-4. Edit **Save as**, then **Generate WAV**. Default target:
+4. Edit **Save as**, then press Enter in that field or click **Generate WAV**. Default target:
    `C:/Users/singerie/Documents/Sounds Mixed`. Both folders have Choose, Refresh
    and Show in Explorer controls. Existing filenames receive `_002`, `_003`, etc.
 5. Double-click a target WAV to remix it. Every successfully loaded sound resets
-   processing, trim, filename, loop and bypass to defaults.
+   processing, trim, filename and bypass to defaults, preserving the current Loop setting.
    Folder choices persist. Failed loads leave the existing edit intact.
 
 Drag IN / OUT on the small source strip to trim. They can cross: playback starts
 at IN, reaches the source end, wraps to its beginning and finishes at OUT.
+The bounds are now 1.5x thicker (9px grips). Only a direct grab near a bound
+changes it; clicking/dragging elsewhere on the trim bar seeks playback through
+the full source timeline. Crossing a bound during a seek never turns into a
+trim edit. This uses the same original/processed/wrapped mapping as waveform
+scrubbing and preserves paused/playing state. Excluded positions seek to the
+nearest retained boundary when effects/trim are active.
 OUT can be exactly zero. Equal handles mean one full revolution starting at IN.
 For ordinary trims, both outer sections are greyed out. For wrapped trims, the
 middle section between OUT and IN is greyed out; equal endpoints retain the whole
@@ -102,9 +589,10 @@ playback snaps to the nearest selection boundary without moving the viewport.
 Reverb tails hold the source marker at the endpoint. Granular audio is explicitly
 shown as selection progress, since scattered grains have no single source position.
 Rendered amplitude remains visible at source coordinates; excluded audio remains
-visible as a dim source waveform. No fade
-or crossfade is silently added at the wrap; the original samples retain their
-order, so a discontinuity already present between the source ends can be audible.
+visible as a dim source waveform. No fade or crossfade is added to exported samples at the internal source wrap;
+the original samples retain their order. Playback-only repeat seam smoothing is
+described above; exporting a seamless loop still requires suitable boundaries
+or an explicit fade/crossfade.
 The **Trim / extra effects**
 dialog contains numeric trims, low cut, noise reduction, room size, reverse,
 formant preservation and precise EQ widths. Fade, speed, reverb, polish, compression and gain
@@ -115,13 +603,15 @@ sliders remain beneath the audio canvas. Pitch is always at its side.
 Switch between **EQ / Volume / Pitch** above the viewport. Switching views keeps
 all three curves active and preserves their settings. Each has five sliders and
 five points. Volume ranges from silence to 200%, with **100% neutral**; pitch
-ranges from −24 to +24 semitones, with **0 st neutral**. The time fields locate
+sliders and graph span **−3.43 to +3.43 semitones**, with **0 st neutral**.
+Numeric fields retain the wider ±24st range for existing edits. The time fields locate
 points as a percentage of the finished clip. Drag a point horizontally for time
 and vertically for value; the first and last points stay at the endpoints.
 Smooth interpolation avoids overshoot between points.
 
 Use the **↺** button beside each slider, or double-click a slider/point, to reset
-its value. EQ reset arrows also restore that band's frequency and Q.
+its value and incoming curvature. EQ reset arrows also restore that band's frequency and Q.
+Mouse wheel on envelope sliders/points bends the incoming segment; EQ wheels change Q.
 **Reset view** resets only the selected curve, including its point positions.
 The red **Reset all** clears all processing, envelope positions, grains/pattern,
 trim, output name, loop/bypass options, stored sequence and join settings,
@@ -220,7 +710,7 @@ settings and joins in its recipe. Refresh app preserves the sequence and edit.
 ### Repeated generation and renaming
 
 Generate repeatedly from one loaded sound after changing its settings; the
-loaded source stays in place and filenames are numbered to prevent overwrites.
+loaded source stays in place and filenames are numbered to prevent overwrites. If a name already ends in a number, collisions increment that number: `whistle follow 2` tries `whistle follow 3`, `4`, and so on until the first free WAV/recipe slot. Leading zero padding is preserved. Unnumbered names retain the existing `_002` convention.
 Each Generate click saves one clip, without stopping ongoing playback. Change
 settings or click New pattern to create another variation, then Generate again.
 Repeated clicks with unchanged settings make identical copies with unique names.
@@ -263,20 +753,31 @@ warning popup. Source files are never processed in place.
 
 **Loop is on by default. Space pauses/resumes; Left/Right seek by 0.25 seconds.**
 These keys take precedence everywhere in the studio, including text fields,
-sliders, lists and the details dialog. To put spaces into a filename, paste the
+sliders, lists, Clean/Generate/Reset buttons and the details dialog. Native-window
+and widget key events are both intercepted, including shortcut overrides and
+key releases. Holding Space toggles only once; it never activates the focused
+effect/button. To put spaces into a filename, paste the
 name. Seek preserves paused/playing state. The single Play button starts, pauses
-or resumes the version selected by Play original. Stop returns to the start.
+or resumes the edit; when listening to original, it returns to the edit. The
+purple Play original button directly starts/resumes original audio. Stop returns to the start.
 Changing a setting while paused updates the buffer and retains the position.
 Every effect slider has a reset arrow; double-click also resets it.
 Ctrl+Enter generates a WAV.
 
-**Refresh app** at the bottom left restarts with the latest local code. It keeps
-current folder choices, WAV, processing settings, envelope view, grain pattern,
-sequence, output name, loop/bypass settings and window layout.
-Playback stops for the restart; press Space to listen again.
-Pending work is cancelled and drained before the single-instance lock is released
-and a fresh interpreter starts. Normal launches and selecting another sound still
-use fresh defaults; the refresh snapshot is consumed only by that restart.
+**Refresh app** at the bottom left now reloads local Python code and rebuilds
+controls **inside the same native window/process**, preserving the taskbar entry.
+It keeps the loaded WAV, settings, envelope view, grain pattern, in-memory stitched
+sequence, filename, folder filters/selection, splitter layout, waveform zoom,
+playback position and paused/playing state. Playing audio briefly pauses during
+the UI swap and resumes at the saved position. Completed previews are reused
+unless DSP code/settings changed; new DSP code invalidates the render cache.
+Disposable previews are cancelled; file jobs finish before the swap. Syntax/load
+errors leave the old UI active, and failed UI rebuilds roll back. A small recovery
+snapshot is saved; normal Refresh does not relaunch the executable or release
+the single-instance lock. One final old-style refresh is needed to install this
+handler into versions that are already running. Normal launches and selecting
+another sound still use fresh defaults; the recovery snapshot is not automatically
+applied on an ordinary launch.
 
 Files are never overwritten. A `.recipe.json` records settings, UTC creation time,
 source and output SHA-256, export format and measured levels beside each WAV.
@@ -369,6 +870,23 @@ Audio is published before whole-file visualization analysis finishes. Spectrum
 analysis uses batched FFTs with half-window overlap, and waveform envelopes use
 vectorized reductions. The playback stream requests the device’s low-latency mode.
 
+Live buffer publication is handled in `audio_player.py`. Trim changes map the
+callback's next source sample into the new selection at the moment of publication,
+not from an older GUI/DAC position. A10ms smooth equal-gain preview crossfade
+prevents discontinuous buffer changes from clicking. Incoming drag updates coalesce
+until the current fade finishes; they cannot restart it halfway through. This
+affects monitoring only: source files, rendered/exported samples, trim boundaries
+and zero-default fades remain unchanged. Paused remaps stay paused; source/render
+timelines travel with callback buffers and audible-position anchors.
+
+November4 original-action/trim-transition verification:67 targeted checks pass.
+They cover unchanged waveform arrays during original audition, direct play/resume,
+Space priority, callback-accurate delayed/wrapped trim remapping, bounded smooth
+buffer transitions, resampling while paused, export integrity and in-place refresh.
+A muted real-device stress run applied16 rapid bounds changes to a20s clip using
+the same stream, with no reported underrun and the latest trim applied. Receipt:
+`Saved/Diagnostics/SoundStudio20261104/trim-transitions/device-stress.json`.
+
 Measured on the 6.08-second fireplace WAV: repeated EQ changes with pitch already
 set fell from roughly 1.3–1.4 seconds of audio processing to 76–80 ms. The tested
 slider-to-audible updates were about 0.19–0.29 seconds including UI/device latency,
@@ -460,10 +978,20 @@ The visual regression covers the fixed 64× source trim strip:
 loud source peaks are clipped to that strip and cannot paint over the spectrum
 or other controls. The pixel comparison accounts for Windows display scaling.
 The running production app is left for the user's Refresh app button.
-A separate real-process refresh smoke check confirmed a new PID, consumed session,
+The earlier restart-based refresh smoke check confirmed a new PID, consumed session,
 responsive window, matching taskbar identity and no startup errors.
 Playback was exercised on the Windows output device at zero monitor gain; this is
 device-path verification, not a claim of subjective listening evaluation.
+
+November4 in-place refresh supersedes that restart path:58 targeted trim/navigation,
+keyboard and refresh checks pass. Refresh covers repeated same-PID/same-HWND swaps,
+stopped/paused/playing state, pending edits, sequences, legacy recovery snapshots,
+file-job completion, actual changed source code, syntax failure and UI rollback.
+Trim tests cover both playback modes and all three envelope views, crossing handles
+during seeks, equal handles and direct bound dragging. A separate native visual
+smoke check retained the same PID/HWND and0.400s paused position, completing in
+1.719s on this machine. Before/after images and receipt:
+`Saved/Diagnostics/SoundStudio20261104/hot-refresh/`.
 
 Visual and identity receipts: `Saved/Diagnostics/SoundStudio20261022/`.
 `redesign-fireplace*.png` and `redesign-verification.json` cover the user's actual

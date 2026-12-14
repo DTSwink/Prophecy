@@ -25,7 +25,7 @@ def crawl_rate(code):
     arms = bool(code & 3)
     legs = int(bool(code & 4)) + int(bool(code & 8))
     # Mixed injuries use the slower factor, explicitly selected by the user.
-    return min(.6 if arms else 1., (1., .9, .5)[legs])
+    return min(.6 if arms else 1., (1., .9, .4)[legs])
 
 def cohorts(motion_ids):
     """Exact rounded 10/30/30/30 quotas, evenly spread over fixed motion rows."""

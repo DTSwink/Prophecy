@@ -26,7 +26,7 @@ static TAutoConsoleVariable<int32> CVarBirdBlood(TEXT("birds.Blood"), 1, TEXT("0
 namespace
 {
 	const TCHAR* BirdRoot = TEXT("/Game/Prophecy/Creatures/Birds");
-	constexpr float G = 980.f;
+	constexpr float GravCm = 980.f;
 
 	float Approach(float Cur, float Target, float MaxStep)
 	{
@@ -898,14 +898,14 @@ void ABird::BankedFlight(float Dt, const FVector& DesiredDir, float TargetSpeed,
 		const float WantYaw = Dir.Rotation().Yaw;
 		const float DYaw = FMath::FindDeltaAngleDegrees(Yaw, WantYaw);
 		const float TurnRate = FMath::DegreesToRadians(FMath::Clamp(DYaw * 1.4f, -120.f, 120.f));
-		const float BankWant = FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan(V * TurnRate / G)), -S.MaxBankDeg, S.MaxBankDeg);
+		const float BankWant = FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan(V * TurnRate / GravCm)), -S.MaxBankDeg, S.MaxBankDeg);
 		Bank = Approach(Bank, BankWant, S.RollRateDeg * Dt);
 	}
 	else
 	{
 		Bank = Approach(Bank, 0.f, S.RollRateDeg * Dt);
 	}
-	Yaw += FMath::RadiansToDegrees(G * FMath::Tan(FMath::DegreesToRadians(Bank)) / V) * Dt;
+	Yaw += FMath::RadiansToDegrees(GravCm * FMath::Tan(FMath::DegreesToRadians(Bank)) / V) * Dt;
 	Yaw = FRotator::NormalizeAxis(Yaw);
 
 	// flap / glide bouts
@@ -924,7 +924,7 @@ void ABird::BankedFlight(float Dt, const FVector& DesiredDir, float TargetSpeed,
 
 	// speed: thrust toward the target, gravity along the path
 	Speed = Approach(Speed, TargetSpeed, S.Acceleration * Dt);
-	Speed -= G * FMath::Sin(FMath::DegreesToRadians(Gamma)) * 0.25f * Dt;
+	Speed -= GravCm * FMath::Sin(FMath::DegreesToRadians(Gamma)) * 0.25f * Dt;
 	Speed = FMath::Min(Speed, S.MaxSpeed);
 	if (Speed < S.MinSpeed * 0.6f) Speed = Approach(Speed, S.MinSpeed * 0.6f, S.Acceleration * 2.f * Dt);	// ramp, never jump
 	const float CG = FMath::Cos(FMath::DegreesToRadians(Gamma));
@@ -1406,7 +1406,7 @@ void ABird::PushVisuals(float Dt)
 		};
 		const float Fh = FMath::Max(FlapRate(), 0.5f);
 		const float Wb = FlightW * FMath::Clamp(FlapW + HoverW, 0.f, 1.f) * Amp;
-		const float G2 = G / (Fh * Fh);
+		const float G2 = GravCm / (Fh * Fh);
 		float Heave = Tab(HeaveTab) * G2 * Wb * (1.f + 0.25f * HoverW);
 		const float Surge = Tab(SurgeTab) * G2 * Wb * (1.f - HoverW);
 		float PitchOsc = Tab(PitchTab) * S.StrokePitchDeg * Wb * (1.f + HoverW);
@@ -1861,7 +1861,7 @@ bool ABird::UpdateAirTask(float Dt)
 		// fast level approach (10-12 m/s measured) a little below the hover height, then a swoop up into the hover that trades
 		// the speed for height (v^2 / 2g) instead of braking dead
 		Waypoint = HuntPoint + FVector(0, 0, HuntHeight - 150.f);
-		const float BrakeDist = Speed * Speed / (2.f * (G * 0.45f + S.Acceleration)) + 60.f;
+		const float BrakeDist = Speed * Speed / (2.f * (GravCm * 0.45f + S.Acceleration)) + 60.f;
 		const FVector ToW = Horizontal(Waypoint - Pos);
 		// in reach, or passing it (a bank-limited turn would otherwise orbit the point): swoop into the hover from here
 		const bool bPassing = ToW.Size() < 1200.f && FVector::DotProduct(ToW, Horizontal(Vel)) < 0.f;
@@ -1888,7 +1888,7 @@ bool ABird::UpdateAirTask(float Dt)
 		FVector TV = ToP * 1.6f;
 		TV = FVector(TV.X, TV.Y, 0.f).GetClampedToMaxSize(FMath::Max(Horizontal(Vel).Size(), 250.f)) + FVector(0, 0, FMath::Clamp(TV.Z, -150.f, 400.f));
 		const float Climb = FMath::Max(Vel.Z, 0.f);
-		HoverFlight(Dt, TV, S.Acceleration * 1.3f + G * 0.45f * FMath::Clamp(Climb / 300.f, 0.f, 1.f));
+		HoverFlight(Dt, TV, S.Acceleration * 1.3f + GravCm * 0.45f * FMath::Clamp(Climb / 300.f, 0.f, 1.f));
 		HoverW = Approach(HoverW, 1.f, Dt * 2.5f);
 		bTaskLook = true;
 		TaskLookPitch = -FMath::Lerp(20.f, 95.f, FMath::Clamp(HoverW, 0.f, 1.f));
@@ -1929,14 +1929,14 @@ bool ABird::UpdateAirTask(float Dt)
 		const FVector Target(HuntPoint.X, HuntPoint.Y, WaterZ);
 		const float H = FMath::Max(Pos.Z - Target.Z, 1.f);
 		const float Vz = -Vel.Z;
-		const float TImpact = (-Vz + FMath::Sqrt(Vz * Vz + 2.f * G * H)) / G;
+		const float TImpact = (-Vz + FMath::Sqrt(Vz * Vz + 2.f * GravCm * H)) / GravCm;
 		const FVector HWant = Horizontal(Target - Pos) / FMath::Max(TImpact, 0.15f);
 		const FVector HNow = Horizontal(Vel);
 		const FVector HNew = HNow + (HWant.GetClampedToMaxSize(350.f) - HNow).GetClampedToMaxSize(600.f * Dt);
-		float VzNew = Vel.Z - G * Dt;
+		float VzNew = Vel.Z - GravCm * Dt;
 		if (TaskT < 0.25f) VzNew -= 700.f * Dt * (1.f - TaskT / 0.25f);	// the last strokes push it down
 		Vel = FVector(HNew.X, HNew.Y, VzNew);
-		Vel -= Vel * (Vel.Size() * G / FMath::Square(2500.f)) * Dt;
+		Vel -= Vel * (Vel.Size() * GravCm / FMath::Square(2500.f)) * Dt;
 		// the body rotates head-down quickly, then follows the velocity (beak first)
 		// one continuous roll-over: the body pitches down with an ease-in / ease-out toward the velocity direction (which
 		// itself turns down as the bird falls), the hover strokes fade and the wings sweep back as the speed builds

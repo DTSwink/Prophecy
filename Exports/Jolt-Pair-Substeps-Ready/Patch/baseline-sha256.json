@@ -1,0 +1,21 @@
+{
+  "what": "SHA256 of each original file this patch changes, with carriage returns removed (hash your copy the same way). null = new file.",
+  "base": "Jolt v5.6.0 (e77f175595e64cb44218cc9d9d56fc365ad0e36a) + Tools/Jolt/Patches/NumericalSafety.patch = Intermediate/JoltMigration/Upstream = Exports/Claude-Jolt-Pair-Substeps-20261109/BaselineSource",
+  "files": {
+    "Jolt/Core/LockFreeHashMap.h": "0da0a04e813a6d417d4237caa765c2c0275c5d3c1d8d2c5902a5bb4dcc1b77ef",
+    "Jolt/Core/LockFreeHashMap.inl": "1b56ba89e484bf0545617c31f8502f2822c6d5839669a25a7601857f87a2dde6",
+    "Jolt/Jolt.cmake": "500a43e876f31e54ecdf349c4fefecf539628d9a318119b901d268a9a0435a86",
+    "Jolt/Physics/Body/BodyManager.cpp": "27d7be00f38ae9efdcc8c186f324d270bc3ec2b07fa9b7c8b9f08c4621ab11bc",
+    "Jolt/Physics/Body/BodyManager.h": "4f8ea495cc364520412cd47d8a8fe08525ecf16e6ec5ebd012f4a3d2a5a47627",
+    "Jolt/Physics/Constraints/Constraint.h": "3650195859b71e46be8c112766e3ea7818e8b0cbe9d3e53afc6384cfb662c462",
+    "Jolt/Physics/Constraints/ConstraintManager.cpp": "d967a8282ce1acbc46a5a14bd98d19dd6b44419e25dce819212a1d027f4c64bc",
+    "Jolt/Physics/Constraints/ConstraintManager.h": "e096743c323de9fc69167d4fa7934a03e8d7f7c854cf5d233b2c6318ed28fe67",
+    "Jolt/Physics/Constraints/ContactConstraintManager.cpp": "8d6c6ad2b9002557c6edf173285d9a2e7779a9c472413d77db49dc03ffad935b",
+    "Jolt/Physics/Constraints/ContactConstraintManager.h": "703c01395b90f42def8a4ec1a6e79fa9aa07dc64dca862bbba56336bfc995626",
+    "Jolt/Physics/PhysicsSettings.h": "0f65d2251eaa7487a9c73cbe4cabac1683eb5302e12298492456600c0484a924",
+    "Jolt/Physics/PhysicsSystem.cpp": "70bcf9c4b8d8350c5c5878f229e06d41a9ebda0c333864baa7bbf7b3211b49d3",
+    "Jolt/Physics/PhysicsSystem.h": "fbf1739fb8d1794004f3667ce13d14c4c8b53e57f4e061ac9945ebd3d6e1af59",
+    "Jolt/Physics/PhysicsUpdateContext.h": "9090b679b09a558e68da14d33e5c95de2183b16ec243d6cac7feb4ef7fe01729",
+    "Jolt/Physics/MicrostepJobSystem.h": null
+  }
+}

@@ -1,11 +1,17 @@
 """User-authorized intermediates only; preserve latest, finals and local pins."""
-import json,re,time,zipfile
+import argparse,json,re,time,zipfile
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import deploy_slow_policy as d
 from deploy_saved_sitting import remote
-D=d.OUT/'action-jiggle-20261103/checkpoint-cleanup';D.mkdir(exist_ok=True)
-a=json.loads((d.OUT/'active_run.json').read_text());v=json.loads((D.parent/'verified.json').read_text())
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--receipt-dir',type=Path,required=True)
+parser.add_argument('--verification',type=Path,required=True)
+args=parser.parse_args()
+D=args.receipt_dir.resolve();assert D.is_relative_to(d.OUT.resolve())
+D.mkdir(parents=True,exist_ok=True)
+assert not (D/'complete.json').exists(), 'Already completed; use a new receipt directory'
+a=json.loads((d.OUT/'active_run.json').read_text());v=json.loads(args.verification.read_text())
 assert a['state']=='running_verified' and v['passed'] and v['run']==a['run']
 main=json.loads((d.OUT/'crawl-relaunch-20261102/main-protected.json').read_text())
 assert d.sha(main['downloaded_copy'])==main['sha256']
@@ -48,12 +54,15 @@ for run,items in groups.items():
  if r is None:continue
  m=pattern.fullmatch(r['key'][len(prefix):]);assert m and m[1]==run
  keep.add(r['key']);verified.append(r['key']);keep.update(o['key'] for o in items if o['final'])
- if run==a['run']:keep.update(o['key'] for o in sorted(items,key=lambda x:x['step'])[-3:])
+ # Always preserve the newest two distinct steps of EVERY run.
+ newest_steps=sorted({o['step'] for o in items})[-2:]
+ keep.update(o['key'] for o in items if o['step'] in newest_steps)
  removed.extend(o for o in items if o['step']<int(m[2]) and o['key'] not in keep and not o['final'])
 d.write(D/'plan.json',dict(delete=removed,protected=sorted(keep)))
 with ThreadPoolExecutor(max_workers=8) as pool:list(pool.map(lambda o:c.delete_object(Bucket=bucket,Key=o['key']),removed))
 remaining={o['Key'] for o in list_slow_objects()}
 assert not remaining.intersection(o['key'] for o in removed)
+assert (keep & {o['key'] for items in groups.values() for o in items})<=remaining
 assert set(verified)|{main['backup']['key'],latest['key']}<=remaining
 names=[o['key'][len(prefix):] for o in removed]
 code="""from pathlib import Path

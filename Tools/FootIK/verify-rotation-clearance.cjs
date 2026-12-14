@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'../..'),dir=path.join(root,'Saved/Diagnostics/FootIKPort20261030/rotation-native'),floorDir=path.join(dir,'../floor-native');fs.mkdirSync(dir,{recursive:true});
 let packager=fs.readFileSync(path.join(__dirname,'package-runtime.mjs'),'utf8');
+packager=packager.replace("'./foot-corners.cjs'",JSON.stringify(require('node:url').pathToFileURL(path.join(__dirname,'foot-corners.cjs')).href));
 packager=packager.replace("out=path.resolve('Content/FootIKLab')","out="+JSON.stringify(dir));
 // The new candidate hashes have not yet been accepted. Only this Saved shadow
 // bypasses the production guard, until its independent numerical proof passes.

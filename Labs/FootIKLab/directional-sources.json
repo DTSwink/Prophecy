@@ -11,7 +11,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\walk_omni\\M_Neutral_Walk_Loop_F.npz",
-          "sha256": "003c6c215c7180b9095c82d59fe36b003058a1e59970fccb186dd9df98fbfc90"
+          "sha256": "3614c280bb26dc90ab62f1bcf20652677203e92f8ecec4462f2d6200a7cf5138"
         }
       },
       "backward": {
@@ -22,7 +22,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\walk_omni\\M_Neutral_Walk_Loop_B.npz",
-          "sha256": "431dc50216ba81e1a54bd4f84e8f5df456232a5a942936a705177d892be33a3f"
+          "sha256": "48c6d338c984ebaf47c392756ff708f592f233cb6b0c1ac695992101bb4b787f"
         }
       },
       "left": {
@@ -33,7 +33,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\walk_omni\\M_Neutral_Walk_Loop_LR.npz",
-          "sha256": "be43ad7335eb774fbeb8e646314adc7f2d0fe02c42316669e36dce6c0c6c6c86"
+          "sha256": "22cdc9a2ce78ed843638f8afb44951fe165e59ffbe9659981830bae05cab83f1"
         }
       },
       "right": {
@@ -44,7 +44,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\walk_omni\\M_Neutral_Walk_Loop_RL.npz",
-          "sha256": "99f8e7944e319383ec5d5e92c8a56091d04653098ddbb67069aa9e6cbb17be9d"
+          "sha256": "cda501c3ee94b1252804f4702bcd770316ad5978e02adc550b2b9d55299cce8b"
         }
       }
     },
@@ -57,7 +57,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\run_omni\\M_Neutral_Run_Loop_F.npz",
-          "sha256": "52446c09e5176e1f5836df6d8cd0355beb2722b2d789335f6b37107d6c349443"
+          "sha256": "965ecebfdd33cc517b8cfc27dcc606b599c7c44cd5d1e5c358106ed5c896ca71"
         }
       },
       "backward": {
@@ -68,7 +68,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\run_omni\\M_Neutral_Run_Loop_B.npz",
-          "sha256": "d2aa4f6085b6386459c5ba05bfec5fede553cab79d9b6e10033b8eb7a3228ccd"
+          "sha256": "955f87ba1d1421e6c35effcf1fec1380d56e7c9909beb53e721d463167104d6e"
         }
       },
       "left": {
@@ -79,7 +79,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\run_omni\\M_Neutral_Run_Loop_LR.npz",
-          "sha256": "8a378f35ae489cd273ad23222f20491eae58c9da9fa1a475cd9cb88ad15be5de"
+          "sha256": "7d12fe42315b8a509822c379df22ccc938bade5d44f40293477852597b4062bb"
         }
       },
       "right": {
@@ -90,7 +90,7 @@
         },
         "drawn": {
           "path": "C:\\Users\\singerie\\Documents\\Cursor\\stepper\\training\\slashes2\\walk_run_sword_prep\\holding_sword_npz\\run_omni\\M_Neutral_Run_Loop_RL.npz",
-          "sha256": "44d8c7e21730eee067d3bdb90c5d23f213554f8e835f140776a30efbb90fb711"
+          "sha256": "36c8b11d8d2ace1df03f96b7054f89a5cd2466da6f6b33589d9ee74b03f3aee0"
         }
       }
     }

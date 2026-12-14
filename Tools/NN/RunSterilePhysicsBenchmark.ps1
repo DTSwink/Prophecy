@@ -3,6 +3,7 @@ param(
     [int]$Warmup=120,
     [int]$Samples=300,
     [int]$Repeats=3,
+    [ValidateRange(1,16)][int]$CollisionSubsteps=1,
     [string]$Label='sterile_100',
     [string]$Methods='',
     [switch]$FloorOnly,
@@ -11,6 +12,7 @@ param(
     [switch]$BloodValidation,
     [switch]$MovementOnly,
     [switch]$HitEvents,
+    [switch]$TimingOnly,
     [double]$ContactFloorLiftCm=0.0,
     [switch]$DuringPhysics,
     [switch]$SerialCompose,
@@ -67,9 +69,9 @@ $benchLog=Join-Path $benchDir "$Label.log"
 if ($Methods -and $Methods -notmatch '^[a-zA-Z,]+$') { throw 'Methods must be comma-separated native method names.' }
 $benchRendering = if ($BloodValidation) { ' -RenderOffscreen -d3d12' } else { ' -nullrhi -RenderOffscreen' }
 $benchArgs='"'+$benchProject+'" /Engine/Maps/Entry?game=/Script/Engine.GameModeBase'+
-    ' -game'+$benchRendering+' -nosound -unattended -NoSplash -NoLoadingScreen -NoLiveCoding -NoScreenMessages -NoVSync -nowrite'+
+    ' -game'+$benchRendering+' -nosound -unattended -NoSplash -NoLoadingScreen -NoLiveCoding -NoScreenMessages -NoVSync -nowrite -DisablePython'+
     ' -ProphecyPhysicsBenchmark'+
-    " -PhysicsBenchCount=$Count -PhysicsBenchWarmup=$Warmup -PhysicsBenchSamples=$Samples -PhysicsBenchRepeats=$Repeats"+
+    " -PhysicsBenchCount=$Count -PhysicsBenchWarmup=$Warmup -PhysicsBenchSamples=$Samples -PhysicsBenchRepeats=$Repeats -PhysicsBenchCollisionSubsteps=$CollisionSubsteps"+
     ' -PhysicsBenchJson="'+$benchJson+'" -abslog="'+$benchLog+'"'
 if ($Methods) { $benchArgs+=' -PhysicsBenchMethods="'+$Methods+'"' }
 if ($FloorOnly) { $benchArgs+=' -PhysicsBenchFloorOnly' }
@@ -78,6 +80,7 @@ if ($ManualChaosOnly) { $benchArgs+=' -PhysicsBenchManualChaosOnly' }
 if ($BloodValidation) { $benchArgs+=' -PhysicsBenchBloodValidation' }
 if ($MovementOnly) { $benchArgs+=' -PhysicsBenchMovementOnly' }
 if ($HitEvents) { $benchArgs+=' -PhysicsBenchHitEvents' }
+if ($TimingOnly) { $benchArgs+=' -PhysicsBenchTimingOnly' }
 if ($ContactFloorLiftCm -ne 0.0) {
     if ($Methods -ne 'NNJoltCrowd' -or !$FloorOnly -or [double]::IsNaN($ContactFloorLiftCm) -or [double]::IsInfinity($ContactFloorLiftCm) -or $ContactFloorLiftCm -lt 0.0 -or $ContactFloorLiftCm -gt 100.0) { throw 'ContactFloorLiftCm requires NNJoltCrowd FloorOnly and finite 0..100 cm.' }
     $benchArgs+=' -PhysicsBenchContactFloorLiftCm=' + $ContactFloorLiftCm.ToString([Globalization.CultureInfo]::InvariantCulture)

@@ -228,11 +228,14 @@ public:
    GlowLine(Inner,WithA(Ember,.9f*A*Lines),Copper,.8f,.6f*Glow*A*Breath,7);
    // Hot centre of the bottom line and the diamond jewel on it.
    Gradient(CX-60,B-1.5f,120,3,{FSlateGradientStop(FVector2f(0,0),WithA(Hot,0)),FSlateGradientStop(FVector2f(60,0),WithA(Hot,.9f*A)),FSlateGradientStop(FVector2f(120,0),WithA(Hot,0))},Orient_Vertical,9);
-   for(const float D:{7.f,4.f,3.f,2.f,1.f})
-    Line({{CX,B-D},{CX+D,B},{CX,B+D},{CX-D,B},{CX,B-D}},WithA(D>5?Copper:Hot,(D>5?.25f*Glow:1.f)*A),D>5?3.f:1.2f,10);
+   // A small glowing pearl on the bottom edge: a warm halo and nested rings that read as a filled bead.
+   auto Ring=[&](float R,FLinearColor C,float T){TArray<FVector2f> P;for(int32 K=0;K<=20;++K){const float An=2*PI*K/20;P.Add(FVector2f(CX+R*FMath::Cos(An),B+R*FMath::Sin(An)));}Line(P,C,T,10);};
+   Ring(6.5f,WithA(Copper,.22f*Glow*A),3.f);Ring(4.5f,WithA(Copper,.45f*Glow*A),2.f);
+   for(const float Rad:{3.2f,2.2f,1.2f,.4f})Ring(Rad,WithA(Hot,A),1.3f);
   }
   const float Gain=FMath::Clamp(Read(TEXT("menu_text_brightness"),1),.15f,2.f);
-  DrawLabels(Canvas,Out,Layer,Style,FLinearColor(.90f*Gain,.88f*Gain,.84f*Gain,1),FLinearColor(.99f*Gain,.97f*Gain,.93f*Gain,1));
+  DrawLabels(Canvas,Out,Layer,Style,FLinearColor(.90f*Gain,.88f*Gain,.84f*Gain,1),FLinearColor(1.f*Gain,.9f*Gain,.78f*Gain,1),
+   FMath::Clamp(Read(TEXT("menu_select_glow"),1.f),0.f,3.f),FMath::Clamp(Read(TEXT("menu_select_bold"),0.f),0.f,3.f));
   return Layer+13;
  }
  virtual int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,bool bEnabled)const override
@@ -313,7 +316,7 @@ public:
   return Layer+13;
  }
  /** Row labels in Cormorant small caps with explicit tracking; colour blends from Low to High with selection. */
- void DrawLabels(const FGeometry& Canvas,FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,FLinearColor Low,FLinearColor High)const
+ void DrawLabels(const FGeometry& Canvas,FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,FLinearColor Low,FLinearColor High,float Glow=0.f,float Bold=0.f)const
  {
   const float W=Width();
   const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
@@ -340,8 +343,24 @@ public:
     const FVector2D GlyphSize=Measure->Measure(Glyph,Font);
     const FVector2D PrefixSize=Measure->Measure(Label.Left(GlyphIndex),Font);
     const FVector2D GlyphPosition=Position+FVector2D(PrefixSize.X+GlyphIndex*Tracking,0);
-    FSlateDrawElement::MakeText(Out,Layer+11,Canvas.ToPaintGeometry(GlyphSize,FSlateLayoutTransform(GlyphPosition+FVector2D(0,1))),Glyph,Font,ESlateDrawEffect::None,FLinearColor(0,0,0,.65f));
-    FSlateDrawElement::MakeText(Out,Layer+12,Canvas.ToPaintGeometry(GlyphSize,FSlateLayoutTransform(GlyphPosition)),Glyph,Font,ESlateDrawEffect::None,TextColor*Style.GetColorAndOpacityTint());
+    FSlateDrawElement::MakeText(Out,Layer+11,Canvas.ToPaintGeometry(GlyphSize,FSlateLayoutTransform(GlyphPosition+FVector2D(0,1))),Glyph,Font,ESlateDrawEffect::None,FLinearColor(0,0,0,.65f*(1.f-Weight)));
+    // Selected row: an orange glow around each letter (outline-only passes, widest and faintest first).
+    // It starts a few pixels out and the drop shadow fades away, so the letters keep their thin strokes.
+    // Slate converts this colour to sRGB: (1,.42,.14) shows as orange, about (255,174,105).
+    if(Glow>0&&Weight>.01f){
+     // Seven 1-2 px steps, so the glow fades smoothly instead of showing rings.
+     for(const int32 Px:{10,8,6,5,4,3,2}){
+      const float Alpha=Px>=10?.03f:Px>=8?.04f:Px>=6?.05f:Px>=5?.06f:Px>=4?.07f:.08f;
+      FSlateFontInfo Halo=Font;Halo.OutlineSettings.OutlineSize=Px;Halo.OutlineSettings.OutlineColor=FLinearColor(1.f,.42f,.14f,FMath::Clamp(Glow*Weight*Alpha,0.f,1.f));
+      // MakeText culls a fully transparent tint (outline included), so the fill gets a trace of alpha.
+      // The outline glyph grows by Px on each side but is placed at the fill's origin; shift it back to centre it.
+      FSlateDrawElement::MakeText(Out,Layer+11,Canvas.ToPaintGeometry(GlyphSize,FSlateLayoutTransform(GlyphPosition-FVector2D(Px,Px))),Glyph,Halo,ESlateDrawEffect::None,FLinearColor(1,1,1,.002f));
+     }
+    }
+    FSlateFontInfo Face=Font;
+    // Optional heavier letters: a 1 px outline in the letter colour at partial strength (Bold 1 = 45%).
+    if(Bold>0&&Weight>.5f){Face.OutlineSettings.OutlineSize=1;Face.OutlineSettings.OutlineColor=FLinearColor(TextColor.R,TextColor.G,TextColor.B,FMath::Clamp(.45f*Bold,0.f,1.f));}
+    FSlateDrawElement::MakeText(Out,Layer+12,Canvas.ToPaintGeometry(GlyphSize,FSlateLayoutTransform(GlyphPosition)),Glyph,Face,ESlateDrawEffect::None,TextColor*Style.GetColorAndOpacityTint());
    }
   }
  }

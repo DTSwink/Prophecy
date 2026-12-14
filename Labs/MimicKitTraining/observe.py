@@ -180,11 +180,15 @@ class Recorder:
                 # Per-row reward overrides must survive the shared cohort metadata.
                 row_info = getattr(self, 'equipment_metadata', {})
                 metadata['normal_getup_failure_penalty'] = row_info.get('normal_getup_failure_penalty', 0.)
-                if row_info.get('getup_position_reward_form') == 'linear_cost':
-                    metadata.update(reward_from_loss='linear_cost',
+                if row_info.get('getup_position_reward_form') in ('linear_cost', 'bounded_negative_cost'):
+                    reward_form = row_info['getup_position_reward_form']
+                    metadata.update(reward_from_loss=reward_form,
                                     getup_failure_penalty=row_info.get('getup_failure_penalty',0.),
                                     getup_success_bonus=row_info.get('getup_success_bonus',0.),
-                                    reward_definition='1 - sum of recorded weighted physical loss terms - terminal failure penalty + standing success bonus')
+                                    reward_definition=row_info.get('reward_definition'))
+                    if reward_form == 'bounded_negative_cost':
+                        metadata.update(getup_running_cost_cap=row_info['getup_running_cost_cap'],
+                                        getup_running_cost_scale=row_info['getup_running_cost_scale'])
                 if 'target_radius_m' in metadata and 'target_deviation' in metadata:
                     radii = metadata.get('target_radii_m', {})
                     active_bodies = metadata.get('target_termination_bodies')
